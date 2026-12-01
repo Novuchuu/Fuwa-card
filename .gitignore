@@ -1,0 +1,12 @@
+node_modules
+app/node_modules
+app/build
+app/.svelte-kit
+app/src-tauri/target
+app/src-tauri/gen/schemas
+.audit
+verify-evidence
+*.keystore
+*.jks
+*.pem
+*.p12

@@ -1,0 +1,150 @@
+@import '@fontsource/shippori-mincho/latin-400.css';
+@import '@fontsource/shippori-mincho/latin-500.css';
+@import '@fontsource/zen-maru-gothic/latin-400.css';
+@import '@fontsource/zen-maru-gothic/latin-500.css';
+@import '@fontsource/zen-maru-gothic/latin-700.css';
+@import '@fuwa/core/look/tokens.css';
+@import '@fuwa/core/look/base.css';
+
+:root {
+  --shadow: 0 6px 24px rgba(44, 43, 54, 0.08);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.app {
+  max-width: 420px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 20px 18px 40px;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.7rem;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.ver {
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.quiet {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.card,
+.form {
+  background: var(--card-solid);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin: 0 0 10px;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.list button {
+  width: 100%;
+  text-align: left;
+  background: var(--card-solid);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rule-strong);
+  background: #fff;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.front {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.back {
+  margin: 6px 0 0;
+  color: var(--soft);
+}
+
+.empty,
+.err {
+  color: var(--soft);
+}
+
+.err {
+  color: var(--danger);
+}
+
+.status {
+  min-height: 1.2em;
+  color: var(--accent);
+  font-size: 13px;
+}
