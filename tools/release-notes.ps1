@@ -1,0 +1,1 @@
+param([Parameter(Mandatory)][string]$Version,[Parameter(Mandatory)][string]$Out); & "$PSScriptRoot\..\..\fuwa-dev\tools\shared\release-notes.ps1" -AppRoot (Split-Path -Parent $PSScriptRoot) -Version $Version -Out $Out; exit $LASTEXITCODE

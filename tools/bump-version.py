@@ -1,0 +1,1 @@
+import os, runpy; from pathlib import Path; p = Path(__file__).resolve(); os.environ["FUWA_APP"] = str(p.parents[1]); runpy.run_path(str(p.parents[2] / "fuwa-dev" / "tools" / "shared" / "bump-version.py"), run_name="__main__")
