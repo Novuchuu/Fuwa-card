@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main window may use Tauri core defaults, notifications, write to the clipboard (it can't read it) and open http/https links in the browser.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "notification:default",
+    "clipboard-manager:allow-write-text",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "command": "npm run verify",
+  "cwd": "app",
+  "when": "2026-12-01T05:23:49Z",
+  "runs": 1,
+  "wall_seconds": 6.834,
+  "exit": 0,
+  "tests": "3 passed",
+  "build": "app/build written",
+  "machine": "4 cores, load 0.24 0.58 0.36",
+  "warm_split_seconds": {
+    "check": 2.819,
+    "test": 1.138,
+    "build": 2.408,
+    "guard": 0.108
+  },
+  "limiter": "svelte-check, then the vite production build. The three unit tests are a small part of the wall time. No CPU profile.",
+  "note": "First Cards baseline. One cold-enough run of npm run verify. The split is a later warm run of the same four steps on the same machine, so it is a little under the headline."
+}

@@ -2,7 +2,7 @@
 
 A soft, simple flashcard app in the Fuwa family. It is like Anki, but without the complexity and the pile of settings.
 
-**Status:** planning. There's no app code yet. This repo holds the plan, the research and the screen mockups.
+**Status:** a first slice in `app/`. You can make one deck, add one text card, and it is still there after a reload. Sync uses fuwa-core on ports 47325 and 47326. The rest of the product (FSRS, templates, pictures, sound, cram, widgets, Anki) is still only in the plan.
 
 - What's decided, screen by screen: [docs/decisions.md](docs/decisions.md)
 - Research on how to schedule cards: [docs/research.md](docs/research.md)
@@ -22,4 +22,23 @@ A soft, simple flashcard app in the Fuwa family. It is like Anki, but without th
 
 ## Built on
 
-[fuwa-core](https://github.com/Novuchuu/fuwa-core) provides the shared look, the sync and the What's new card.
+[fuwa-core](https://github.com/Novuchuu/fuwa-core) provides the shared look, the save file and the Wi-Fi sync. This repo sits next to it (`Fuwa-card` and `fuwa-core`).
+
+- Page alias `@fuwa/core` points at `../../fuwa-core/src`.
+- Native crate `fuwa-core` points at `../../../fuwa-core/rust`.
+- App id `app.fuwacards`. Dev server `http://localhost:1470`. Pairing scheme `fuwacards`. Data format 1. TCP 47325, discovery 47326.
+- Windows and Android are the app targets. This slice does not ship a settings screen, a study session, or an account.
+
+## Working on it
+
+```
+cd app
+npm install
+npm run dev          # http://localhost:1470
+npm run verify       # types, tests, build, and a check that sync and storage stay in fuwa-core
+npm run tauri dev    # the desktop app
+```
+
+The saved file is `state.json` in the app's private data folder (`fuwa_core::state`). In the browser dev server the same JSON is in localStorage under `fuwa-cards`.
+
+Android APK builds need the Android SDK and a signing key that is not in git. There is no `signing/` folder in this repo.

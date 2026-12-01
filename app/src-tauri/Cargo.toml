@@ -1,0 +1,36 @@
+[package]
+name = "fuwa-cards"
+version = "0.1.0"
+description = "A soft flashcard app"
+authors = ["Novuchuu"]
+edition = "2024"
+
+[lib]
+# The `_lib` suffix keeps the lib name apart from the bin name (a Windows quirk).
+name = "fuwa_cards_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+fuwa-core = { path = "../../../fuwa-core/rust" }
+
+[profile.release]
+codegen-units = 16
+lto = false
+opt-level = 2
+panic = "abort"
+strip = true
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-haptics = "2"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"

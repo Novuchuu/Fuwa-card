@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile",
+  "description": "Phones only: the small tick when a hold opens its menu, and the buzz when something is done.",
+  "platforms": ["android", "iOS"],
+  "windows": ["main"],
+  "permissions": ["haptics:allow-notification-feedback", "haptics:allow-selection-feedback"]
+}
