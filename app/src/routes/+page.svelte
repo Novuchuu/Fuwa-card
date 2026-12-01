@@ -7,6 +7,8 @@
   import SyncToast from '@fuwa/core/ui/SyncToast.svelte';
   import { appDrawn, takePairLink } from '@fuwa/core/native';
   import { C, S, addCard, addDeck, cardsIn, load, saver, ui } from '$lib/store.svelte';
+  import WhatsNew from '$lib/WhatsNew.svelte';
+  import { NEWS_KEY, NEWS_VERSION } from '$lib/whatsNew';
 
   type View = 'home' | 'new-deck' | 'deck' | 'new-card';
 
@@ -18,6 +20,7 @@
   let status = $state('');
   let syncOpen = $state(false);
   let pairLink = $state('');
+  let newsClosed = $state(localStorage.getItem(NEWS_KEY) === NEWS_VERSION);
 
   const deck = $derived(C.decks.find((d) => d.id === deckId));
   const cards = $derived(deck ? cardsIn(deck.id) : []);
@@ -170,3 +173,6 @@
 </Sheet>
 <PairAsk s={S} bind:link={pairLink} />
 <SyncToast s={S} />
+{#if ui.loaded && !newsClosed}
+  <WhatsNew onclose={() => (newsClosed = true)} />
+{/if}
