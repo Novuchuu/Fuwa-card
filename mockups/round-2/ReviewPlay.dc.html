@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review: flip, then Again or Good</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 50% 40%,#ffffff 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.stage{flex:1;padding:16px 18px 0;perspective:1400px;display:flex}
+.flip{position:relative;flex:1;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box;font:inherit;color:inherit}
+.back{transform:rotateY(180deg)}
+.big{font-family:'Shippori Mincho',Georgia,serif;font-size:100px;line-height:1.1}
+.bar{padding:18px 18px 26px;min-height:64px}
+.b1{width:100%;border:0;border-radius:18px;background:#4c7d67;color:#fff;font:inherit;font-weight:700;min-height:64px;font-size:17px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.again{border:1px solid #d9d9e2;border-radius:18px;background:#fbfbfd;color:#2c2b36;font:inherit;font-weight:700;min-height:64px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.good{border:0;border-radius:18px;background:#4c7d67;color:#fff;font:inherit;font-weight:700;min-height:64px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.sub{font-size:12px;font-weight:400;opacity:.85}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px">
+<button class="ib" aria-label="Stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div style="flex: 1; height: 6px; border-radius: 3px; background: #dfe0e7; overflow: hidden"><div style="height: 100%; background: #9cc4ae; width: {{ pct }}"></div></div>
+<span class="soft" style="font-size: 13px; font-variant-numeric: tabular-nums">{{ count }}</span>
+</header>
+<div class="soft" style="text-align: center; font-size: 13px">{{ card.deck }}</div>
+<div class="stage">
+<div class="flip" style="transform: {{ turn }}">
+<button class="face" onClick="{{ reveal }}" aria-label="Card front, tap to show the answer">
+<span class="big">{{ card.front }}</span>
+<span class="soft" style="font-size: 14px">{{ card.ask }}</span>
+</button>
+<div class="face back">
+<span class="big" style="font-size: 64px">{{ card.front }}</span>
+<span style="width: 50%; border-top: 1px dashed #d9d9e2; margin: 6px 0"></span>
+<span style="font-size: 28px; font-weight: 500">{{ card.back }}</span>
+<span class="soft">{{ card.extra }}</span>
+</div>
+</div>
+</div>
+<div class="bar">
+<sc-if value="{{ front }}" hint-placeholder-val="{{ true }}">
+<button class="b1" onClick="{{ reveal }}">Show answer</button>
+</sc-if>
+<sc-if value="{{ flipped }}" hint-placeholder-val="{{ false }}">
+<div class="two">
+<button class="again" onClick="{{ next }}">Again<span class="sub soft">in a few cards</span></button>
+<button class="good" onClick="{{ next }}">Good<span class="sub">{{ card.later }}</span></button>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0, flipped: false }; }
+  renderVals() {
+    const cards = [
+      { deck: 'Japanese › Kanji N5', front: '雨', ask: 'What does it mean?', back: 'rain', extra: 'あめ · ame', later: 'in 4 days' },
+      { deck: 'Japanese › Vocab', front: '猫', ask: 'What does it mean?', back: 'cat', extra: 'ねこ · neko', later: 'in 9 days' },
+      { deck: 'Japanese › Kanji N5', front: '森', ask: 'What does it mean?', back: 'forest', extra: 'もり · mori', later: 'tomorrow' }
+    ];
+    const i = this.state.i % cards.length;
+    const flipped = this.state.flipped;
+    return {
+      card: cards[i],
+      flipped,
+      front: !flipped,
+      turn: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+      count: (12 + this.state.i) + '/42',
+      pct: Math.round(((12 + this.state.i) / 42) * 100) + '%',
+      reveal: () => this.setState({ flipped: true }),
+      next: () => this.setState({ i: this.state.i + 1, flipped: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

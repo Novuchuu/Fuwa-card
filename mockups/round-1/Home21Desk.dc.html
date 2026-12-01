@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home: Hana's desk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 18px;background:rgba(251,251,253,.8);border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1;display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.ib.add{background:#4c7d67;color:#fff}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.nb{display:flex;flex-direction:column;justify-content:space-between;height:120px;border-radius:6px 14px 14px 6px;padding:12px 12px 12px 18px;box-sizing:border-box;color:#2c2b36;text-decoration:none;border:1px solid rgba(44,43,54,.14);position:relative}
+.nb::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;border-left:2px dotted rgba(44,43,54,.3)}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<div class="ttl"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="#d8cdee" stroke="#6b5a9c" stroke-width="1"><circle cx="12" cy="6.5" r="4"></circle><circle cx="17.2" cy="10.3" r="4"></circle><circle cx="15.2" cy="16.5" r="4"></circle><circle cx="8.8" cy="16.5" r="4"></circle><circle cx="6.8" cy="10.3" r="4"></circle></g><circle cx="12" cy="12" r="2.6" fill="#f3e3a6"></circle></svg>Cards</div>
+<button class="ib" aria-label="Stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"></path></svg></button>
+<button class="ib add" aria-label="Add a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<section style="position: relative; height: 300px; background: linear-gradient(#f6f4fa, #eef4f0); border-bottom: 1px solid #d9d9e2">
+<div style="position: absolute; left: 18px; top: 22px; width: 190px; background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 16px; padding: 12px 14px; font-size: 15px">42 cards today. Want to start with Kanji?</div>
+<div style="position: absolute; right: 22px; top: 30px; width: 150px; height: 210px; border-radius: 75px 75px 18px 18px; background: rgba(251,251,253,.7); border: 2px dashed #9cc4ae; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #4c7d67; gap: 4px"><b>Hana art</b><span class="soft" style="font-size: 12px">at her desk</span></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #e9dfcf; border-top: 2px solid #cbbfa8"></div>
+<button style="position: absolute; left: 18px; bottom: 74px; border: 0; border-radius: 14px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 50px; padding: 0 26px">Study 42</button>
+</section>
+<main style="padding: 18px 16px; display: flex; flex-direction: column; gap: 10px">
+<div class="lbl">Notebooks</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<a class="nb" href="#" style="background: #cfe3d8"><b>Japanese</b><span style="font-size: 13px; color: #2f5b47; font-weight: 700">24 due</span></a>
+<a class="nb" href="#" style="background: #dcd3ee"><b>School</b><span style="font-size: 13px; color: #4d3f7c; font-weight: 700">15 due</span></a>
+<a class="nb" href="#" style="background: #f0d9d9"><b>Music</b><span style="font-size: 13px; color: #7a3f42; font-weight: 700">3 due</span></a>
+<a class="nb" href="#" style="background: #d6e2ec"><b>Driving</b><span class="soft" style="font-size: 13px">done</span></a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

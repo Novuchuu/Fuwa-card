@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home: Card stacks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 15% 0%,#ffffff 0,transparent 55%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 18px;background:rgba(251,251,253,.8);border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1;display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.ib.add{background:#4c7d67;color:#fff}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.stk{position:relative;display:block;height:150px;color:#2c2b36;text-decoration:none}
+.s3,.s2,.s1{position:absolute;left:0;right:0;border-radius:16px;border:1px solid #d9d9e2}
+.s3{top:0;left:14px;right:14px;height:136px;background:#e3e4ea}
+.s2{top:6px;left:7px;right:7px;height:136px;background:#eeeff3}
+.s1{top:12px;height:136px;background:#fbfbfd;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+.petal{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#4d3f7c;font-size:14px;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<div class="ttl"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="#d8cdee" stroke="#6b5a9c" stroke-width="1"><circle cx="12" cy="6.5" r="4"></circle><circle cx="17.2" cy="10.3" r="4"></circle><circle cx="15.2" cy="16.5" r="4"></circle><circle cx="8.8" cy="16.5" r="4"></circle><circle cx="6.8" cy="10.3" r="4"></circle></g><circle cx="12" cy="12" r="2.6" fill="#f3e3a6"></circle></svg>Cards</div>
+<button class="ib" aria-label="Stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"></path></svg></button>
+<button class="ib" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
+<button class="ib add" aria-label="Add a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<main style="padding: 18px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><div class="lbl">All folders</div><span class="soft" style="font-size: 13px">42 due</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px">
+<a class="stk" href="#"><span class="s3"></span><span class="s2"></span><span class="s1"><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 34px; line-height: 1">日本</span><span><span style="display: block; font-weight: 700">Japanese</span><span class="petal"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="10" fill="#d8cdee" stroke="#6b5a9c"></ellipse></svg>24 due</span></span></span></a>
+<a class="stk" href="#"><span class="s3"></span><span class="s2"></span><span class="s1"><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 30px; line-height: 1; color: #4c7d67">✎</span><span><span style="display: block; font-weight: 700">School</span><span class="petal"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="10" fill="#d8cdee" stroke="#6b5a9c"></ellipse></svg>15 due</span></span></span></a>
+<a class="stk" href="#"><span class="s3"></span><span class="s2"></span><span class="s1"><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 30px; line-height: 1; color: #6b5a9c">♪</span><span><span style="display: block; font-weight: 700">Music</span><span class="petal"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="10" fill="#d8cdee" stroke="#6b5a9c"></ellipse></svg>3 due</span></span></span></a>
+<a class="stk" href="#"><span class="s1" style="top: 12px"><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 30px; line-height: 1; color: #8d9a96">◎</span><span><span style="display: block; font-weight: 700">Driving test</span><span class="soft" style="font-size: 13px">One deck · all done</span></span></span></a>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 6px">
+<button style="flex: 1; border: 0; border-radius: 14px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 50px">Study all 42</button>
+</div>
+<p class="soft" style="margin: 0; font-size: 13px; text-align: center">A tall stack is a folder. A single card is a deck.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Template: grid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0;flex:none}
+.soft{color:#5f5d6e}
+.mn{font-family:'Shippori Mincho',Georgia,serif}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.hd{display:flex;align-items:center;gap:4px;padding:12px 12px 10px;background:#fbfbfd;border-bottom:1px solid #d9d9e2}
+.ttl{flex:1;font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:19px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pri{border:0;border-radius:12px;background:#4c7d67;color:#fff;font:inherit;font-weight:700;min-height:44px;padding:0 18px}
+.sec{border:1px solid #d9d9e2;border-radius:12px;background:#fbfbfd;color:#2c2b36;font:inherit;font-weight:500;min-height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.fld{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.fld .v{font-size:18px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#e6e6ec;border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:11px;font:inherit;min-height:38px;background:transparent;color:#5f5d6e}
+.seg button.on{background:#fbfbfd;color:#2c2b36;font-weight:700;box-shadow:0 1px 2px rgba(44,43,54,.08)}
+.chip{border:1px solid #d9d9e2;background:#fbfbfd;border-radius:999px;font:inherit;font-size:14px;min-height:38px;padding:0 14px;color:#2c2b36;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:#dcebe3;border-color:#9cc4ae;color:#2c4a3d;font-weight:700}
+.tl{width:44px;height:40px;border:0;border-radius:12px;background:#f1f2f5;color:#4c7d67;display:flex;align-items:center;justify-content:center;padding:0}
+.aud{display:flex;align-items:center;gap:10px;background:#eef4f0;border-radius:12px;padding:6px 10px}
+.wave{flex:1;display:flex;gap:2px;align-items:center;height:22px}
+.wave i{width:3px;background:#9cc4ae;border-radius:2px}
+.card{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:22px;position:relative}
+.el{position:absolute;border:1.5px dashed #9cc4ae;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#2c2b36;background:rgba(220,235,227,.25)}
+.el.sel{border:2px solid #4c7d67;background:rgba(220,235,227,.45)}
+.hdl{position:absolute;width:10px;height:10px;border-radius:50%;background:#fbfbfd;border:2px solid #4c7d67}
+.tag{position:absolute;top:-11px;left:8px;font-size:11px;background:#4c7d67;color:#fff;border-radius:6px;padding:0 6px;line-height:18px}
+.tag.l{background:#cfe3d8;color:#2c4a3d}
+.bar{display:flex;gap:8px;padding:12px 14px 24px;background:#fbfbfd;border-top:1px solid #d9d9e2}
+.bar button{flex:1;border:0;border-radius:14px;background:#f1f2f5;font:inherit;font-size:12px;color:#2c2b36;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bar button svg{color:#4c7d67}
+.row{display:flex;align-items:center;gap:10px;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:14px;padding:0 12px;min-height:52px}
+.sw{width:44px;height:26px;border-radius:13px;background:#4c7d67;position:relative;flex:none}
+.sw::after{content:'';position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.sw.off{background:#d9d9e2}.sw.off::after{right:auto;left:3px}
+</style>
+</helmet>
+<div class="ph">
+<header class="hd"><button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div style="flex:1;min-width:0"><div class="lbl" style="letter-spacing:.12em">Template</div><div class="ttl" style="font-size:18px;line-height:1.2">Listen + answer</div></div><button class="pri">Done</button></header>
+<div style="padding:12px 16px 0;display:flex;gap:8px;align-items:center"><div class="seg" style="flex:1"><button>Front</button><button class="on">Back</button></div><span class="chip on" style="min-height:44px">Grid on</span></div>
+<main style="flex:1;padding:14px 16px;display:flex">
+<div class="card" style="flex:1;background-color:#fbfbfd;background-image:radial-gradient(#cfd0da 1.2px,transparent 1.3px);background-size:29px 29px;background-position:14px 14px">
+<div class="el" style="left:43px;top:43px;width:270px;height:116px;background:#fbfbfd"><span class="tag l">Text 1</span><span class="mn" style="font-size:40px">rain</span></div>
+<div class="el" style="left:43px;top:188px;width:270px;height:58px;background:#fbfbfd"><span class="tag l">Text 2</span><span class="soft">あめ · ame</span></div>
+<div class="el sel" style="left:130px;top:304px;width:96px;height:96px;border-radius:50%;background:#eef4f0"><span class="tag" style="left:20px">Sound</span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></div>
+<div style="position:absolute;left:0;right:0;top:352px;border-top:1px solid #d17ba0"></div>
+<div style="position:absolute;top:0;bottom:0;left:178px;border-left:1px solid #d17ba0"></div>
+<span style="position:absolute;left:236px;top:330px;font-size:11px;background:#d17ba0;color:#fff;border-radius:6px;padding:0 6px">centred</span>
+</div>
+</main>
+<div class="bar"><button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Text</span></button><button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>Picture</span></button><button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Sound</span></button><button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Layers</span></button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organize: Select several</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.tile{position:relative;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:18px;padding:14px;min-height:112px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end}
+.tile.on{border:2px solid #4c7d67;background:#eef4f0}
+.ck{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:2px solid #b9b8c4;background:#fbfbfd;box-sizing:border-box}
+.on .ck{background:#4c7d67;border-color:#4c7d67}
+.bb{flex:1;border:0;background:transparent;font:inherit;color:#2c2b36;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;font-size:13px}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 4px; padding: 12px 12px 10px 6px; background: #dcebe3; border-bottom: 1px solid #9cc4ae">
+<button class="ib" aria-label="Done selecting"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div style="flex: 1; font-weight: 700; color: #2f5b47">3 selected</div>
+<button class="ib" style="width: auto; padding: 0 12px; color: #2f5b47; font: inherit">All</button>
+</header>
+<main style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div class="lbl">Japanese</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div class="tile on"><span class="ck"></span><b>Kanji N5</b><span class="soft" style="font-size: 13px">164 cards</span></div>
+<div class="tile on"><span class="ck"></span><b>Kanji N4</b><span class="soft" style="font-size: 13px">80 cards</span></div>
+<div class="tile"><span class="ck"></span><b>Vocab</b><span class="soft" style="font-size: 13px">121 cards</span></div>
+<div class="tile on"><span class="ck"></span><b>Radicals</b><span class="soft" style="font-size: 13px">40 cards</span></div>
+<div class="tile" style="background: #eef4f0"><span class="ck"></span><b>Grammar</b><span class="soft" style="font-size: 13px">folder</span></div>
+</div>
+</main>
+<nav style="display: flex; background: #fbfbfd; border-top: 1px solid #d9d9e2; padding: 6px 8px 18px">
+<button class="bb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Move</button>
+<button class="bb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M12 10v6M9 13h6"></path></svg>Put in new folder</button>
+<button class="bb" style="color: #9b3f45"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"></path></svg>Delete</button>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

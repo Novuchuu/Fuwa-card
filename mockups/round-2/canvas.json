@@ -1,0 +1,480 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "BackCorner.dc.html": {
+      "h": 844,
+      "title": "62 · Back: answer first (your pick, tap card to flip)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Blank83Tap.dc.html": {
+      "h": 844,
+      "title": "83 · Blank: Tap the word to hide",
+      "w": 390,
+      "x": 0,
+      "y": 1264
+    },
+    "Blank84Select.dc.html": {
+      "h": 844,
+      "title": "84 · Blank: Select text, tap Blank",
+      "w": 390,
+      "x": 470,
+      "y": 1264
+    },
+    "Blank85Part.dc.html": {
+      "h": 844,
+      "title": "85 · Blank: A Blank part in the template",
+      "w": 390,
+      "x": 940,
+      "y": 1264
+    },
+    "Blank86Many.dc.html": {
+      "h": 844,
+      "title": "86 · Blank: Several blanks make several cards",
+      "w": 390,
+      "x": 1410,
+      "y": 1264
+    },
+    "DeckFilter.dc.html": {
+      "h": 844,
+      "title": "49 · Search + filters",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "DeckFilterAll.dc.html": {
+      "h": 844,
+      "title": "49b · Search + filters: all cards",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Done100Ring.dc.html": {
+      "h": 830,
+      "title": "100 · Done: Outline circle, counts under each bar (your pick)",
+      "w": 390,
+      "x": 2820,
+      "y": 5056
+    },
+    "Done101Full.dc.html": {
+      "h": 844,
+      "title": "101 · Done: Thin outline circle, full-width bars",
+      "w": 390,
+      "x": 3290,
+      "y": 5056
+    },
+    "Done93Week.dc.html": {
+      "h": 844,
+      "title": "93 · Done: Today + your week",
+      "w": 390,
+      "x": 940,
+      "y": 5056
+    },
+    "Done98Bars.dc.html": {
+      "h": 844,
+      "title": "98 · Done: Circle + a bar for each deck",
+      "w": 390,
+      "x": 1880,
+      "y": 5056
+    },
+    "Done99Plan.dc.html": {
+      "h": 844,
+      "title": "99 · Done: Full-width bars with numbers",
+      "w": 390,
+      "x": 2350,
+      "y": 5056
+    },
+    "DonePlain.dc.html": {
+      "h": 844,
+      "title": "15 · Done: Plain",
+      "w": 390,
+      "x": 470,
+      "y": 5056
+    },
+    "FillAddPart.dc.html": {
+      "h": 844,
+      "title": "82 · Make: Unlocked, adding a named part",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "FillList.dc.html": {
+      "h": 844,
+      "title": "79 · Make: Preview + fill-out list (locked)",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "FillUnlocked.dc.html": {
+      "h": 844,
+      "title": "81 · Make: Unlocked, add, remove, move parts (sound anywhere)",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "PickFolder.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Pick · Folder opened (Home 3 style)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "PickHome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Pick · Home 1",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Rec87Inline.dc.html": {
+      "h": 844,
+      "title": "87 · Record: Right in the Sound row",
+      "w": 390,
+      "x": 0,
+      "y": 2528
+    },
+    "Rec88Sheet.dc.html": {
+      "h": 844,
+      "title": "88 · Sound: File first, or hold to record (your pick)",
+      "w": 390,
+      "x": 470,
+      "y": 2528
+    },
+    "Rec89Trim.dc.html": {
+      "h": 844,
+      "title": "89 · Record: Done, trim or redo in the row",
+      "w": 390,
+      "x": 940,
+      "y": 2528
+    },
+    "ReviewPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "58 · Review: flip, then Again / Good (try it)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Sel90Tiles.dc.html": {
+      "h": 844,
+      "title": "90 · Select: Hold a tile, tap more (your pick)",
+      "w": 390,
+      "x": 0,
+      "y": 3792
+    },
+    "Sel91List.dc.html": {
+      "h": 844,
+      "title": "91 · Select: Check rows, floating actions",
+      "w": 390,
+      "x": 470,
+      "y": 3792
+    },
+    "Sel92Cards.dc.html": {
+      "h": 844,
+      "title": "92 · Select: Cards inside a deck, with More",
+      "w": 390,
+      "x": 940,
+      "y": 3792
+    },
+    "SelDeck95.dc.html": {
+      "h": 844,
+      "title": "95 · Select cards: checks slide in on the left",
+      "w": 390,
+      "x": 0,
+      "y": 7260
+    },
+    "SelDeck96.dc.html": {
+      "h": 844,
+      "title": "96 · Select cards: a chip picks a whole group",
+      "w": 390,
+      "x": 470,
+      "y": 7260
+    },
+    "SelDeck97.dc.html": {
+      "h": 844,
+      "title": "97 · Select cards: search, pick, More menu",
+      "w": 390,
+      "x": 940,
+      "y": 7260
+    },
+    "Stats94Decks.dc.html": {
+      "h": 844,
+      "title": "94 · Stats: Coming days + each deck",
+      "w": 390,
+      "x": 1410,
+      "y": 5056
+    },
+    "StatsGrid.dc.html": {
+      "h": 844,
+      "title": "12 · Stats: Study grid",
+      "w": 390,
+      "x": 0,
+      "y": 5056
+    },
+    "WidBar.dc.html": {
+      "h": 520,
+      "title": "45 · Widget: Thin bar",
+      "w": 390,
+      "x": 940,
+      "y": 6320
+    },
+    "WidMedium.dc.html": {
+      "h": 520,
+      "title": "44 · Widget: Medium",
+      "w": 390,
+      "x": 470,
+      "y": 6320
+    },
+    "WidSmall.dc.html": {
+      "h": 520,
+      "title": "43 · Widget: Small",
+      "w": 390,
+      "x": 0,
+      "y": 6320
+    },
+    "WidWeek.dc.html": {
+      "h": 520,
+      "title": "47 · Widget: Week ahead",
+      "w": 390,
+      "x": 1410,
+      "y": 6320
+    },
+    "New102Sheet.dc.html": {
+      "x": 0,
+      "y": 8524,
+      "w": 390,
+      "h": 844,
+      "title": "102 · New: The + button asks what to make"
+    },
+    "New103Inline.dc.html": {
+      "x": 470,
+      "y": 8524,
+      "w": 390,
+      "h": 844,
+      "title": "103 · New: The new tile appears, type its name"
+    },
+    "New104Rename.dc.html": {
+      "x": 940,
+      "y": 8524,
+      "w": 390,
+      "h": 844,
+      "title": "104 · Rename: Hold one, More, Rename"
+    },
+    "New105Deck.dc.html": {
+      "x": 1410,
+      "y": 8524,
+      "w": 390,
+      "h": 844,
+      "title": "105 · New deck: name, where, and its template"
+    },
+    "Set106List.dc.html": {
+      "x": 0,
+      "y": 9788,
+      "w": 390,
+      "h": 844,
+      "title": "106 · Settings: One short list"
+    },
+    "Set107Sheet.dc.html": {
+      "x": 470,
+      "y": 9788,
+      "w": 390,
+      "h": 844,
+      "title": "107 · Settings: A small sheet over Home"
+    },
+    "Set108Sync.dc.html": {
+      "x": 940,
+      "y": 9788,
+      "w": 390,
+      "h": 844,
+      "title": "108 · Settings: Sync on top, the rest below"
+    },
+    "Set109Study.dc.html": {
+      "x": 1410,
+      "y": 9788,
+      "w": 390,
+      "h": 844,
+      "title": "109 · Settings: List with a few switches"
+    },
+    "Cram110Pick.dc.html": {
+      "x": 0,
+      "y": 11052,
+      "w": 390,
+      "h": 844,
+      "title": "110 · Cram: Pick which cards"
+    },
+    "Cram111Review.dc.html": {
+      "x": 470,
+      "y": 11052,
+      "w": 390,
+      "h": 844,
+      "title": "111 · Cram: The normal card, a Cram tag on top"
+    },
+    "Cram112Pile.dc.html": {
+      "x": 940,
+      "y": 11052,
+      "w": 390,
+      "h": 844,
+      "title": "112 · Cram: A pile that shrinks"
+    },
+    "Cram113Done.dc.html": {
+      "x": 1410,
+      "y": 11052,
+      "w": 390,
+      "h": 844,
+      "title": "113 · Cram: Done, go over the missed ones"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-30T19:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "picks",
+    "blank",
+    "rec",
+    "sel",
+    "stats",
+    "wid",
+    "seldeck",
+    "newfold",
+    "settings",
+    "cram"
+  ],
+  "notes": {
+    "blank": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Fill in the blank, in the new card style",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    },
+    "picks": {
+      "kind": "title1",
+      "maxW": 4150,
+      "text": "Your picks so far",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "rec": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Recording audio",
+      "w": 240,
+      "x": 0,
+      "y": 2228
+    },
+    "sel": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Hold to select: cram, move, copy, delete",
+      "w": 240,
+      "x": 0,
+      "y": 3492
+    },
+    "seldeck": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Selecting cards on the deck page",
+      "w": 240,
+      "x": 0,
+      "y": 6960
+    },
+    "stats": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "Stats and done: best 2 from before + 2 new",
+      "w": 240,
+      "x": 0,
+      "y": 4756
+    },
+    "wid": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Home-screen widgets (from before)",
+      "w": 240,
+      "x": 0,
+      "y": 6020
+    },
+    "newfold": {
+      "x": 0,
+      "y": 8224,
+      "text": "Making and renaming folders and decks",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "settings": {
+      "x": 0,
+      "y": 9488,
+      "text": "Settings",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "cram": {
+      "x": 0,
+      "y": 10752,
+      "text": "Cram (practice, never changes the schedule)",
+      "kind": "title1",
+      "maxW": 1800
+    }
+  },
+  "order": [
+    "PickHome.dc.html",
+    "PickFolder.dc.html",
+    "DeckFilter.dc.html",
+    "DeckFilterAll.dc.html",
+    "ReviewPlay.dc.html",
+    "BackCorner.dc.html",
+    "FillList.dc.html",
+    "FillUnlocked.dc.html",
+    "FillAddPart.dc.html",
+    "Blank83Tap.dc.html",
+    "Blank84Select.dc.html",
+    "Blank85Part.dc.html",
+    "Blank86Many.dc.html",
+    "Rec87Inline.dc.html",
+    "Rec88Sheet.dc.html",
+    "Rec89Trim.dc.html",
+    "Sel90Tiles.dc.html",
+    "Sel91List.dc.html",
+    "Sel92Cards.dc.html",
+    "StatsGrid.dc.html",
+    "DonePlain.dc.html",
+    "Done93Week.dc.html",
+    "Stats94Decks.dc.html",
+    "WidSmall.dc.html",
+    "WidMedium.dc.html",
+    "WidBar.dc.html",
+    "WidWeek.dc.html",
+    "SelDeck95.dc.html",
+    "SelDeck96.dc.html",
+    "SelDeck97.dc.html",
+    "Done98Bars.dc.html",
+    "Done99Plan.dc.html",
+    "Done100Ring.dc.html",
+    "Done101Full.dc.html",
+    "New102Sheet.dc.html",
+    "New103Inline.dc.html",
+    "New104Rename.dc.html",
+    "New105Deck.dc.html",
+    "Set106List.dc.html",
+    "Set107Sheet.dc.html",
+    "Set108Sync.dc.html",
+    "Set109Study.dc.html",
+    "Cram110Pick.dc.html",
+    "Cram111Review.dc.html",
+    "Cram112Pile.dc.html",
+    "Cram113Done.dc.html"
+  ],
+  "pages": [],
+  "title": "Fuwa Cards: round 2"
+}

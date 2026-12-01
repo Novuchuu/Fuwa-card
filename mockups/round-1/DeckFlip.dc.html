@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deck: Flip through</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 50% 40%,#ffffff 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 6px;background:rgba(251,251,253,.8);border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div class="ttl">Kanji N5</div>
+<button class="ib" aria-label="Edit this card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
+</header>
+<div class="soft" style="text-align: center; padding: 14px 0 0; font-size: 13px; font-variant-numeric: tabular-nums">14 of 164 · next review in 6 days</div>
+<main style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 0 0 0; overflow: hidden">
+<div style="flex: none; width: 34px; height: 380px; margin-left: -10px; background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 22px; opacity: .6" aria-hidden="true"></div>
+<section style="flex: none; width: 300px; height: 440px; background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 30px rgba(44,43,54,.06)">
+<div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 110px; line-height: 1">森</div>
+<div style="width: 50%; border-top: 1px dashed #d9d9e2; margin: 14px 0 6px"></div>
+<div style="font-size: 22px; font-weight: 500">forest</div>
+<div class="soft">もり · mori</div>
+</section>
+<div style="flex: none; width: 34px; height: 380px; background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 22px; opacity: .6" aria-hidden="true"></div>
+</main>
+<div style="display: flex; justify-content: center; gap: 10px; padding: 0 16px 26px">
+<button style="border: 1px solid #d9d9e2; border-radius: 14px; background: #fbfbfd; color: #2c2b36; font: inherit; min-height: 48px; padding: 0 18px">Hide answers</button>
+<button style="border: 0; border-radius: 14px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 48px; padding: 0 22px">Study 12</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

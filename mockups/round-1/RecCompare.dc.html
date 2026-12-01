@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record: Compare your voice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.tr{display:flex;align-items:center;gap:12px;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:16px;padding:10px 12px}
+.pb{width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px">
+<button class="ib" aria-label="Stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div style="flex: 1; height: 6px; border-radius: 3px; background: #dfe0e7; overflow: hidden"><div style="width: 40%; height: 100%; background: #9cc4ae"></div></div>
+<span class="soft" style="font-size: 13px">17/42</span>
+</header>
+<main style="flex: 1; padding: 12px 18px; display: flex; flex-direction: column; gap: 14px">
+<section style="background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 24px; padding: 28px 20px; text-align: center">
+<div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 44px">ありがとう</div>
+<div class="soft">thank you · arigatō</div>
+</section>
+<div class="tr"><button class="pb" aria-label="Play the card's audio" style="background: #4c7d67; color: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></button><div style="flex: 1"><div style="font-weight: 700; font-size: 14px">Card</div><div style="display: flex; gap: 2px; align-items: center; height: 22px"><sc-for list="{{ a }}" as="b" hint-placeholder-count="30"><span style="flex: 1; border-radius: 2px; background: #9cc4ae; height: {{ b }}"></span></sc-for></div></div></div>
+<div class="tr" style="border-color: #c9bde6"><button class="pb" aria-label="Play your recording" style="background: #6b5a9c; color: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></button><div style="flex: 1"><div style="font-weight: 700; font-size: 14px">You</div><div style="display: flex; gap: 2px; align-items: center; height: 22px"><sc-for list="{{ y }}" as="b" hint-placeholder-count="30"><span style="flex: 1; border-radius: 2px; background: #c9bde6; height: {{ b }}"></span></sc-for></div></div></div>
+<button style="align-self: center; display: flex; align-items: center; gap: 8px; border: 1px solid #c9bde6; border-radius: 999px; background: #fbfbfd; color: #4d3f7c; font: inherit; font-weight: 700; min-height: 48px; padding: 0 20px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Say it again</button>
+<div class="soft" style="text-align: center; font-size: 13px">Your recording isn't saved.</div>
+</main>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 18px 26px">
+<button style="border: 1px solid #d9d9e2; border-radius: 18px; background: #fbfbfd; color: #2c2b36; font: inherit; font-weight: 700; min-height: 60px">Forgot</button>
+<button style="border: 0; border-radius: 18px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 60px">Got it</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = [4,8,14,20,16,10,6,12,18,22,18,12,8,14,20,16,10,6,4,8,12,10,6,4,4,4,4,4,4,4];
+    const y = [4,4,6,12,18,14,8,6,10,16,20,16,10,6,12,18,14,8,6,4,6,10,8,6,4,4,4,4,4,4];
+    return { a: a.map(h => h + 'px'), y: y.map(h => h + 'px') };
+  }
+}
+</script>
+</body>
+</html>

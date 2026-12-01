@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deck: When cards come back</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.when{display:flex;gap:14px}
+.rail{width:14px;display:flex;flex-direction:column;align-items:center;flex:none}
+.rail .d{width:12px;height:12px;border-radius:50%;margin-top:6px}
+.rail .l{flex:1;width:2px;background:#d9d9e2}
+.box{flex:1;padding-bottom:18px}
+.ks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.k{font-family:'Shippori Mincho',serif;font-size:17px;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:8px;padding:0 8px}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 4px; padding: 12px 12px 10px 6px; background: #fbfbfd; border-bottom: 1px solid #d9d9e2">
+<button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div style="flex: 1; font-family: 'Shippori Mincho', Georgia, serif; font-weight: 500; font-size: 20px">Kanji N5</div>
+<button style="border: 0; border-radius: 12px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 44px; padding: 0 16px">Study 12</button>
+</header>
+<main style="padding: 20px 18px">
+<div class="when"><div class="rail"><span class="d" style="background: #4c7d67"></span><span class="l"></span></div><div class="box"><b>Today</b> <span class="soft">· 12</span><div class="ks"><span class="k">森</span><span class="k">林</span><span class="k">石</span><span class="k">糸</span><span class="k">雨</span><span class="soft" style="font-size: 13px; align-self: center">+7</span></div></div></div>
+<div class="when"><div class="rail"><span class="d" style="background: #9cc4ae"></span><span class="l"></span></div><div class="box"><b>Tomorrow</b> <span class="soft">· 6</span><div class="ks"><span class="k">空</span><span class="k">花</span><span class="k">耳</span><span class="soft" style="font-size: 13px; align-self: center">+3</span></div></div></div>
+<div class="when"><div class="rail"><span class="d" style="background: #cfe3d8"></span><span class="l"></span></div><div class="box"><b>This week</b> <span class="soft">· 19</span></div></div>
+<div class="when"><div class="rail"><span class="d" style="background: #dfe0e7"></span><span class="l"></span></div><div class="box"><b>Later</b> <span class="soft">· 107</span><div class="soft" style="font-size: 13px">Furthest: 山 in 4 months</div></div></div>
+<div class="when"><div class="rail"><span class="d" style="background: #c9bde6"></span></div><div class="box"><b>Not started</b> <span class="soft">· 20</span><div class="soft" style="font-size: 13px">10 come in each day</div></div></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

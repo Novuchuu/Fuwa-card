@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick: Folder opened</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 15% 0%,#ffffff 0,transparent 55%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 6px;background:rgba(251,251,253,.8);border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0;text-decoration:none}
+.ib.add{background:#4c7d67;color:#fff}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.tile{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:18px;padding:14px;min-height:112px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;color:#2c2b36;text-decoration:none}
+.due{background:#dcebe3;color:#2f5b47;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;align-self:flex-start}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<a class="ib" href="PickHome.dc.html" aria-label="Back to home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<div class="ttl">School</div>
+<button class="ib add" aria-label="Add a card here"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<nav aria-label="Path" style="display: flex; gap: 6px; align-items: center; padding: 12px 18px 0; font-size: 13px">
+<a href="PickHome.dc.html">Home</a><span class="soft" aria-hidden="true">›</span><span style="font-weight: 700">School</span>
+</nav>
+<main style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div class="lbl">Folders</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<a class="tile" href="#" style="background: #eef4f0"><svg width="26" height="26" viewBox="0 0 24 24" fill="#cfe3d8" stroke="#4c7d67" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><div><div style="font-weight: 700">Biology</div><div class="soft" style="font-size: 13px">3 folders · 15 due</div></div></a>
+<a class="tile" href="#" style="background: #eef4f0"><svg width="26" height="26" viewBox="0 0 24 24" fill="#cfe3d8" stroke="#4c7d67" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><div><div style="font-weight: 700">History</div><div class="soft" style="font-size: 13px">2 decks · all done</div></div></a>
+</div>
+<div class="lbl" style="margin-top: 10px">Decks</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<a class="tile" href="#"><span class="soft" style="font-size: 13px">All done</span><div><div style="font-weight: 700">Study skills</div><div class="soft" style="font-size: 13px">22 cards</div></div></a>
+</div>
+</main>
+<div style="padding: 12px 16px 18px; background: rgba(251,251,253,.9); border-top: 1px solid #d9d9e2; display: flex; gap: 10px">
+<button style="flex: 1; border: 0; border-radius: 14px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 50px">Study School · 15</button>
+<button style="border: 1px solid #d9d9e2; border-radius: 14px; background: #fbfbfd; color: #2c2b36; font: inherit; font-weight: 500; min-height: 50px; padding: 0 16px">Cram</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blank: Type brackets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.kb{border:1px solid #d9d9e2;background:#fbfbfd;border-radius:10px;font:inherit;min-width:44px;min-height:40px;color:#2c2b36}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 4px; padding: 12px 12px 10px 6px; background: #fbfbfd; border-bottom: 1px solid #d9d9e2">
+<button class="ib" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div style="flex: 1; font-family: 'Shippori Mincho', Georgia, serif; font-weight: 500; font-size: 19px">New card</div>
+<button style="border: 0; border-radius: 12px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px">Save</button>
+</header>
+<main style="flex: 1; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px">
+<label class="lbl" for="t">Put brackets around the answer</label>
+<div id="t" style="background: #fbfbfd; border: 2px solid #9cc4ae; border-radius: 16px; padding: 14px; font-size: 18px; line-height: 1.7">The capital of Japan is <span style="background: #e6e0f3; color: #4d3f7c; border-radius: 6px; padding: 0 4px">[Tokyo]</span>.<span style="display: inline-block; width: 2px; height: 22px; background: #4c7d67; vertical-align: middle"></span></div>
+<div style="display: flex; align-items: center; gap: 8px; background: #e6e0f3; color: #4d3f7c; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Fill in the blank card</div>
+<div class="soft" style="font-size: 13px">No brackets? It stays a normal card.</div>
+</main>
+<div style="background: #e6e6ec; padding: 8px; display: flex; gap: 6px; justify-content: center" aria-label="Keyboard bar">
+<button class="kb" style="font-weight: 700; color: #4d3f7c">[ ]</button>
+<button class="kb" aria-label="Picture"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M21 16l-5-5-8 8"></path></svg></button>
+<button class="kb" aria-label="Record"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+</div>
+<div style="height: 250px; background: #d9d9e2; display: flex; align-items: center; justify-content: center" class="soft">keyboard</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stats: Garden</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.lg{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #e6e6ec;padding:0 4px;font-variant-numeric:tabular-nums}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(44,43,54,.25)}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 4px; padding: 12px 12px 10px; background: rgba(251,251,253,.8); border-bottom: 1px solid #d9d9e2">
+<button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div style="flex: 1; font-family: 'Shippori Mincho', Georgia, serif; font-weight: 500; font-size: 20px; letter-spacing: .03em">Garden</div>
+</header>
+<section style="background: linear-gradient(#f6f4fa, #eef4f0); border-bottom: 1px solid #d9d9e2; padding: 20px 0 0">
+<div style="text-align: center"><div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 40px; line-height: 1">412</div><div class="soft" style="font-size: 13px">cards learned</div></div>
+<svg width="390" height="300" viewBox="0 0 390 300" role="img" aria-label="A garden: one flower per deck, bigger flowers for decks with more cards learned">
+<path d="M0 262 Q 100 240 200 256 T 390 250 V300 H0z" fill="#cfe3d8"></path>
+<g stroke="#5f9079" stroke-width="3" fill="none" stroke-linecap="round"><path d="M70 262 C 68 210, 74 170, 70 120"></path><path d="M150 258 C 150 220, 146 200, 150 170"></path><path d="M220 258 C 222 200, 216 150, 220 90"></path><path d="M300 256 C 300 225, 304 210, 300 190"></path><path d="M350 254 C 350 236, 348 228, 350 220"></path></g>
+<g fill="#9cc4ae"><ellipse cx="80" cy="200" rx="12" ry="5" transform="rotate(-30 80 200)"></ellipse><ellipse cx="210" cy="190" rx="14" ry="6" transform="rotate(30 210 190)"></ellipse><ellipse cx="160" cy="225" rx="10" ry="4" transform="rotate(-25 160 225)"></ellipse></g>
+<g transform="translate(70 120)"><g fill="#dcd3ee" stroke="#6b5a9c" stroke-width="1.2"><circle cx="0" cy="-22" r="16"></circle><circle cx="21" cy="-7" r="16"></circle><circle cx="13" cy="18" r="16"></circle><circle cx="-13" cy="18" r="16"></circle><circle cx="-21" cy="-7" r="16"></circle></g><circle r="10" fill="#f3e3a6"></circle></g>
+<g transform="translate(150 170)"><g fill="#f0d9d9" stroke="#a5686b" stroke-width="1.2"><circle cx="0" cy="-12" r="9"></circle><circle cx="11" cy="-4" r="9"></circle><circle cx="7" cy="10" r="9"></circle><circle cx="-7" cy="10" r="9"></circle><circle cx="-11" cy="-4" r="9"></circle></g><circle r="6" fill="#f3e3a6"></circle></g>
+<g transform="translate(220 90)"><g fill="#cfe3d8" stroke="#4c7d67" stroke-width="1.2"><circle cx="0" cy="-26" r="19"></circle><circle cx="25" cy="-8" r="19"></circle><circle cx="15" cy="21" r="19"></circle><circle cx="-15" cy="21" r="19"></circle><circle cx="-25" cy="-8" r="19"></circle></g><circle r="12" fill="#f3e3a6"></circle></g>
+<g transform="translate(300 190)"><g fill="#d6e2ec" stroke="#5a7891" stroke-width="1.2"><circle cx="0" cy="-9" r="7"></circle><circle cx="8" cy="-3" r="7"></circle><circle cx="5" cy="7" r="7"></circle><circle cx="-5" cy="7" r="7"></circle><circle cx="-8" cy="-3" r="7"></circle></g><circle r="4.5" fill="#f3e3a6"></circle></g>
+<g transform="translate(350 220)"><circle r="6" fill="#9cc4ae"></circle><path d="M0 -6 C 4 -12, 8 -10, 6 -4" fill="#cfe3d8" stroke="#4c7d67"></path></g>
+</svg>
+</section>
+<main style="padding: 14px 18px">
+<div class="lbl" style="padding-bottom: 4px">Decks</div>
+<div class="lg"><span class="dot" style="background: #cfe3d8"></span><span style="flex: 1">Kanji N5</span><span class="soft">164</span></div>
+<div class="lg"><span class="dot" style="background: #dcd3ee"></span><span style="flex: 1">Vocab</span><span class="soft">121</span></div>
+<div class="lg"><span class="dot" style="background: #f0d9d9"></span><span style="flex: 1">Chords</span><span class="soft">58</span></div>
+<div class="lg"><span class="dot" style="background: #d6e2ec"></span><span style="flex: 1">Cells</span><span class="soft">40</span></div>
+<div class="lg" style="border-bottom: 0"><span class="dot" style="background: #9cc4ae"></span><span style="flex: 1">Plants</span><span class="soft">bud · 0</span></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organize: Hold for a menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 6px;background:#fbfbfd;border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.tile{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:18px;padding:14px;min-height:112px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+.mi{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 20px;border:0;background:transparent;font:inherit;color:#2c2b36;width:100%;text-align:left}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div class="ttl">School</div>
+</header>
+<main style="padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; filter: blur(1px); opacity: .5" aria-hidden="true">
+<div class="tile" style="background: #eef4f0"><b>Biology</b></div><div class="tile" style="background: #eef4f0"><b>History</b></div><div class="tile"><b>Study skills</b></div>
+</main>
+<div style="position: absolute; inset: 0; background: rgba(44,43,54,.25)"></div>
+<div class="tile" style="position: absolute; left: 16px; top: 88px; width: 171px; background: #eef4f0; border: 2px solid #4c7d67; box-shadow: 0 12px 30px rgba(44,43,54,.18); transform: scale(1.04)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#cfe3d8" stroke="#4c7d67" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><div><b>Biology</b><div class="soft" style="font-size: 13px">3 folders · 15 due</div></div></div>
+<section style="position: absolute; left: 0; right: 0; bottom: 0; background: #fbfbfd; border-radius: 24px 24px 0 0; padding: 10px 0 24px">
+<div style="width: 40px; height: 4px; border-radius: 2px; background: #d9d9e2; margin: 0 auto 8px"></div>
+<button class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Study Biology</button>
+<button class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Rename</button>
+<button class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Move to…</button>
+<button class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4c7d67" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3" fill="#4c7d67"></circle></svg>Colour</button>
+<button class="mi" style="color: #9b3f45"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"></path></svg>Delete</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

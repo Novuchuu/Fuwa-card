@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Done: With Hana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 50% 30%,#ffffff 0,transparent 60%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; padding: 12px 12px 0">
+<button class="ib" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</header>
+<main style="flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 24px; gap: 16px">
+<div style="position: relative; align-self: stretch; background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 18px; padding: 14px 16px; text-align: center; font-size: 17px">
+All done for today! See you tomorrow.
+<span style="position: absolute; left: 50%; bottom: -9px; width: 16px; height: 16px; background: #fbfbfd; border-right: 1px solid #d9d9e2; border-bottom: 1px solid #d9d9e2; transform: translateX(-50%) rotate(45deg)"></span>
+</div>
+<div style="width: 240px; height: 300px; border-radius: 120px 120px 24px 24px; background: #eef4f0; border: 2px dashed #9cc4ae; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #4c7d67">
+<svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><g fill="#d8cdee" stroke="#6b5a9c" stroke-width=".8"><circle cx="12" cy="6.5" r="4"></circle><circle cx="17.2" cy="10.3" r="4"></circle><circle cx="15.2" cy="16.5" r="4"></circle><circle cx="8.8" cy="16.5" r="4"></circle><circle cx="6.8" cy="10.3" r="4"></circle></g><circle cx="12" cy="12" r="2.6" fill="#f3e3a6"></circle></svg>
+<span style="font-weight: 700">Hana art</span><span class="soft" style="font-size: 13px">cheering pose</span>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; color: #4d3f7c; font-weight: 700; font-size: 18px">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="10" fill="#d8cdee" stroke="#6b5a9c"></ellipse></svg>+42 petals
+</div>
+<div class="soft">42 cards · 9 min · 31 tomorrow</div>
+</main>
+<div style="padding: 0 18px 26px; display: flex; flex-direction: column; gap: 10px">
+<button style="border: 0; border-radius: 14px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 50px">Back to decks</button>
+<button style="border: 1px solid #d9d9e2; border-radius: 14px; background: #fbfbfd; color: #2c2b36; font: inherit; font-weight: 500; min-height: 50px">Cram a deck</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

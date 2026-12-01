@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home: Zen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 50% 38%,#ffffff 0,transparent 55%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; justify-content: space-between; padding: 12px 12px 0">
+<button class="ib" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
+<button class="ib" aria-label="Add a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 30px">
+<svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><g fill="#d8cdee" stroke="#6b5a9c" stroke-width=".7"><circle cx="12" cy="6.5" r="4"></circle><circle cx="17.2" cy="10.3" r="4"></circle><circle cx="15.2" cy="16.5" r="4"></circle><circle cx="8.8" cy="16.5" r="4"></circle><circle cx="6.8" cy="10.3" r="4"></circle></g><circle cx="12" cy="12" r="2.6" fill="#f3e3a6"></circle></svg>
+<div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 112px; line-height: 1; font-variant-numeric: tabular-nums">42</div>
+<div class="soft" style="letter-spacing: .2em; text-transform: uppercase; font-size: 12px">cards today</div>
+<button style="margin-top: 22px; border: 0; border-radius: 999px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 56px; padding: 0 54px; font-size: 17px">Begin</button>
+</main>
+<nav style="display: flex; justify-content: center; gap: 28px; padding: 0 0 34px">
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Decks</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Cram</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Stats</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

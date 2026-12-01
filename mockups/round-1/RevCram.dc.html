@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review: Cram mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#eceaf2;background-image:radial-gradient(circle at 50% 35%,#f8f7fb 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#55507f;padding:0}
+.soft{color:#5f5d6e}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px">
+<button class="ib" aria-label="Stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<span style="flex: 1; display: flex; align-items: center; gap: 8px"><span style="background: #6a6596; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 13px; font-weight: 700">Cram</span><span class="soft" style="font-size: 13px">practice only</span></span>
+<button class="ib" aria-label="Shuffle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3M17 14l3 3-3 3M4 17h3c1.5 0 2.7-1.3 3.7-3M17 4l3 3-3 3M14 9.5C15 8 16 7 17 7h3"></path></svg></button>
+</header>
+<div class="soft" style="text-align: center; font-size: 13px; font-variant-numeric: tabular-nums">Biology · 8 of 113</div>
+<main style="flex: 1; padding: 16px 18px 0; display: flex; flex-direction: column">
+<section style="flex: 1; background: #f8f7fb; border: 1px solid #d8d4e6; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center">
+<div style="font-size: 24px; font-weight: 500">What does the cell membrane do?</div>
+<div style="width: 60%; border-top: 1px dashed #d8d4e6; margin: 10px 0"></div>
+<div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 22px">Controls what goes in and out</div>
+</section>
+</main>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px 18px 26px">
+<button style="border: 1px solid #d8d4e6; border-radius: 18px; background: #f8f7fb; color: #2c2b36; font: inherit; font-weight: 700; min-height: 60px">Again later</button>
+<button style="border: 0; border-radius: 18px; background: #6a6596; color: #fff; font: inherit; font-weight: 700; min-height: 60px">Next</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

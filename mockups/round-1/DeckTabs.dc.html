@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deck: Cards, Stats, About</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.tab{flex:1;border:0;background:transparent;font:inherit;min-height:46px;color:#5f5d6e;border-bottom:2px solid transparent}
+.tab.on{color:#2c2b36;font-weight:700;border-bottom-color:#4c7d67}
+.row{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px;border-bottom:1px solid #e6e6ec}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#e6e6ec;border-radius:12px;padding:3px;gap:3px;width:170px}
+.seg button{border:0;border-radius:9px;font:inherit;font-size:13px;min-height:36px;background:transparent;color:#5f5d6e}
+.seg button.on{background:#fbfbfd;color:#2c2b36;font-weight:700}
+</style>
+</helmet>
+<div class="ph">
+<header style="background: #fbfbfd; border-bottom: 1px solid #d9d9e2">
+<div style="display: flex; align-items: center; gap: 4px; padding: 12px 12px 0 6px">
+<button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div style="flex: 1; font-family: 'Shippori Mincho', Georgia, serif; font-weight: 500; font-size: 20px">Chords</div>
+</div>
+<div style="display: flex; padding: 0 8px" role="tablist"><button class="tab" role="tab" aria-selected="false">Cards</button><button class="tab" role="tab" aria-selected="false">Stats</button><button class="tab on" role="tab" aria-selected="true">About</button></div>
+</header>
+<main style="padding: 18px 16px; display: flex; flex-direction: column; gap: 10px">
+<div class="lbl">This deck</div>
+<div style="background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 18px; overflow: hidden">
+<div class="row"><span style="flex: 1">Name</span><span class="soft">Chords</span></div>
+<div class="row"><span style="flex: 1">Folder</span><span class="soft">Music ›</span></div>
+<div class="row"><span style="flex: 1">New cards</span><div class="seg" role="group" aria-label="New card direction"><button>One way</button><button class="on">Both ways</button></div></div>
+<div class="row" style="border-bottom: 0"><span style="flex: 1">Colour</span><span style="width: 24px; height: 24px; border-radius: 50%; background: #f0d9d9; border: 1px solid rgba(44,43,54,.15)"></span></div>
+</div>
+<div class="lbl" style="margin-top: 10px">Share</div>
+<div style="background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 18px; overflow: hidden">
+<div class="row"><span style="flex: 1">Export this deck</span><span class="soft">›</span></div>
+<div class="row" style="border-bottom: 0; color: #9b3f45"><span style="flex: 1">Delete deck</span></div>
+</div>
+<div class="soft" style="font-size: 13px; text-align: center; margin-top: 8px">58 cards · made 12 Oct</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Done plan bars</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0;flex:none}
+.soft{color:#5f5d6e}
+.mn{font-family:'Shippori Mincho',Georgia,serif}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.hd{display:flex;align-items:center;gap:4px;padding:12px 12px 10px;background:#fbfbfd;border-bottom:1px solid #d9d9e2}
+.ttl{flex:1;font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:19px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pri{border:0;border-radius:12px;background:#4c7d67;color:#fff;font:inherit;font-weight:700;min-height:44px;padding:0 18px}
+.sec{border:1px solid #d9d9e2;border-radius:12px;background:#fbfbfd;color:#2c2b36;font:inherit;font-weight:500;min-height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.fld{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.fld .v{font-size:18px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#e6e6ec;border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:11px;font:inherit;min-height:38px;background:transparent;color:#5f5d6e}
+.seg button.on{background:#fbfbfd;color:#2c2b36;font-weight:700;box-shadow:0 1px 2px rgba(44,43,54,.08)}
+.chip{border:1px solid #d9d9e2;background:#fbfbfd;border-radius:999px;font:inherit;font-size:14px;min-height:38px;padding:0 14px;color:#2c2b36;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:#dcebe3;border-color:#9cc4ae;color:#2c4a3d;font-weight:700}
+.tl{width:44px;height:40px;border:0;border-radius:12px;background:#f1f2f5;color:#4c7d67;display:flex;align-items:center;justify-content:center;padding:0}
+.aud{display:flex;align-items:center;gap:10px;background:#eef4f0;border-radius:12px;padding:6px 10px}
+.wave{flex:1;display:flex;gap:2px;align-items:center;height:22px}
+.wave i{width:3px;background:#9cc4ae;border-radius:2px}
+.card{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:22px;position:relative}
+.el{position:absolute;border:1.5px dashed #9cc4ae;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#2c2b36;background:rgba(220,235,227,.25)}
+.el.sel{border:2px solid #4c7d67;background:rgba(220,235,227,.45)}
+.hdl{position:absolute;width:10px;height:10px;border-radius:50%;background:#fbfbfd;border:2px solid #4c7d67}
+.tag{position:absolute;top:-11px;left:8px;font-size:11px;background:#4c7d67;color:#fff;border-radius:6px;padding:0 6px;line-height:18px}
+.tag.l{background:#cfe3d8;color:#2c4a3d}
+.bar{display:flex;gap:8px;padding:12px 14px 24px;background:#fbfbfd;border-top:1px solid #d9d9e2}
+.bar button{flex:1;border:0;border-radius:14px;background:#f1f2f5;font:inherit;font-size:12px;color:#2c2b36;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bar button svg{color:#4c7d67}
+.row{display:flex;align-items:center;gap:10px;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:14px;padding:0 12px;min-height:52px}
+.sw{width:44px;height:26px;border-radius:13px;background:#4c7d67;position:relative;flex:none}
+.sw::after{content:'';position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.sw.off{background:#d9d9e2}.sw.off::after{right:auto;left:3px}
+.lk{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:#f1f2f5;color:#8a889a;display:flex;align-items:center;justify-content:center;padding:0}
+.lk.open{background:#dcebe3;color:#4c7d67;box-shadow:0 0 0 2px #9cc4ae}
+.fr{display:flex;align-items:center;gap:10px;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:14px;padding:8px 12px;min-height:44px;box-sizing:border-box}
+.fr .k{width:84px;flex:none;font-size:12px;color:#5f5d6e;line-height:1.3}
+.fr .k small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.fr .val{flex:1;min-width:0}
+.fr.act{border-color:#9cc4ae;box-shadow:0 0 0 3px #dcebe3}
+.ph2{color:#9a98aa}
+.pv{font-family:'Shippori Mincho',Georgia,serif}
+.blank{display:inline-block;min-width:70px;border-bottom:2px solid #6b5a9c;margin:0 4px;height:1.1em;vertical-align:baseline}
+.bw{background:#efeaf7;color:#4a3d75;border-radius:6px;padding:0 4px;font-weight:700}
+.wc{border:1px solid #d9d9e2;background:#fbfbfd;border-radius:10px;font:inherit;font-size:14px;min-height:36px;padding:0 10px}
+.wc.on{background:#efeaf7;border-color:#6b5a9c;color:#4a3d75;font-weight:700}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid #c8c8d4;background:#fbfbfd;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.chk.on{background:#4c7d67;border-color:#4c7d67;color:#fff}
+.abar{display:flex;gap:4px;padding:10px 10px 24px;background:#fbfbfd;border-top:1px solid #d9d9e2}
+.abar button{flex:1;border:0;background:transparent;font:inherit;font-size:12px;color:#2c2b36;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
+.abar button svg{color:#4c7d67}
+.abar button.del svg,.abar button.del{color:#a5524f}
+.tile{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:18px;padding:12px;min-height:96px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.tile.on{border:2px solid #4c7d67;background:#f2f7f4}
+.tile.off{opacity:.55}
+.tile .chk{position:absolute;top:10px;right:10px}
+.stat{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:16px;padding:10px 12px}
+.stat b{font-family:'Shippori Mincho',Georgia,serif;font-size:28px;font-weight:500;display:block;line-height:1.2}
+</style>
+</helmet>
+<div class="ph">
+<main style="flex:1;padding:44px 18px 110px;display:flex;flex-direction:column;align-items:center;gap:16px">
+<div style="width:132px;height:132px;border-radius:50%;background:#4c7d67;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 10px #dcebe3">
+<span class="mn" style="font-size:48px;line-height:1">88</span><span style="font-size:13px;opacity:.9">cards done</span></div>
+<div class="mn" style="font-size:24px;margin-top:8px">Done for today</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%">
+<div class="stat" style="text-align:center;border-top:4px solid #6f93c9"><b>6</b><span class="soft" style="font-size:12px">learned</span></div>
+<div class="stat" style="text-align:center;border-top:4px solid #4c7d67"><b>68</b><span class="soft" style="font-size:12px">good</span></div>
+<div class="stat" style="text-align:center;border-top:4px solid #d9827d"><b>14</b><span class="soft" style="font-size:12px">again</span></div></div>
+<div style="width:100%;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:18px;padding:16px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:10px"><span style="width:76px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kanji N5</span><div style="flex:1"><div style="width:100%;height:26px;display:flex;gap:2px"><span style="flex:4;background:#6f93c9;border-radius:7px 0 0 7px;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">4</span></span><span style="flex:30;background:#4c7d67;border-radius:0 0 0 0;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">30</span></span><span style="flex:6;background:#d9827d;border-radius:0 7px 7px 0;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">6</span></span></div></div></div><div style="display:flex;align-items:center;gap:10px"><span style="width:76px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Vocab</span><div style="flex:1"><div style="width:100%;height:26px;display:flex;gap:2px"><span style="flex:2;background:#6f93c9;border-radius:7px 0 0 7px;display:flex;align-items:center;justify-content:center;min-width:6px"></span><span style="flex:18;background:#4c7d67;border-radius:0 0 0 0;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">18</span></span><span style="flex:3;background:#d9827d;border-radius:0 7px 7px 0;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">3</span></span></div></div></div><div style="display:flex;align-items:center;gap:10px"><span style="width:76px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Biology</span><div style="flex:1"><div style="width:100%;height:26px;display:flex;gap:2px"><span style="flex:15;background:#4c7d67;border-radius:7px 0 0 7px;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">15</span></span><span style="flex:4;background:#d9827d;border-radius:0 7px 7px 0;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">4</span></span></div></div></div><div style="display:flex;align-items:center;gap:10px"><span style="width:76px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Chords</span><div style="flex:1"><div style="width:100%;height:26px;display:flex;gap:2px"><span style="flex:5;background:#4c7d67;border-radius:7px 0 0 7px;display:flex;align-items:center;justify-content:center;min-width:6px"><span style="font-size:11px;font-weight:700;color:#fff">5</span></span><span style="flex:1;background:#d9827d;border-radius:0 7px 7px 0;display:flex;align-items:center;justify-content:center;min-width:6px"></span></div></div></div></div>
+</main>
+<a href="#" style="position:absolute;left:16px;right:16px;bottom:24px;min-height:56px;border-radius:18px;background:#4c7d67;color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 12px 28px rgba(76,125,103,.35)">Done</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

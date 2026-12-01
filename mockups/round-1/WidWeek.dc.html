@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widget: Week ahead</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.wp{width:390px;height:520px;box-sizing:border-box;background:linear-gradient(160deg,#b9c9d6,#d9cfe6 55%,#e8d9cf);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;padding:28px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:78px;gap:14px 18px}
+.app{border-radius:18px;background:rgba(255,255,255,.45)}
+.w{background:rgba(251,251,253,.94);border-radius:24px;box-shadow:0 6px 18px rgba(44,43,54,.12)}
+</style>
+</helmet>
+<div class="wp">
+<div class="w" style="grid-column: span 4; grid-row: span 2; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 18px">Cards this week</span><span style="font-size: 12px; color: #5f5d6e">today 42</span></div>
+<div style="flex: 1; display: flex; align-items: flex-end; gap: 8px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="font-size: 11px; color: #5f5d6e; font-variant-numeric: tabular-nums">{{ d.n }}</span><span style="width: 100%; border-radius: 6px 6px 2px 2px; height: {{ d.h }}; background: {{ d.c }}"></span><span style="font-size: 11px; color: #5f5d6e">{{ d.l }}</span></div></sc-for>
+</div>
+</div>
+<div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div>
+<div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div>
+<div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = [['M',42],['T',31],['W',24],['T',38],['F',19],['S',27],['S',22]];
+    return { days: d.map(([l, n], i) => ({ l, n, h: Math.round(n * 1.1) + 'px', c: i === 0 ? '#4c7d67' : '#9cc4ae' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deck: Cards as a grid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 6px;background:rgba(251,251,253,.8);border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.ib.add{background:#4c7d67;color:#fff}
+.soft{color:#5f5d6e}
+.mc{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:14px;height:150px;display:flex;flex-direction:column;overflow:hidden}
+.mc .pic{flex:1;display:flex;align-items:center;justify-content:center}
+.mc .cap{padding:6px 10px;font-size:13px;border-top:1px solid #e6e6ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div class="ttl">Cells</div>
+<button class="ib" aria-label="Study 8" style="width: auto; padding: 0 14px; color: #4c7d67; font: inherit; font-weight: 700">Study 8</button>
+<button class="ib add" aria-label="Add a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<main style="padding: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div class="mc"><div class="pic" style="background: #eef4f0"><svg width="60" height="50" viewBox="0 0 60 50" aria-hidden="true"><rect x="4" y="4" width="52" height="42" rx="10" fill="#cfe3d8" stroke="#4c7d67"></rect><ellipse cx="30" cy="25" rx="10" ry="8" fill="#dcd3ee" stroke="#6b5a9c"></ellipse></svg></div><div class="cap">Plant cell</div></div>
+<div class="mc"><div class="pic" style="font-size: 15px; padding: 8px; text-align: center">What makes ATP?</div><div class="cap soft">Mitochondria</div></div>
+<div class="mc"><div class="pic" style="background: #f6f4fa"><svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="18" fill="#f0d9d9" stroke="#a5686b"></circle><circle cx="25" cy="25" r="7" fill="#dcd3ee" stroke="#6b5a9c"></circle></svg></div><div class="cap">Animal cell</div></div>
+<div class="mc"><div class="pic" style="font-size: 14px; padding: 8px; text-align: center">Ribo&shy;somes make ___</div><div class="cap soft">blank</div></div>
+<div class="mc"><div class="pic" style="font-size: 15px; padding: 8px; text-align: center">Cell wall</div><div class="cap soft">stiff layer</div></div>
+<div class="mc"><div class="pic" style="font-size: 15px; padding: 8px; text-align: center">Vacuole</div><div class="cap soft">stores water</div></div>
+<div class="mc"><div class="pic" style="background: #eef4f0"><svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><ellipse cx="28" cy="20" rx="24" ry="14" fill="#cfe3d8" stroke="#4c7d67"></ellipse><path d="M10 20 Q 28 8 46 20" fill="none" stroke="#4c7d67"></path></svg></div><div class="cap">Chloroplast</div></div>
+<div class="mc"><div class="pic" style="font-size: 15px; padding: 8px; text-align: center">Nucleus</div><div class="cap soft">holds DNA</div></div>
+<div class="mc"><div class="pic" style="font-size: 15px; padding: 8px; text-align: center">Membrane</div><div class="cap soft">controls entry</div></div>
+</main>
+<p class="soft" style="text-align: center; font-size: 13px; margin: 4px 0">40 cards</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

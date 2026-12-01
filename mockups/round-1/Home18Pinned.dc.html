@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home: Search and pinned</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 15% 0%,#ffffff 0,transparent 55%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 18px}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1;display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.ib.add{background:#4c7d67;color:#fff}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.pin{flex:none;width:150px;background:#fbfbfd;border:1px solid #d9d9e2;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:18px;color:#2c2b36;text-decoration:none}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-bottom:1px solid #e6e6ec;color:#2c2b36;text-decoration:none}
+.due{background:#dcebe3;color:#2f5b47;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;align-self:flex-start}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<div class="ttl"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="#d8cdee" stroke="#6b5a9c" stroke-width="1"><circle cx="12" cy="6.5" r="4"></circle><circle cx="17.2" cy="10.3" r="4"></circle><circle cx="15.2" cy="16.5" r="4"></circle><circle cx="8.8" cy="16.5" r="4"></circle><circle cx="6.8" cy="10.3" r="4"></circle></g><circle cx="12" cy="12" r="2.6" fill="#f3e3a6"></circle></svg>Cards</div>
+<button class="ib" aria-label="Stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"></path></svg></button>
+<button class="ib add" aria-label="Add a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<main style="padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; align-items: center; gap: 10px; background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 16px; padding: 0 14px; min-height: 52px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f5d6e" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+<input placeholder="Find a deck or card" style="flex: 1; border: 0; background: transparent; font: inherit; color: #2c2b36; outline: none" aria-label="Find a deck or card">
+</label>
+<div style="display: flex; align-items: center; gap: 12px; background: #dcebe3; border-radius: 16px; padding: 12px 14px">
+<span style="flex: 1; color: #2f5b47"><b>42 due</b> across everything</span>
+<button style="border: 0; border-radius: 12px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px">Study</button>
+</div>
+<div class="lbl">Pinned</div>
+<div style="display: flex; gap: 12px; overflow: hidden">
+<a class="pin" href="#"><span class="due">12</span><span><b>Kanji N5</b><br><span class="soft" style="font-size: 13px">Japanese</span></span></a>
+<a class="pin" href="#"><span class="due">8</span><span><b>Cells</b><br><span class="soft" style="font-size: 13px">School › Biology</span></span></a>
+<a class="pin" href="#"><span class="due">2</span><span><b>Chords</b><br><span class="soft" style="font-size: 13px">Music</span></span></a>
+</div>
+<div class="lbl">Recent</div>
+<div style="background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 18px; overflow: hidden">
+<a class="row" href="#"><span style="flex: 1">Vocab <span class="soft" style="font-size: 13px">· Japanese</span></span><span class="soft" style="font-size: 13px">9 due</span></a>
+<a class="row" href="#"><span style="flex: 1">Genetics <span class="soft" style="font-size: 13px">· Biology</span></span><span class="soft" style="font-size: 13px">4 due</span></a>
+<a class="row" href="#" style="border-bottom: 0"><span style="flex: 1">Intervals by ear <span class="soft" style="font-size: 13px">· Music</span></span><span class="soft" style="font-size: 13px">1 due</span></a>
+</div>
+<a href="#" style="text-align: center; min-height: 44px; display: flex; align-items: center; justify-content: center">Browse all folders ›</a>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

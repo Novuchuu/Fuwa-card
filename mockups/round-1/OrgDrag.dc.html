@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organize: Drag onto a folder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 6px;background:#fbfbfd;border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.tile{background:#fbfbfd;border:1px solid #d9d9e2;border-radius:18px;padding:14px;min-height:112px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<button class="ib" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div class="ttl">Biology</div>
+</header>
+<main style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div class="lbl">Folders</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div class="tile" style="background: #dcebe3; border: 2px dashed #4c7d67"><svg width="26" height="26" viewBox="0 0 24 24" fill="#9cc4ae" stroke="#4c7d67" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><div><b>Cells</b><div style="font-size: 13px; color: #2f5b47; font-weight: 700">Drop to move here</div></div></div>
+<div class="tile" style="background: #eef4f0"><svg width="26" height="26" viewBox="0 0 24 24" fill="#cfe3d8" stroke="#4c7d67" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><div><b>Genetics</b><div class="soft" style="font-size: 13px">2 decks</div></div></div>
+</div>
+<div class="lbl" style="margin-top: 10px">Decks</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div class="tile" style="border-style: dashed; background: transparent; opacity: .5" aria-hidden="true"></div>
+<div class="tile"><span></span><div><b>Lab words</b><div class="soft" style="font-size: 13px">31 cards</div></div></div>
+</div>
+</main>
+<div class="tile" style="position: absolute; left: 60px; top: 170px; width: 160px; transform: rotate(-5deg); box-shadow: 0 16px 34px rgba(44,43,54,.2); border: 2px solid #6b5a9c"><span></span><div><b>Plants</b><div class="soft" style="font-size: 13px">18 cards</div></div></div>
+<p class="soft" style="position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; font-size: 13px; margin: 0">Hold a tile, then drag it onto a folder.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

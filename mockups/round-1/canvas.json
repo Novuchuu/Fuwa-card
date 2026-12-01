@@ -1,0 +1,828 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T17:25:00Z"
+ },
+ "title": "Fuwa Cards: 15 directions",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 · Home: Today first"
+  },
+  "HomeFolders.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 · Home: Folder rows"
+  },
+  "HomeTiles.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 · Home: Folder tiles"
+  },
+  "HomeOutline.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4 · Home: Outline"
+  },
+  "HomeStacks.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "5 · Home: Card stacks"
+  },
+  "HomeShelf.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "6 · Home: Bookshelf"
+  },
+  "ReviewFlip.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "7 · Review: Flip + 2 buttons"
+  },
+  "ReviewSwipe.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "8 · Review: Swipe"
+  },
+  "ReviewType.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "9 · Review: Type the blank"
+  },
+  "AddSheet.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "10 · Add: One card"
+  },
+  "AddList.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "11 · Add: Paste a list"
+  },
+  "StatsGrid.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "12 · Stats: Study grid"
+  },
+  "StatsGarden.dc.html": {
+   "x": 470,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "13 · Stats: Garden"
+  },
+  "DoneHana.dc.html": {
+   "x": 940,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "14 · Done: With Hana"
+  },
+  "DonePlain.dc.html": {
+   "x": 1410,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "15 · Done: Plain"
+  },
+  "PickHome.dc.html": {
+   "x": 0,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Pick · Home 1",
+   "is_interactive": true
+  },
+  "PickFolder.dc.html": {
+   "x": 470,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Pick · Folder opened (Home 3 style)",
+   "is_interactive": true
+  },
+  "Home16Week.dc.html": {
+   "x": 0,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "16 · Home: Week ahead"
+  },
+  "Home17Zen.dc.html": {
+   "x": 470,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "17 · Home: Zen"
+  },
+  "Home18Pinned.dc.html": {
+   "x": 940,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "18 · Home: Search + pinned"
+  },
+  "Home19Carousel.dc.html": {
+   "x": 1410,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "19 · Home: Carousel"
+  },
+  "Home20Mix.dc.html": {
+   "x": 1880,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "20 · Home: Pick what to study"
+  },
+  "Home21Desk.dc.html": {
+   "x": 2350,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "21 · Home: Hana's desk"
+  },
+  "Home22Tabs.dc.html": {
+   "x": 2820,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "22 · Home: Study / Library tabs"
+  },
+  "DeckList.dc.html": {
+   "x": 0,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "23 · Cards as a list"
+  },
+  "DeckGrid.dc.html": {
+   "x": 470,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "24 · Cards as a grid"
+  },
+  "DeckFlip.dc.html": {
+   "x": 940,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "25 · Flip through"
+  },
+  "DeckStats.dc.html": {
+   "x": 1410,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "26 · Numbers on top"
+  },
+  "DeckGroups.dc.html": {
+   "x": 1880,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "27 · New / Learning / Known"
+  },
+  "OrgMenu.dc.html": {
+   "x": 0,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "28 · Hold for a menu"
+  },
+  "OrgMove.dc.html": {
+   "x": 470,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "29 · Move to…"
+  },
+  "OrgDrag.dc.html": {
+   "x": 940,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "30 · Drag onto a folder"
+  },
+  "OrgSelect.dc.html": {
+   "x": 1410,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "31 · Select several"
+  },
+  "OrgNew.dc.html": {
+   "x": 1880,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "32 · New folder"
+  },
+  "BlankTap.dc.html": {
+   "x": 0,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "33 · Tap words"
+  },
+  "BlankBrackets.dc.html": {
+   "x": 470,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "34 · Type [brackets]"
+  },
+  "BlankSelect.dc.html": {
+   "x": 940,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "35 · Select + Blank"
+  },
+  "BlankMulti.dc.html": {
+   "x": 1410,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "36 · Several blanks"
+  },
+  "BlankHint.dc.html": {
+   "x": 1880,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "37 · With a hint"
+  },
+  "RecHold.dc.html": {
+   "x": 0,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "38 · Hold to record"
+  },
+  "RecTrim.dc.html": {
+   "x": 470,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "39 · Record, then trim"
+  },
+  "RecCompare.dc.html": {
+   "x": 940,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "40 · Compare your voice"
+  },
+  "RecCount.dc.html": {
+   "x": 1410,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "41 · Count-in for music"
+  },
+  "RecChips.dc.html": {
+   "x": 1880,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "42 · Audio on a card"
+  },
+  "WidSmall.dc.html": {
+   "x": 0,
+   "y": 11376,
+   "w": 390,
+   "h": 520,
+   "title": "43 · Small"
+  },
+  "WidMedium.dc.html": {
+   "x": 470,
+   "y": 11376,
+   "w": 390,
+   "h": 520,
+   "title": "44 · Medium"
+  },
+  "WidBar.dc.html": {
+   "x": 940,
+   "y": 11376,
+   "w": 390,
+   "h": 520,
+   "title": "45 · Thin bar"
+  },
+  "WidCard.dc.html": {
+   "x": 1410,
+   "y": 11376,
+   "w": 390,
+   "h": 520,
+   "title": "46 · Study on the widget"
+  },
+  "WidWeek.dc.html": {
+   "x": 1880,
+   "y": 11376,
+   "w": 390,
+   "h": 520,
+   "title": "47 · Week ahead"
+  },
+  "DeckCover.dc.html": {
+   "x": 0,
+   "y": 12316,
+   "w": 390,
+   "h": 844,
+   "title": "48 · Cover page"
+  },
+  "DeckFilter.dc.html": {
+   "x": 470,
+   "y": 12316,
+   "w": 390,
+   "h": 844,
+   "title": "49 · Search + filters"
+  },
+  "DeckWhen.dc.html": {
+   "x": 940,
+   "y": 12316,
+   "w": 390,
+   "h": 844,
+   "title": "50 · When cards come back"
+  },
+  "DeckTable.dc.html": {
+   "x": 1410,
+   "y": 12316,
+   "w": 390,
+   "h": 844,
+   "title": "51 · Front / back table"
+  },
+  "DeckTabs.dc.html": {
+   "x": 1880,
+   "y": 12316,
+   "w": 390,
+   "h": 844,
+   "title": "52 · Cards / Stats / About"
+  },
+  "RevTap.dc.html": {
+   "x": 0,
+   "y": 13580,
+   "w": 390,
+   "h": 844,
+   "title": "53 · Tap to show"
+  },
+  "RevForgot.dc.html": {
+   "x": 470,
+   "y": 13580,
+   "w": 390,
+   "h": 844,
+   "title": "54 · After Forgot"
+  },
+  "RevPicture.dc.html": {
+   "x": 940,
+   "y": 13580,
+   "w": 390,
+   "h": 844,
+   "title": "55 · Picture question"
+  },
+  "RevCram.dc.html": {
+   "x": 1410,
+   "y": 13580,
+   "w": 390,
+   "h": 844,
+   "title": "56 · Cram mode"
+  },
+  "RevMusic.dc.html": {
+   "x": 1880,
+   "y": 13580,
+   "w": 390,
+   "h": 844,
+   "title": "57 · Listening card"
+  },
+  "DeckFilterAll.dc.html": {
+   "x": 2350,
+   "y": 12316,
+   "w": 390,
+   "h": 844,
+   "title": "49b · Search + filters: all cards"
+  },
+  "ReviewPlay.dc.html": {
+   "x": 2350,
+   "y": 13580,
+   "w": 390,
+   "h": 844,
+   "title": "58 · Review: flip, then Again / Good (try it)",
+   "is_interactive": true
+  },
+  "BackNow.dc.html": {
+   "x": 0,
+   "y": 14844,
+   "w": 390,
+   "h": 844,
+   "title": "59 · Back: as it is now"
+  },
+  "BackSplit.dc.html": {
+   "x": 470,
+   "y": 14844,
+   "w": 390,
+   "h": 844,
+   "title": "60 · Back: question on top, answer below"
+  },
+  "BackExample.dc.html": {
+   "x": 940,
+   "y": 14844,
+   "w": 390,
+   "h": 844,
+   "title": "61 · Back: with an example line"
+  },
+  "BackCorner.dc.html": {
+   "x": 1410,
+   "y": 14844,
+   "w": 390,
+   "h": 844,
+   "title": "62 · Back: answer first (your pick, tap card to flip)"
+  },
+  "BackInCard.dc.html": {
+   "x": 1880,
+   "y": 14844,
+   "w": 390,
+   "h": 844,
+   "title": "63 · Back: buttons inside the card"
+  },
+  "MakeTemplate.dc.html": {
+   "x": 0,
+   "y": 16108,
+   "w": 390,
+   "h": 844,
+   "title": "64 · Make: Pick a template, fill its parts"
+  },
+  "MakePreview.dc.html": {
+   "x": 470,
+   "y": 16108,
+   "w": 390,
+   "h": 844,
+   "title": "65 · Make: Live preview on top"
+  },
+  "MakeOnCard.dc.html": {
+   "x": 940,
+   "y": 16108,
+   "w": 390,
+   "h": 844,
+   "title": "66 · Make: Type right on the card"
+  },
+  "MakeMp3.dc.html": {
+   "x": 1410,
+   "y": 16108,
+   "w": 390,
+   "h": 844,
+   "title": "67 · Make: Add an MP3"
+  },
+  "MakeQuick.dc.html": {
+   "x": 1880,
+   "y": 16108,
+   "w": 390,
+   "h": 844,
+   "title": "68 · Make: Quick add, many in a row"
+  },
+  "MakeSheet.dc.html": {
+   "x": 2350,
+   "y": 16108,
+   "w": 390,
+   "h": 844,
+   "title": "69 · Make: Add sheet for picture and sound"
+  },
+  "MakeSteps.dc.html": {
+   "x": 2820,
+   "y": 16108,
+   "w": 390,
+   "h": 844,
+   "title": "70 · Make: One side at a time"
+  },
+  "TplDrag.dc.html": {
+   "x": 0,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "71 · Template: Drag parts on the card"
+  },
+  "TplGrid.dc.html": {
+   "x": 470,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "72 · Template: Snap to a grid"
+  },
+  "TplLayers.dc.html": {
+   "x": 940,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "73 · Template: Card on top, parts list below"
+  },
+  "TplPresets.dc.html": {
+   "x": 1410,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "74 · Template: Start from a layout"
+  },
+  "TplStyle.dc.html": {
+   "x": 1880,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "75 · Template: Tap a part to style it"
+  },
+  "TplBothSides.dc.html": {
+   "x": 2350,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "76 · Template: Front and back together"
+  },
+  "TplTry.dc.html": {
+   "x": 2820,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "77 · Template: Try it with a real card"
+  },
+  "TplAddNamed.dc.html": {
+   "x": 3290,
+   "y": 17372,
+   "w": 390,
+   "h": 844,
+   "title": "78 · Template: Add a part and name it"
+  },
+  "FillList.dc.html": {
+   "x": 0,
+   "y": 18636,
+   "w": 390,
+   "h": 844,
+   "title": "79 · Make: Preview + fill-out list (locked)"
+  },
+  "FillForm.dc.html": {
+   "x": 470,
+   "y": 18636,
+   "w": 390,
+   "h": 844,
+   "title": "80 · Make: Preview + one tidy form (locked)"
+  },
+  "FillUnlocked.dc.html": {
+   "x": 940,
+   "y": 18636,
+   "w": 390,
+   "h": 844,
+   "title": "81 · Make: Unlocked, add or remove parts"
+  },
+  "FillAddPart.dc.html": {
+   "x": 1410,
+   "y": 18636,
+   "w": 390,
+   "h": 844,
+   "title": "82 · Make: Unlocked, adding a named part"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "HomeFolders.dc.html",
+  "HomeTiles.dc.html",
+  "HomeOutline.dc.html",
+  "HomeStacks.dc.html",
+  "HomeShelf.dc.html",
+  "ReviewFlip.dc.html",
+  "ReviewSwipe.dc.html",
+  "ReviewType.dc.html",
+  "AddSheet.dc.html",
+  "AddList.dc.html",
+  "StatsGrid.dc.html",
+  "StatsGarden.dc.html",
+  "DoneHana.dc.html",
+  "DonePlain.dc.html",
+  "PickHome.dc.html",
+  "PickFolder.dc.html",
+  "Home16Week.dc.html",
+  "Home17Zen.dc.html",
+  "Home18Pinned.dc.html",
+  "Home19Carousel.dc.html",
+  "Home20Mix.dc.html",
+  "Home21Desk.dc.html",
+  "Home22Tabs.dc.html",
+  "DeckList.dc.html",
+  "DeckGrid.dc.html",
+  "DeckFlip.dc.html",
+  "DeckStats.dc.html",
+  "DeckGroups.dc.html",
+  "OrgMenu.dc.html",
+  "OrgMove.dc.html",
+  "OrgDrag.dc.html",
+  "OrgSelect.dc.html",
+  "OrgNew.dc.html",
+  "BlankTap.dc.html",
+  "BlankBrackets.dc.html",
+  "BlankSelect.dc.html",
+  "BlankMulti.dc.html",
+  "BlankHint.dc.html",
+  "RecHold.dc.html",
+  "RecTrim.dc.html",
+  "RecCompare.dc.html",
+  "RecCount.dc.html",
+  "RecChips.dc.html",
+  "WidSmall.dc.html",
+  "WidMedium.dc.html",
+  "WidBar.dc.html",
+  "WidCard.dc.html",
+  "WidWeek.dc.html",
+  "DeckCover.dc.html",
+  "DeckFilter.dc.html",
+  "DeckWhen.dc.html",
+  "DeckTable.dc.html",
+  "DeckTabs.dc.html",
+  "RevTap.dc.html",
+  "RevForgot.dc.html",
+  "RevPicture.dc.html",
+  "RevCram.dc.html",
+  "RevMusic.dc.html",
+  "DeckFilterAll.dc.html",
+  "ReviewPlay.dc.html",
+  "BackNow.dc.html",
+  "BackSplit.dc.html",
+  "BackExample.dc.html",
+  "BackCorner.dc.html",
+  "BackInCard.dc.html",
+  "MakeTemplate.dc.html",
+  "MakePreview.dc.html",
+  "MakeOnCard.dc.html",
+  "MakeMp3.dc.html",
+  "MakeQuick.dc.html",
+  "MakeSheet.dc.html",
+  "MakeSteps.dc.html",
+  "TplDrag.dc.html",
+  "TplGrid.dc.html",
+  "TplLayers.dc.html",
+  "TplPresets.dc.html",
+  "TplStyle.dc.html",
+  "TplBothSides.dc.html",
+  "TplTry.dc.html",
+  "TplAddNamed.dc.html",
+  "FillList.dc.html",
+  "FillForm.dc.html",
+  "FillUnlocked.dc.html",
+  "FillAddPart.dc.html"
+ ],
+ "notes": {
+  "home": {
+   "x": 0,
+   "y": -300,
+   "text": "Home: decks in folders",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "review": {
+   "x": 0,
+   "y": 964,
+   "text": "Reviewing",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "add": {
+   "x": 1410,
+   "y": 964,
+   "text": "Adding cards",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "stats": {
+   "x": 0,
+   "y": 2228,
+   "text": "Stats",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "done": {
+   "x": 940,
+   "y": 2228,
+   "text": "Finished for today",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "pick": {
+   "x": 0,
+   "y": 3492,
+   "text": "Your pick: Home 1, folders open as tiles",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "more": {
+   "x": 0,
+   "y": 4756,
+   "text": "7 more home directions",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "deck": {
+   "x": 0,
+   "y": 6020,
+   "text": "Deck page: open a deck",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "org": {
+   "x": 0,
+   "y": 7284,
+   "text": "Organizing folders",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "blank": {
+   "x": 0,
+   "y": 8548,
+   "text": "Making a fill-in-the-blank card",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "rec": {
+   "x": 0,
+   "y": 9812,
+   "text": "Recording audio",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "wid": {
+   "x": 0,
+   "y": 11076,
+   "text": "Home-screen widget",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "deck2": {
+   "x": 0,
+   "y": 12016,
+   "text": "More deck pages",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "rev2": {
+   "x": 0,
+   "y": 13280,
+   "text": "Reviewing, more ideas",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "back": {
+   "x": 0,
+   "y": 14544,
+   "text": "Back of the card",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "make": {
+   "x": 0,
+   "y": 15808,
+   "text": "Making a card (MP3 plays when its side shows)",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "tpl": {
+   "x": 0,
+   "y": 17072,
+   "text": "Making a template: drag parts around the card",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "fill": {
+   "x": 0,
+   "y": 18336,
+   "text": "Making a card: 65 preview + fill-out list, lock to edit the template",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "designSystems": []
+}

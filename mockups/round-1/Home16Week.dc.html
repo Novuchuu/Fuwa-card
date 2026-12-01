@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home: Week ahead</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 15% 0%,#ffffff 0,transparent 55%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 10px 18px;background:rgba(251,251,253,.8);border-bottom:1px solid #d9d9e2}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1;display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.ib.add{background:#4c7d67;color:#fff}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;border-radius:14px;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-bottom:1px solid #e6e6ec;color:#2c2b36;text-decoration:none}
+.due{background:#dcebe3;color:#2f5b47;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="ph">
+<header class="top">
+<div class="ttl"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="#d8cdee" stroke="#6b5a9c" stroke-width="1"><circle cx="12" cy="6.5" r="4"></circle><circle cx="17.2" cy="10.3" r="4"></circle><circle cx="15.2" cy="16.5" r="4"></circle><circle cx="8.8" cy="16.5" r="4"></circle><circle cx="6.8" cy="10.3" r="4"></circle></g><circle cx="12" cy="12" r="2.6" fill="#f3e3a6"></circle></svg>Cards</div>
+<button class="ib" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
+<button class="ib add" aria-label="Add a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<section style="background: #fbfbfd; border-bottom: 1px solid #d9d9e2; padding: 12px 10px 14px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<div class="day" style="background: #4c7d67; color: #fff"><span style="font-size: 12px">Mon</span><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 20px">42</span></div>
+<div class="day"><span class="soft" style="font-size: 12px">Tue</span><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 20px">31</span></div>
+<div class="day"><span class="soft" style="font-size: 12px">Wed</span><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 20px">24</span></div>
+<div class="day"><span class="soft" style="font-size: 12px">Thu</span><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 20px">38</span></div>
+<div class="day"><span class="soft" style="font-size: 12px">Fri</span><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 20px">19</span></div>
+<div class="day"><span class="soft" style="font-size: 12px">Sat</span><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 20px">27</span></div>
+<div class="day"><span class="soft" style="font-size: 12px">Sun</span><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 20px">22</span></div>
+</div>
+</section>
+<main style="padding: 18px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="flex: 1"><div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 22px; font-weight: 500">Today</div><div class="soft" style="font-size: 13px">42 cards · about 8 min</div></div>
+<button style="border: 0; border-radius: 14px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 48px; padding: 0 22px">Study</button>
+</div>
+<div class="lbl">Due today, by folder</div>
+<div style="background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 18px; overflow: hidden">
+<a class="row" href="#"><span style="flex: 1">Japanese</span><span class="due">24</span></a>
+<a class="row" href="#"><span style="flex: 1">School</span><span class="due">15</span></a>
+<a class="row" href="#"><span style="flex: 1">Music</span><span class="due">3</span></a>
+<a class="row" href="#" style="border-bottom: 0; justify-content: center; color: #4c7d67; font-weight: 500">All folders and decks ›</a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

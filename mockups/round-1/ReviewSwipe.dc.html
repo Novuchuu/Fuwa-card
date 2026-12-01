@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review: Swipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 15% 0%,#ffffff 0,transparent 55%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.soft{color:#5f5d6e}
+</style>
+</helmet>
+<div class="ph">
+<header style="display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px">
+<button class="ib" aria-label="Stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div style="flex: 1; display: flex; gap: 4px; justify-content: center" aria-label="12 of 42 done">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #5f9079"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #5f9079"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #5f9079"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #5f9079"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #9cc4ae"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #dfe0e7"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #dfe0e7"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #dfe0e7"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #dfe0e7"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #dfe0e7"></span>
+</div>
+<span class="soft" style="font-size: 13px; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right">30 left</span>
+</header>
+<main style="flex: 1; position: relative; padding: 30px 26px 10px; display: flex; flex-direction: column">
+<div style="position: absolute; left: 0; top: 0; bottom: 0; width: 64px; background: linear-gradient(90deg, rgba(240,217,217,.7), transparent); display: flex; align-items: center; justify-content: flex-start; padding-left: 10px; box-sizing: border-box; color: #8a4b4b; font-size: 13px; font-weight: 700; writing-mode: vertical-rl; transform: rotate(180deg)">Forgot</div>
+<div style="position: absolute; right: 0; top: 0; bottom: 0; width: 64px; background: linear-gradient(270deg, rgba(207,227,216,.9), transparent); display: flex; align-items: center; justify-content: flex-start; padding-right: 10px; box-sizing: border-box; color: #2f5b47; font-size: 13px; font-weight: 700; writing-mode: vertical-rl">Got it</div>
+<section style="flex: 1; background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 24px; transform: rotate(4deg) translateX(18px); box-shadow: 0 10px 30px rgba(44,43,54,.08); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 260px; background: #e9efec; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #d9d9e2">
+<svg width="170" height="150" viewBox="0 0 170 150" role="img" aria-label="Picture on the card: a plant cell"><rect x="10" y="10" width="150" height="130" rx="22" fill="#cfe3d8" stroke="#4c7d67" stroke-width="2"></rect><ellipse cx="85" cy="75" rx="28" ry="24" fill="#dcd3ee" stroke="#6b5a9c" stroke-width="2"></ellipse><ellipse cx="45" cy="40" rx="14" ry="8" fill="#9cc4ae"></ellipse><ellipse cx="125" cy="110" rx="14" ry="8" fill="#9cc4ae"></ellipse><ellipse cx="130" cy="40" rx="10" ry="6" fill="#9cc4ae"></ellipse></svg>
+</div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 8px; flex: 1">
+<div class="soft" style="font-size: 13px">School › Biology › Cells</div>
+<div style="font-size: 22px; font-weight: 500">What is the purple part?</div>
+<div style="margin-top: auto; border-top: 1px dashed #d9d9e2; padding-top: 14px; font-family: 'Shippori Mincho', Georgia, serif; font-size: 26px">Nucleus</div>
+</div>
+</section>
+</main>
+<p class="soft" style="text-align: center; font-size: 13px; margin: 10px 0 24px">Tap to flip · swipe to answer</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

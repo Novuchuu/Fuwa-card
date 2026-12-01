@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widget: Medium</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.wp{width:390px;height:520px;box-sizing:border-box;background:linear-gradient(160deg,#b9c9d6,#d9cfe6 55%,#e8d9cf);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;padding:28px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:78px;gap:14px 18px}
+.app{border-radius:18px;background:rgba(255,255,255,.45)}
+.w{background:rgba(251,251,253,.94);border-radius:24px;box-shadow:0 6px 18px rgba(44,43,54,.12)}
+.fr{display:flex;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums;padding:3px 0;border-bottom:1px solid #ececf1}
+</style>
+</helmet>
+<div class="wp">
+<div class="w" style="grid-column: span 4; grid-row: span 2; padding: 16px 18px; display: flex; gap: 18px">
+<div style="display: flex; flex-direction: column; justify-content: space-between; width: 110px">
+<div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums">42</div>
+<div style="font-size: 13px; color: #5f5d6e">due · 8 min</div>
+<span style="display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #4c7d67; color: #fff; font-weight: 700; min-height: 40px">Study</span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center">
+<div class="fr"><span>Japanese</span><b style="color: #2f5b47">24</b></div>
+<div class="fr"><span>School</span><b style="color: #2f5b47">15</b></div>
+<div class="fr"><span>Music</span><b style="color: #2f5b47">3</b></div>
+<div class="fr" style="border-bottom: 0; color: #5f5d6e"><span>Driving test</span><span>0</span></div>
+</div>
+</div>
+<div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div>
+<div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div>
+<div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":520}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

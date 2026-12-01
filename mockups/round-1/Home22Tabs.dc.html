@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home: Study and Library tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4c7d67}a:hover{color:#3b6452}
+.ph{width:390px;height:844px;box-sizing:border-box;background:#f1f2f5;background-image:radial-gradient(circle at 15% 0%,#ffffff 0,transparent 55%),radial-gradient(circle at 90% 100%,#e9efec 0,transparent 60%);font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#2c2b36;font-size:15px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:4px;padding:12px 12px 0 18px;background:rgba(251,251,253,.8)}
+.ttl{font-family:'Shippori Mincho',Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.03em;flex:1;display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5f5d6e;padding:0}
+.ib.add{background:#4c7d67;color:#fff}
+.soft{color:#5f5d6e}
+.lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5f5d6e}
+.tab{flex:1;border:0;background:transparent;font:inherit;min-height:46px;color:#5f5d6e;border-bottom:2px solid transparent}
+.tab.on{color:#2c2b36;font-weight:700;border-bottom-color:#4c7d67}
+.q{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-bottom:1px solid #e6e6ec}
+</style>
+</helmet>
+<div class="ph">
+<header style="background: rgba(251,251,253,.8); border-bottom: 1px solid #d9d9e2">
+<div class="top">
+<div class="ttl"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="#d8cdee" stroke="#6b5a9c" stroke-width="1"><circle cx="12" cy="6.5" r="4"></circle><circle cx="17.2" cy="10.3" r="4"></circle><circle cx="15.2" cy="16.5" r="4"></circle><circle cx="8.8" cy="16.5" r="4"></circle><circle cx="6.8" cy="10.3" r="4"></circle></g><circle cx="12" cy="12" r="2.6" fill="#f3e3a6"></circle></svg>Cards</div>
+<button class="ib" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
+<button class="ib add" aria-label="Add a card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+<div style="display: flex; padding: 0 8px" role="tablist"><button class="tab on" role="tab" aria-selected="true">Study</button><button class="tab" role="tab" aria-selected="false">Library</button><button class="tab" role="tab" aria-selected="false">Stats</button></div>
+</header>
+<main style="padding: 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<svg width="74" height="74" viewBox="0 0 36 36" role="img" aria-label="12 of 42 done"><circle cx="18" cy="18" r="15" fill="none" stroke="#dfe0e7" stroke-width="4"></circle><circle cx="18" cy="18" r="15" fill="none" stroke="#5f9079" stroke-width="4" stroke-linecap="round" stroke-dasharray="27 94.2" transform="rotate(-90 18 18)"></circle></svg>
+<div style="flex: 1"><div style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums">30 left</div><div class="soft" style="font-size: 13px">12 done this morning</div></div>
+</div>
+<button style="border: 0; border-radius: 14px; background: #4c7d67; color: #fff; font: inherit; font-weight: 700; min-height: 52px">Keep going</button>
+<div class="lbl" style="margin-top: 6px">Up next</div>
+<div style="background: #fbfbfd; border: 1px solid #d9d9e2; border-radius: 18px; overflow: hidden">
+<div class="q"><span style="font-family: 'Shippori Mincho', Georgia, serif; font-size: 22px; width: 40px">猫</span><span class="soft" style="flex: 1; font-size: 13px">Japanese › Vocab</span></div>
+<div class="q"><span style="width: 40px; height: 30px; border-radius: 8px; background: #cfe3d8"></span><span class="soft" style="flex: 1; font-size: 13px">Biology › Cells · picture</span></div>
+<div class="q" style="border-bottom: 0"><svg width="40" height="22" viewBox="0 0 40 22" aria-hidden="true"><g fill="#9cc4ae"><rect x="2" y="8" width="3" height="6" rx="1.5"></rect><rect x="8" y="3" width="3" height="16" rx="1.5"></rect><rect x="14" y="6" width="3" height="10" rx="1.5"></rect><rect x="20" y="1" width="3" height="20" rx="1.5"></rect><rect x="26" y="7" width="3" height="8" rx="1.5"></rect></g></svg><span class="soft" style="flex: 1; font-size: 13px">Music › Intervals · audio</span></div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
