@@ -10,6 +10,13 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.3.1',
+    items: [
+      { icon: '🃏', title: 'The whole answer', text: 'Turning a card over shows the whole back, including on a phone.' },
+      { icon: '📱', title: 'Clear of the bars', text: 'On Android, the status bar and the gesture bar no longer cover the screen.' }
+    ]
+  },
+  {
     v: '0.3.0',
     items: [
       { icon: '📖', title: 'Study', text: 'Open Today and tap Study. Tap the card to see the answer.' },
