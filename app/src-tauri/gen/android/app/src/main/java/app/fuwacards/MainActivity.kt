@@ -3,7 +3,10 @@ package app.fuwacards
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   // Sync: many phones drop broadcasts on the Wi-Fi unless an app asks for them. While the app is open it does,
@@ -24,6 +27,16 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // targetSdk 37 cannot leave edge-to-edge, and env(safe-area-inset-*) stays 0 on WebView before 144.
+    // Pad the page by the status bar, the gesture bar and the keyboard, so those bars do not cover it.
+    val content = findViewById<View>(android.R.id.content) ?: return
+    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+      view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime))
+      WindowInsetsCompat.CONSUMED
+    }
+    ViewCompat.requestApplyInsets(content)
   }
 
   override fun onPause() {
