@@ -2,7 +2,7 @@ import { createSaver } from '@fuwa/core/saver.svelte';
 import { createSync } from '@fuwa/core/sync.svelte';
 import { pushBackup } from '@fuwa/core/native';
 import { today as todayDay } from '@fuwa/core/dates';
-import { emptyCards, mergeCards, newId, parseCards, type Card, type CardsData, type Deck } from './cards';
+import { emptyCards, mergeCards, newId, parseCards, type Card, type CardsData, type Deck, type Grade, type Side } from './cards';
 
 export const C: CardsData = $state(emptyCards());
 export const ui = $state({ loaded: false, loadError: '' });
@@ -25,6 +25,7 @@ export async function load(): Promise<void> {
       const next = parseCards(text);
       C.decks = next.decks;
       C.cards = next.cards;
+      C.reviews = next.reviews;
     }
   } catch (e) {
     ui.loadError = (e as Error).message || 'The saved data could not be read.';
@@ -40,13 +41,14 @@ export async function addDeck(name: string): Promise<Deck> {
   return deck;
 }
 
-export async function addCard(deckId: string, front: string, back: string): Promise<Card> {
+export async function addCard(deckId: string, front: string, back: string, both = false): Promise<Card> {
   if (!C.decks.some((d) => d.id === deckId)) throw new Error('That deck is gone.');
   const card: Card = {
     id: newId(),
     deck: deckId,
     front: front.trim().slice(0, 4000),
     back: back.trim().slice(0, 4000),
+    both,
     mod: Date.now()
   };
   if (!card.front || !card.back) throw new Error('Write the front and the back.');
@@ -57,6 +59,14 @@ export async function addCard(deckId: string, front: string, back: string): Prom
 
 export const cardsIn = (deckId: string): Card[] => C.cards.filter((c) => c.deck === deckId);
 
+export async function answer(cardId: string, side: Side, rating: Grade, at = Date.now()): Promise<void> {
+  const card = C.cards.find((c) => c.id === cardId);
+  if (!card) throw new Error('That card is gone.');
+  if (side === 'b' && !card.both) throw new Error('That side is off.');
+  C.reviews.push({ id: newId(), card: cardId, side, rating, at, mod: at });
+  await persist();
+}
+
 export const S = createSync<CardsData>({
   appName: 'Fuwa Cards',
   synced: snapshot,
@@ -65,12 +75,18 @@ export const S = createSync<CardsData>({
   apply: (d) => {
     C.decks = d.decks;
     C.cards = d.cards;
+    C.reviews = d.reviews;
   },
   saveNow: () => saver.saveNow(),
   onChange: (f) => saver.onChange(f),
   describe: (before, after) => {
     const had = new Set(before.cards.map((c) => c.id));
     const added = after.cards.filter((c) => !had.has(c.id)).length;
-    return added ? `${added} new` : '';
+    const hadR = new Set((before.reviews ?? []).map((r) => r.id));
+    const studied = (after.reviews ?? []).filter((r) => !hadR.has(r.id)).length;
+    if (added && studied) return `${added} new, ${studied} studied`;
+    if (added) return `${added} new`;
+    if (studied) return studied === 1 ? '1 studied' : `${studied} studied`;
+    return '';
   }
 });

@@ -116,7 +116,7 @@ textarea {
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--rule-strong);
-  background: #fff;
+  background: var(--card-solid);
 }
 
 textarea {
@@ -147,4 +147,139 @@ textarea {
   min-height: 1.2em;
   color: var(--accent);
   font-size: 13px;
+}
+
+.app.session {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0;
+}
+
+.today {
+  background: var(--card-solid);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  padding: 26px 22px 22px;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.kicker {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.section {
+  margin: 0 4px 6px;
+}
+
+.today .num {
+  margin: 8px 0 0;
+  font-family: var(--display);
+  font-size: 76px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.soft {
+  margin: 0;
+  color: var(--soft);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 8px;
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chip.review {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chip.fresh {
+  background: color-mix(in srgb, var(--mark) 18%, var(--card-solid));
+  color: var(--mark);
+}
+
+.btn.study {
+  align-self: stretch;
+  min-height: 50px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.decks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: var(--card-solid);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.deck {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.deck:last-child {
+  border-bottom: 0;
+}
+
+.deck button {
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 14px 0;
+  margin: 0;
+}
+
+.pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.ways {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.ways input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
 }

@@ -10,6 +10,14 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.2.0',
+    items: [
+      { icon: '📖', title: 'Study', text: 'Open Today and tap Study. Tap the card to see the answer.' },
+      { icon: '✅', title: 'Again and Good', text: 'Two buttons. A card comes back when you would still remember it.' },
+      { icon: '🎉', title: 'Done for today', text: 'A quiet summary of the sitting, then back to Today.' }
+    ]
+  },
+  {
     v: '0.1.0',
     items: [
       { icon: '🃏', title: 'Decks and cards', text: 'Make a deck, add a card with a front and a back, and it is still there next time.' },
