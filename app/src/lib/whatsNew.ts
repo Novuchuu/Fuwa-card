@@ -10,6 +10,14 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.3.0',
+    items: [
+      { icon: '📁', title: 'Folders', text: 'Put decks in folders, nested as deep as you like. Today stays at the top of Home.' },
+      { icon: '🔍', title: 'Find a card', text: 'Search the front and the back, or filter by New, Due, Learned, and Unlearned.' },
+      { icon: '✓', title: 'Hold to select', text: 'Hold a tile or a card, then move it, copy it, or delete it.' }
+    ]
+  },
+  {
     v: '0.2.0',
     items: [
       { icon: '📖', title: 'Study', text: 'Open Today and tap Study. Tap the card to see the answer.' },

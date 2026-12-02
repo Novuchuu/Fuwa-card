@@ -2,7 +2,7 @@
 
 A soft, simple flashcard app in the Fuwa family. It is like Anki, but without the complexity and the pile of settings.
 
-**Status:** you can make a deck, add a text card, and study it. Again and Good schedule the card, ten new cards a day, and the review log syncs. Templates, pictures, sound, cram, widgets and Anki are still only in the plan. Sync uses fuwa-core on ports 47325 and 47326.
+**Status:** folders hold decks, nested as deep as you like. You can study from Today, search a deck, and hold a tile or a card to move, copy, or delete it. Again and Good schedule the card. Templates, pictures, sound, cram, widgets and Anki are still only in the plan. Sync uses fuwa-core on ports 47325 and 47326.
 
 - What's decided, screen by screen: [docs/decisions.md](docs/decisions.md)
 - Research on how to schedule cards: [docs/research.md](docs/research.md)
@@ -26,7 +26,7 @@ A soft, simple flashcard app in the Fuwa family. It is like Anki, but without th
 
 - Page alias `@fuwa/core` points at `../../fuwa-core/src`.
 - Native crate `fuwa-core` points at `../../../fuwa-core/rust`.
-- App id `app.fuwacards`. Dev server `http://localhost:1470`. Pairing scheme `fuwacards`. Data format 2. TCP 47325, discovery 47326.
+- App id `app.fuwacards`. Dev server `http://localhost:1470`. Pairing scheme `fuwacards`. Data format 3. TCP 47325, discovery 47326.
 - Windows and Android are the app targets. This slice does not ship a settings screen or an account.
 
 ## Working on it

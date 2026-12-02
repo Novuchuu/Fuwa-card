@@ -1,13 +1,23 @@
-import { merge3 } from '@fuwa/core/merge';
+import { merge3, same } from '@fuwa/core/merge';
 
-export const FORMAT = 2;
+export const FORMAT = 3;
 
 export type Side = 'f' | 'b';
 export type Grade = 'again' | 'good';
 
+/** A folder. `parent` is another folder's id, or '' on Home. */
+export interface Folder {
+  id: string;
+  name: string;
+  parent: string;
+  mod: number;
+}
+
+/** A deck. `folder` is a folder's id, or '' on Home. */
 export interface Deck {
   id: string;
   name: string;
+  folder: string;
   mod: number;
 }
 
@@ -31,13 +41,14 @@ export interface Review {
 
 export interface CardsData {
   format: typeof FORMAT;
+  folders: Folder[];
   decks: Deck[];
   cards: Card[];
   reviews: Review[];
 }
 
 export function emptyCards(): CardsData {
-  return { format: FORMAT, decks: [], cards: [], reviews: [] };
+  return { format: FORMAT, folders: [], decks: [], cards: [], reviews: [] };
 }
 
 export function newId(): string {
@@ -51,12 +62,22 @@ const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.tri
 
 const when = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
+const ref = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+function oneFolder(v: unknown): Folder | null {
+  const o = record(v);
+  if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const name = text(o.name, 80);
+  if (!name) return null;
+  return { id: o.id, name, parent: ref(o.parent), mod: when(o.mod) };
+}
+
 function oneDeck(v: unknown): Deck | null {
   const o = record(v);
   if (!o || typeof o.id !== 'string' || !o.id) return null;
   const name = text(o.name, 80);
   if (!name) return null;
-  return { id: o.id, name, mod: when(o.mod) };
+  return { id: o.id, name, folder: ref(o.folder), mod: when(o.mod) };
 }
 
 function oneCard(v: unknown): Card | null {
@@ -78,6 +99,69 @@ function oneReview(v: unknown): Review | null {
   return { id: o.id, card: o.card, side: o.side, rating: o.rating, at, mod: when(o.mod) || at };
 }
 
+function unique<T extends { id: string }>(list: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of list) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    out.push(item);
+  }
+  return out;
+}
+
+/**
+ * Make the folder tree safe to show. A cycle, or a parent that is gone, sends that folder home.
+ * The older move in a cycle loses, so two devices that tucked folders into each other agree.
+ */
+export function settle(data: CardsData): CardsData {
+  const folders = data.folders.map((f) => ({ ...f }));
+  const byId = new Map(folders.map((f) => [f.id, f]));
+  let guard = folders.length + 1;
+  while (guard--) {
+    const cycle = findCycle(byId);
+    if (!cycle) break;
+    let loser = cycle[0];
+    for (const id of cycle) {
+      const a = byId.get(id)!;
+      const b = byId.get(loser)!;
+      if (a.mod < b.mod || (a.mod === b.mod && a.id < b.id)) loser = id;
+    }
+    byId.get(loser)!.parent = '';
+  }
+  for (const folder of folders) {
+    if (folder.parent && !byId.has(folder.parent)) folder.parent = '';
+  }
+  const folderIds = new Set(folders.map((f) => f.id));
+  const decks = data.decks.map((d) => ({ ...d, folder: d.folder && folderIds.has(d.folder) ? d.folder : '' }));
+  const deckIds = new Set(decks.map((d) => d.id));
+  const cards = data.cards.filter((c) => deckIds.has(c.deck));
+  const cardIds = new Set(cards.map((c) => c.id));
+  return {
+    format: FORMAT,
+    folders,
+    decks,
+    cards,
+    reviews: data.reviews.filter((r) => cardIds.has(r.card))
+  };
+}
+
+function findCycle(map: Map<string, Folder>): string[] | null {
+  for (const start of [...map.keys()].sort()) {
+    const path: string[] = [];
+    const at = new Map<string, number>();
+    let id: string = start;
+    while (id && map.has(id)) {
+      const seen = at.get(id);
+      if (seen !== undefined) return path.slice(seen);
+      at.set(id, path.length);
+      path.push(id);
+      id = map.get(id)!.parent;
+    }
+  }
+  return null;
+}
+
 export function parseCards(textIn: string): CardsData {
   let raw: unknown;
   try {
@@ -87,32 +171,120 @@ export function parseCards(textIn: string): CardsData {
   }
   const o = record(raw);
   if (!o) throw new Error("That isn't Fuwa Cards data.");
-  // Format 1 is decks and text cards. It loads as format 2 with one-way cards and no reviews.
-  if (o.format !== 1 && o.format !== FORMAT) {
+  // Format 1 is decks and text cards. Format 2 adds the review log. Both open at Home, with one-way cards where the flag is missing.
+  if (o.format !== 1 && o.format !== 2 && o.format !== FORMAT) {
     const got = typeof o.format === 'number' ? String(o.format) : 'unknown';
     throw new Error(`This copy of Fuwa Cards uses format ${FORMAT}. That data is format ${got}.`);
   }
-  const decks = (Array.isArray(o.decks) ? o.decks : []).map(oneDeck).filter((d): d is Deck => !!d);
+  const folders = unique((Array.isArray(o.folders) ? o.folders : []).map(oneFolder).filter((f): f is Folder => !!f));
+  const decks = unique((Array.isArray(o.decks) ? o.decks : []).map(oneDeck).filter((d): d is Deck => !!d));
   const ids = new Set(decks.map((d) => d.id));
-  const cards = (Array.isArray(o.cards) ? o.cards : [])
-    .map(oneCard)
-    .filter((c): c is Card => !!c && ids.has(c.deck));
+  const cards = unique(
+    (Array.isArray(o.cards) ? o.cards : []).map(oneCard).filter((c): c is Card => !!c && ids.has(c.deck))
+  );
   const cardIds = new Set(cards.map((c) => c.id));
-  const reviews = (Array.isArray(o.reviews) ? o.reviews : [])
-    .map(oneReview)
-    .filter((r): r is Review => !!r && cardIds.has(r.card));
-  return { format: FORMAT, decks, cards, reviews };
+  const reviews = unique(
+    (Array.isArray(o.reviews) ? o.reviews : []).map(oneReview).filter((r): r is Review => !!r && cardIds.has(r.card))
+  );
+  return settle({ format: FORMAT, folders, decks, cards, reviews });
 }
 
+function index<T extends { id: string }>(list: T[] | undefined): Map<string, T> {
+  return new Map((list ?? []).map((item) => [item.id, item]));
+}
+
+/**
+ * A delete of a deck or folder loses to work inside it. merge3 only sees each list,
+ * so a deck moved on one device and deleted with its cards on the other would come
+ * back empty. Pull the cards (and the folder they still name) back from the side that kept them.
+ */
 export function mergeCards(base: CardsData | null, mine: CardsData, theirs: CardsData): CardsData {
-  const out = merge3(base, mine, theirs, { lists: ['decks', 'cards', 'reviews'] });
-  const ids = new Set(out.decks.map((d) => d.id));
-  const cards = out.cards.filter((c) => ids.has(c.deck));
-  const cardIds = new Set(cards.map((c) => c.id));
-  return {
+  const merged = merge3(base, mine, theirs, { lists: ['folders', 'decks', 'cards', 'reviews'] });
+  const out: CardsData = {
     format: FORMAT,
-    decks: out.decks,
-    cards,
-    reviews: out.reviews.filter((r) => cardIds.has(r.card))
+    folders: merged.folders.map((f) => ({ ...f })),
+    decks: merged.decks.map((d) => ({ ...d })),
+    cards: merged.cards.map((c) => ({ ...c })),
+    reviews: merged.reviews.map((r) => ({ ...r }))
   };
+  const mineDecks = index(mine.decks);
+  const theirDecks = index(theirs.decks);
+  const mineCards = index(mine.cards);
+  const theirCards = index(theirs.cards);
+  const mineReviews = index(mine.reviews);
+  const theirReviews = index(theirs.reviews);
+
+  const pullDeck = (id: string) => {
+    if (out.decks.some((d) => d.id === id)) return;
+    const from = mineDecks.get(id) ?? theirDecks.get(id);
+    if (from) out.decks.push({ ...from });
+  };
+  const pullCard = (id: string) => {
+    if (out.cards.some((c) => c.id === id)) return;
+    const from = mineCards.get(id) ?? theirCards.get(id);
+    if (from) out.cards.push({ ...from });
+  };
+
+  for (const card of out.cards) pullDeck(card.deck);
+
+  const deckIds = () => new Set(out.decks.map((d) => d.id));
+  const mineDeckIds = new Set(mine.decks.map((d) => d.id));
+  const theirDeckIds = new Set(theirs.decks.map((d) => d.id));
+  for (const [id, card] of mineCards) {
+    if (out.cards.some((c) => c.id === id) || theirCards.has(id)) continue;
+    if (!deckIds().has(card.deck) || theirDeckIds.has(card.deck)) continue;
+    out.cards.push({ ...card });
+  }
+  for (const [id, card] of theirCards) {
+    if (out.cards.some((c) => c.id === id) || mineCards.has(id)) continue;
+    if (!deckIds().has(card.deck) || mineDeckIds.has(card.deck)) continue;
+    out.cards.push({ ...card });
+  }
+
+  for (const review of out.reviews) pullCard(review.card);
+  for (const card of out.cards) pullDeck(card.deck);
+
+  const cardIds = () => new Set(out.cards.map((c) => c.id));
+  const mineCardIds = new Set(mine.cards.map((c) => c.id));
+  const theirCardIds = new Set(theirs.cards.map((c) => c.id));
+  for (const [id, review] of mineReviews) {
+    if (out.reviews.some((r) => r.id === id) || theirReviews.has(id)) continue;
+    if (!cardIds().has(review.card) || theirCardIds.has(review.card)) continue;
+    out.reviews.push({ ...review });
+  }
+  for (const [id, review] of theirReviews) {
+    if (out.reviews.some((r) => r.id === id) || mineReviews.has(id)) continue;
+    if (!cardIds().has(review.card) || mineCardIds.has(review.card)) continue;
+    out.reviews.push({ ...review });
+  }
+
+  const mineFolders = index(mine.folders);
+  const theirFolders = index(theirs.folders);
+  const baseDecks = base ? index(base.decks) : null;
+  const baseFolders = base ? index(base.folders) : null;
+  const changed = <T extends { id: string }>(prior: Map<string, T> | null, item: T) => {
+    if (!prior) return true;
+    const old = prior.get(item.id);
+    return !old || !same(old, item);
+  };
+  let added = true;
+  while (added) {
+    added = false;
+    const have = new Set(out.folders.map((f) => f.id));
+    const want = new Set<string>();
+    for (const deck of out.decks) {
+      if (deck.folder && !have.has(deck.folder) && changed(baseDecks, deck)) want.add(deck.folder);
+    }
+    for (const folder of out.folders) {
+      if (folder.parent && !have.has(folder.parent) && changed(baseFolders, folder)) want.add(folder.parent);
+    }
+    for (const id of want) {
+      const from = mineFolders.get(id) ?? theirFolders.get(id);
+      if (!from || have.has(id)) continue;
+      out.folders.push({ ...from });
+      added = true;
+    }
+  }
+
+  return settle(out);
 }

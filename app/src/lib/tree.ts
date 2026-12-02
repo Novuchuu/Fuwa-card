@@ -1,0 +1,238 @@
+import type { Card, CardsData, Deck, Folder } from './cards';
+
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+
+export function foldersIn(data: CardsData, parent: string): Folder[] {
+  return data.folders.filter((f) => f.parent === parent).sort(byName);
+}
+
+export function decksIn(data: CardsData, folder: string): Deck[] {
+  return data.decks.filter((d) => d.folder === folder).sort(byName);
+}
+
+/** This folder and every folder inside it. Home (`''`) is not a folder id. */
+export function folderTree(data: CardsData, ids: string[]): Set<string> {
+  const out = new Set<string>();
+  const walk = (id: string) => {
+    if (!id || out.has(id)) return;
+    out.add(id);
+    for (const child of data.folders) if (child.parent === id) walk(child.id);
+  };
+  ids.forEach(walk);
+  return out;
+}
+
+/** Deck ids in a folder, including nested folders. `''` is every deck. */
+export function decksUnder(data: CardsData, folderId: string): string[] {
+  if (!folderId) return data.decks.map((d) => d.id);
+  const folders = folderTree(data, [folderId]);
+  return data.decks.filter((d) => folders.has(d.folder)).map((d) => d.id);
+}
+
+export function crumbs(data: CardsData, folderId: string): { id: string; name: string }[] {
+  const trail: { id: string; name: string }[] = [];
+  const seen = new Set<string>();
+  let id = folderId;
+  while (id && !seen.has(id)) {
+    seen.add(id);
+    const folder = data.folders.find((f) => f.id === id);
+    if (!folder) break;
+    trail.push({ id: folder.id, name: folder.name });
+    id = folder.parent;
+  }
+  return [{ id: '', name: 'Home' }, ...trail.reverse()];
+}
+
+export interface Place {
+  id: string;
+  name: string;
+  depth: number;
+  disabled: boolean;
+}
+
+/** Where a folder or deck can move. A folder cannot land inside itself. */
+export function folderPlaces(data: CardsData, movingFolderIds: string[]): Place[] {
+  const blocked = folderTree(data, movingFolderIds);
+  const out: Place[] = [{ id: '', name: 'Home', depth: 0, disabled: false }];
+  const walk = (parent: string, depth: number) => {
+    for (const folder of foldersIn(data, parent)) {
+      out.push({ id: folder.id, name: folder.name, depth, disabled: blocked.has(folder.id) });
+      walk(folder.id, depth + 1);
+    }
+  };
+  walk('', 1);
+  return out;
+}
+
+export function deckPlaces(data: CardsData): { id: string; name: string; where: string }[] {
+  return [...data.decks].sort(byName).map((deck) => ({ id: deck.id, name: deck.name, where: where(data, deck.folder) }));
+}
+
+function where(data: CardsData, folderId: string): string {
+  return crumbs(data, folderId)
+    .map((c) => c.name)
+    .join(' · ');
+}
+
+function requireName(name: string): string {
+  const trimmed = name.trim().slice(0, 80);
+  if (!trimmed) throw new Error('Give it a name.');
+  return trimmed;
+}
+
+function requireFolder(data: CardsData, folder: string) {
+  if (folder && !data.folders.some((f) => f.id === folder)) throw new Error('That folder is gone.');
+}
+
+export function addFolder(data: CardsData, parent: string, name: string, id: string, now: number): CardsData {
+  requireFolder(data, parent);
+  const folder: Folder = { id, name: requireName(name), parent, mod: now };
+  return { ...data, folders: [...data.folders, folder] };
+}
+
+export function addDeck(data: CardsData, folder: string, name: string, id: string, now: number): CardsData {
+  requireFolder(data, folder);
+  const deck: Deck = { id, name: requireName(name), folder, mod: now };
+  return { ...data, decks: [...data.decks, deck] };
+}
+
+export function rename(data: CardsData, id: string, name: string, now: number): CardsData {
+  const next = requireName(name);
+  if (data.folders.some((f) => f.id === id)) {
+    return { ...data, folders: data.folders.map((f) => (f.id === id ? { ...f, name: next, mod: now } : f)) };
+  }
+  if (data.decks.some((d) => d.id === id)) {
+    return { ...data, decks: data.decks.map((d) => (d.id === id ? { ...d, name: next, mod: now } : d)) };
+  }
+  throw new Error('That one is gone.');
+}
+
+function rootsOf(data: CardsData, folderIds: string[]): string[] {
+  const selected = new Set(folderIds);
+  return folderIds.filter((id) => {
+    const seen = new Set<string>();
+    let parent = data.folders.find((f) => f.id === id)?.parent ?? '';
+    while (parent && !seen.has(parent)) {
+      if (selected.has(parent)) return false;
+      seen.add(parent);
+      parent = data.folders.find((f) => f.id === parent)?.parent ?? '';
+    }
+    return data.folders.some((f) => f.id === id);
+  });
+}
+
+export function moveTo(data: CardsData, folderIds: string[], deckIds: string[], dest: string, now: number): CardsData {
+  requireFolder(data, dest);
+  const moving = folderTree(data, folderIds);
+  if (dest && moving.has(dest)) throw new Error("A folder can't go inside itself.");
+  const roots = new Set(rootsOf(data, folderIds));
+  const chosen = new Set(deckIds);
+  return {
+    ...data,
+    folders: data.folders.map((f) => (roots.has(f.id) ? { ...f, parent: dest, mod: now } : f)),
+    decks: data.decks.map((d) => (chosen.has(d.id) && !moving.has(d.folder) ? { ...d, folder: dest, mod: now } : d))
+  };
+}
+
+function copyDeck(cards: Card[], deck: Deck, folder: string, idFn: () => string, now: number): { deck: Deck; cards: Card[] } {
+  const id = idFn();
+  return {
+    deck: { id, name: deck.name, folder, mod: now },
+    cards: cards
+      .filter((c) => c.deck === deck.id)
+      .map((c) => ({ ...c, id: idFn(), deck: id, mod: now }))
+  };
+}
+
+export function copyTo(
+  data: CardsData,
+  folderIds: string[],
+  deckIds: string[],
+  dest: string,
+  idFn: () => string,
+  now: number
+): CardsData {
+  requireFolder(data, dest);
+  const folders = [...data.folders];
+  const decks = [...data.decks];
+  const cards = [...data.cards];
+  const copied = new Map<string, string>();
+  const queue = rootsOf(data, folderIds).map((id) => ({ id, parent: dest }));
+  while (queue.length) {
+    const item = queue.shift()!;
+    const folder = data.folders.find((f) => f.id === item.id);
+    if (!folder || copied.has(folder.id)) continue;
+    const id = idFn();
+    copied.set(folder.id, id);
+    folders.push({ id, name: folder.name, parent: item.parent, mod: now });
+    for (const child of data.folders) if (child.parent === folder.id) queue.push({ id: child.id, parent: id });
+    for (const deck of data.decks) {
+      if (deck.folder !== folder.id) continue;
+      const made = copyDeck(data.cards, deck, id, idFn, now);
+      decks.push(made.deck);
+      cards.push(...made.cards);
+    }
+  }
+  for (const deckId of deckIds) {
+    const deck = data.decks.find((d) => d.id === deckId);
+    if (!deck || copied.has(deck.folder)) continue;
+    const made = copyDeck(data.cards, deck, dest, idFn, now);
+    decks.push(made.deck);
+    cards.push(...made.cards);
+  }
+  return { ...data, folders, decks, cards };
+}
+
+export function removeItems(data: CardsData, folderIds: string[], deckIds: string[]): CardsData {
+  const goneFolders = folderTree(data, folderIds);
+  const goneDecks = new Set(
+    data.decks.filter((d) => deckIds.includes(d.id) || goneFolders.has(d.folder)).map((d) => d.id)
+  );
+  const cards = data.cards.filter((c) => !goneDecks.has(c.deck));
+  const cardIds = new Set(cards.map((c) => c.id));
+  return {
+    ...data,
+    folders: data.folders.filter((f) => !goneFolders.has(f.id)),
+    decks: data.decks.filter((d) => !goneDecks.has(d.id)),
+    cards,
+    reviews: data.reviews.filter((r) => cardIds.has(r.card))
+  };
+}
+
+export function moveCards(data: CardsData, ids: string[], deckId: string, now: number): CardsData {
+  if (!data.decks.some((d) => d.id === deckId)) throw new Error('That deck is gone.');
+  const chosen = new Set(ids);
+  return {
+    ...data,
+    cards: data.cards.map((c) => (chosen.has(c.id) ? { ...c, deck: deckId, mod: now } : c))
+  };
+}
+
+export function copyCards(data: CardsData, ids: string[], deckId: string, idFn: () => string, now: number): CardsData {
+  if (!data.decks.some((d) => d.id === deckId)) throw new Error('That deck is gone.');
+  const chosen = new Set(ids);
+  const copies = data.cards
+    .filter((c) => chosen.has(c.id))
+    .map((c) => ({ ...c, id: idFn(), deck: deckId, mod: now }));
+  return { ...data, cards: [...data.cards, ...copies] };
+}
+
+export function removeCards(data: CardsData, ids: string[]): CardsData {
+  const chosen = new Set(ids);
+  const cards = data.cards.filter((c) => !chosen.has(c.id));
+  const kept = new Set(cards.map((c) => c.id));
+  return { ...data, cards, reviews: data.reviews.filter((r) => kept.has(r.card)) };
+}
+
+export function forget(data: CardsData, ids: string[]): CardsData {
+  const chosen = new Set(ids);
+  return { ...data, reviews: data.reviews.filter((r) => !chosen.has(r.card)) };
+}
+
+export function toggleBoth(data: CardsData, ids: string[], now: number): CardsData {
+  const chosen = new Set(ids);
+  return {
+    ...data,
+    cards: data.cards.map((c) => (chosen.has(c.id) ? { ...c, both: !c.both, mod: now } : c))
+  };
+}

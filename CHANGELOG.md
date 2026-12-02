@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 (2 December 2026)
+
+- Folders nest as deep as you like. Home keeps Today on top and shows what is here as tiles.
+- Make, rename, and delete folders and decks.
+- On a deck, search the front and the back. Filter with New, Due, Learned, or Unlearned. With no filter, every card is listed newest first.
+- Hold a tile or a card to select it. Move and copy between folders. On cards, More can start over, change direction, or export.
+- Saves from the previous version open at Home. Folder changes sync with your other device on the same Wi-Fi.
+
 ## 0.2.0 (2 December 2026)
 
 - Study from Today. Tap the card to turn it over, then answer Again or Good.

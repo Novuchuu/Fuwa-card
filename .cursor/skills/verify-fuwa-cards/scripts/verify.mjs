@@ -80,7 +80,10 @@ async function doctor() {
 
 async function click(page, name) {
   const found = await page.evaluate((label) => {
-    const el = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === label && !b.disabled);
+    const el = [...document.querySelectorAll('button')].find((b) => {
+      if (b.disabled) return false;
+      return b.getAttribute('aria-label') === label || b.textContent.trim() === label;
+    });
     if (!el) return false;
     el.click();
     return true;
@@ -129,8 +132,12 @@ async function drive() {
     await page.setViewport({ width: 420, height: 844 });
     await page.goto(run.url, { waitUntil: 'networkidle0' });
     await waitText(page, 'Fuwa Cards');
-    await waitText(page, 'New deck');
-    await click(page, 'New deck');
+    await page.evaluate(() => {
+      const skip = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Skip');
+      if (skip) skip.click();
+    });
+    await click(page, 'Add');
+    await click(page, 'Deck');
     await waitText(page, 'Deck name');
     await fill(page, 'Deck name', 'Animals');
     await page.screenshot({ path: resolve(shots, 'new-deck.png') });

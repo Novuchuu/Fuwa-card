@@ -2,9 +2,28 @@
   import { answer, C } from './store.svelte';
   import { answerText, gradeWord, lineup, prompt, type FaceRef } from './schedule';
 
-  let { now, onstop, ondone }: { now: number; onstop: () => void; ondone: (finished: number) => void } = $props();
+  let {
+    now,
+    onstop,
+    ondone,
+    only = null
+  }: { now: number; onstop: () => void; ondone: (finished: number) => void; only?: string[] | null } = $props();
 
-  let queue = $state(lineup(C, Date.now()));
+  function pool() {
+    if (!only) return C;
+    const allow = new Set(only);
+    const cards = C.cards.filter((c) => allow.has(c.deck));
+    const ids = new Set(cards.map((c) => c.id));
+    return {
+      format: C.format,
+      folders: C.folders,
+      decks: C.decks.filter((d) => allow.has(d.id)),
+      cards,
+      reviews: C.reviews.filter((r) => ids.has(r.card))
+    };
+  }
+
+  let queue = $state(lineup(pool(), Date.now()));
   let answered = $state(0);
   let show = $state(false);
   let busy = $state(false);
@@ -18,8 +37,8 @@
   const total = $derived(answered + queue.length);
   const pos = $derived(face ? answered + 1 : answered);
   const pct = $derived(total ? (pos / total) * 100 : 0);
-  const againIn = $derived(face ? gradeWord(C, face, 'again', now) : '');
-  const goodIn = $derived(face ? gradeWord(C, face, 'good', now) : '');
+  const againIn = $derived(face ? gradeWord(pool(), face, 'again', now) : '');
+  const goodIn = $derived(face ? gradeWord(pool(), face, 'good', now) : '');
   const faceKey = $derived(face ? `${face.card}:${face.side}` : '');
 
   $effect(() => {
@@ -42,7 +61,7 @@
     err = '';
     try {
       await answer(current.card, current.side, rating);
-      queue = lineup(C, Date.now(), current);
+      queue = lineup(pool(), Date.now(), current);
       answered += 1;
       show = false;
     } catch (e) {

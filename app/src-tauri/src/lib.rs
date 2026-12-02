@@ -3,8 +3,8 @@ use tauri::Manager;
 mod sync;
 
 /// The shape of the synced data (src/lib/cards.ts). Bump it when that shape changes.
-/// Devices only sync with the same format. 2: decks, text cards, and the review log.
-pub const SYNC_FORMAT: u64 = 2;
+/// Devices only sync with the same format. 3: folders, decks, text cards, and the review log.
+pub const SYNC_FORMAT: u64 = 3;
 
 #[tauri::command(async)]
 fn load_state(app: tauri::AppHandle) -> Result<Option<String>, String> {
