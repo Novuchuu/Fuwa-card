@@ -34,7 +34,7 @@ Doctor exits 0 only when the pid from `run.json` is alive, the page returns HTTP
 node .cursor/skills/verify-fuwa-cards/scripts/verify.mjs drive
 ```
 
-`drive` opens the profile from `run.json` and runs the save-card journey in [features/save-card.md](features/save-card.md). It clicks **New deck**, **Save deck**, **New card**, and **Save card**, then reloads and opens the deck again. It waits for the status text `Card saved` before reload, because the write finishes before that text appears.
+`drive` opens the profile from `run.json` and runs the save-card journey in [features/save-card.md](features/save-card.md). It clicks **Add**, **Deck**, **Save deck**, **New card**, and **Save card**, then reloads and opens the deck again. It waits for the status text `Card saved` before reload, because the write finishes before that text appears.
 
 ## Evidence
 

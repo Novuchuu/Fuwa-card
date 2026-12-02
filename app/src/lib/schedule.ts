@@ -169,7 +169,16 @@ export function dueIf(data: CardsData, face: FaceRef, rating: Grade, now: number
   return memory([...reviews, extra], now).due.getTime();
 }
 
-function span(due: number, now: number): string {
+export function gradeWord(data: CardsData, face: FaceRef, rating: Grade, now: number): string {
+  const due = dueIf(data, face, rating, now);
+  const extra: Review = { id: `preview-${rating}`, card: face.card, side: face.side, rating, at: now, mod: now };
+  const line = lineup({ ...data, reviews: [...data.reviews, extra] }, now + 1, face);
+  if (line.some((f) => key(f) === key(face))) return 'in a few cards';
+  return whenLabel(due, now);
+}
+
+/** How far away a due time is, in the same words the grade buttons use. */
+export function whenLabel(due: number, now: number): string {
   const days = daysBetween(dayOf(now), dayOf(due));
   if (days <= 0) {
     const min = Math.max(1, Math.round((due - now) / 60_000));
@@ -179,14 +188,6 @@ function span(due: number, now: number): string {
   }
   if (days === 1) return 'tomorrow';
   return `in ${days} days`;
-}
-
-export function gradeWord(data: CardsData, face: FaceRef, rating: Grade, now: number): string {
-  const due = dueIf(data, face, rating, now);
-  const extra: Review = { id: `preview-${rating}`, card: face.card, side: face.side, rating, at: now, mod: now };
-  const line = lineup({ ...data, reviews: [...data.reviews, extra] }, now + 1, face);
-  if (line.some((f) => key(f) === key(face))) return 'in a few cards';
-  return span(due, now);
 }
 
 export function prompt(card: Card, side: Side): string {
