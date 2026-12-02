@@ -92,10 +92,10 @@
     <p class="where">{deckName}</p>
     <div class="stage">
       <div class="flip" class:turned={show}>
-        <button type="button" class="face front" aria-label="Show the answer" onclick={() => (show = true)}>
+        <button type="button" class="face prompt" aria-label="Show the answer" onclick={() => (show = true)}>
           <span class="sheet"><span class="words">{prompt(card, face.side)}</span></span>
         </button>
-        <button type="button" class="face back" aria-label="Show the question" onclick={() => (show = false)}>
+        <button type="button" class="face answer" aria-label="Show the question" onclick={() => (show = false)}>
           <span class="sheet"><span class="words">{answerText(card, face.side)}</span></span>
         </button>
       </div>
@@ -146,10 +146,10 @@
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
     transform-style: preserve-3d;
   }
-  .front { transform: rotateY(0deg); }
-  .back { transform: rotateY(180deg); }
-  .flip:not(.turned) .back { pointer-events: none; }
-  .flip.turned .front { pointer-events: none; }
+  .prompt { transform: rotateY(0deg); }
+  .answer { transform: rotateY(180deg); }
+  .flip:not(.turned) .answer { pointer-events: none; }
+  .flip.turned .prompt { pointer-events: none; }
   .sheet {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     padding: 28px; overflow: auto; background: var(--card-solid); border: 1px solid var(--rule); border-radius: 24px;

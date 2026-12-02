@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2 December 2026)
+
+- Turning a card over shows the whole back on a phone.
+- On Android, the status bar and the gesture bar no longer cover the screen.
+
 ## 0.3.0 (2 December 2026)
 
 - Study from Today. Tap the card to turn it over, then answer Again or Good.
