@@ -23,7 +23,7 @@ const need = [
   [lib, 'tcp_port: 47325', 'tcp port'],
   [lib, 'discovery_port: 47326', 'discovery port'],
   [lib, 'format: SYNC_FORMAT', 'format wired from SYNC_FORMAT'],
-  [lib, 'pub const SYNC_FORMAT: u64 = 1', 'format 1'],
+  [lib, 'pub const SYNC_FORMAT: u64 = 2', 'format 2'],
   [lib, 'fuwa_core::state::read', 'state::read'],
   [lib, 'fuwa_core::state::write', 'state::write'],
   [lib, 'fuwa_core::backup::write', 'backup::write'],
