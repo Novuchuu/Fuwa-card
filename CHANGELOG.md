@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 (4 December 2026)
+
+- The app icon is a periwinkle flower on a stack of cards.
+
 ## 0.3.1 (2 December 2026)
 
 - Turning a card over shows the whole back on a phone.
