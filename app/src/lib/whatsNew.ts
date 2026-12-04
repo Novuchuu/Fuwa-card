@@ -13,7 +13,9 @@ export const NEWS: { v: string; items: NewsItem[] }[] = [
     v: '0.4.0',
     items: [
       { icon: '🗂️', title: 'Templates', text: 'Name the parts of a card and place them where you want.' },
-      { icon: '🔒', title: 'Make a card', text: 'A live preview sits on top. Unlock it to add, remove, or move a part.' }
+      { icon: '🔒', title: 'Make a card', text: 'A live preview sits on top. Unlock it to add, remove, or move a part.' },
+      { icon: '🌸', title: 'New icon', text: 'The app icon is a periwinkle flower on a stack of cards.' },
+      { icon: '🔄', title: 'Update both devices', text: 'Saves are format 4. Both devices need this version before they sync again.' }
     ]
   },
   {

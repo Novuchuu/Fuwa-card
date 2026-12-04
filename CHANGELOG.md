@@ -6,8 +6,8 @@
 - Making a card shows a live preview. The lock in the corner lets you add, remove, and move parts.
 - An empty part shows nothing. Both ways stays as you last set it.
 - Hold cards and choose Change template. Older saves become a Basic front-and-back template.
-
-
+- The save is format 4. Both devices need this version before they sync again.
+- The app icon is a periwinkle flower on a stack of cards.
 
 ## 0.3.1 (2 December 2026)
 
