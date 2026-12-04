@@ -5,18 +5,22 @@ import { describe, expect, it } from 'vitest';
 import { mergeCards, type Card, type CardsData, type Grade, type Review, type Side } from './cards';
 import { dueIf, dueOf, lineup, recap, today } from './schedule';
 
-const deck = { id: 'd', name: 'Words', folder: '', mod: 1 };
+const deck = { id: 'd', name: 'Words', folder: '', template: '', mod: 1 };
 const card = (id: string, both = false): Card => ({
   id,
   deck: 'd',
+  template: '',
+  values: {},
   front: `${id} front`,
   back: `${id} back`,
   both,
   mod: 1
 });
 const data = (cards: Card[], reviews: Review[] = []): CardsData => ({
-  format: 3,
+  format: 4,
   folders: [],
+  templates: [],
+  parts: [],
   decks: [deck],
   cards,
   reviews

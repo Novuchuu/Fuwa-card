@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CardsData } from './cards';
 import { addDeck, addFolder, copyTo, decksUnder, moveTo, removeItems, rename } from './tree';
 
-const blank = (): CardsData => ({ format: 3, folders: [], decks: [], cards: [], reviews: [] });
+const blank = (): CardsData => ({ format: 4, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [] });
 
 function ids() {
   let n = 0;
@@ -17,7 +17,7 @@ describe('folder tree', () => {
     data = addDeck(data, 'cells', 'Organelles', 'deck', 4);
     data = {
       ...data,
-      cards: [{ id: 'card', deck: 'deck', front: 'mitochondria', back: 'energy', both: false, mod: 5 }]
+      cards: [{ id: 'card', deck: 'deck', template: '', values: {}, front: 'mitochondria', back: 'energy', both: false, mod: 5 }]
     };
     expect(decksUnder(data, 'school')).toEqual(['deck']);
     expect(decksUnder(data, '')).toEqual(['deck']);
@@ -51,7 +51,7 @@ describe('folder tree', () => {
     data = addDeck(data, 'bio', 'Cells', 'deck', 3);
     data = {
       ...data,
-      cards: [{ id: 'card', deck: 'deck', front: 'cell', back: 'unit', both: true, mod: 4 }],
+      cards: [{ id: 'card', deck: 'deck', template: '', values: {}, front: 'cell', back: 'unit', both: true, mod: 4 }],
       reviews: [{ id: 'rev', card: 'card', side: 'f', rating: 'good', at: 4, mod: 4 }]
     };
     const copy = copyTo(data, ['school'], [], '', ids(), 8);
@@ -76,8 +76,8 @@ describe('folder tree', () => {
     data = {
       ...data,
       cards: [
-        { id: 'c1', deck: 'deck', front: '日', back: 'sun', both: false, mod: 4 },
-        { id: 'c2', deck: 'loose', front: 'cat', back: 'neko', both: false, mod: 5 }
+        { id: 'c1', deck: 'deck', template: '', values: {}, front: '日', back: 'sun', both: false, mod: 4 },
+        { id: 'c2', deck: 'loose', template: '', values: {}, front: 'cat', back: 'neko', both: false, mod: 5 }
       ],
       reviews: [{ id: 'r1', card: 'c1', side: 'f', rating: 'again', at: 6, mod: 6 }]
     };

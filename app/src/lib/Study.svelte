@@ -1,6 +1,7 @@
 <script lang="ts">
+  import CardFace from './CardFace.svelte';
   import { answer, C } from './store.svelte';
-  import { answerText, gradeWord, lineup, prompt, type FaceRef } from './schedule';
+  import { gradeWord, lineup, type FaceRef } from './schedule';
 
   let {
     now,
@@ -17,6 +18,8 @@
     return {
       format: C.format,
       folders: C.folders,
+      templates: C.templates,
+      parts: C.parts,
       decks: C.decks.filter((d) => allow.has(d.id)),
       cards,
       reviews: C.reviews.filter((r) => ids.has(r.card))
@@ -93,10 +96,10 @@
     <div class="stage">
       <div class="flip" class:turned={show}>
         <button type="button" class="face prompt" aria-label="Show the answer" onclick={() => (show = true)}>
-          <span class="sheet"><span class="words">{prompt(card, face.side)}</span></span>
+          <span class="sheet"><CardFace {card} side={face.side} parts={C.parts} /></span>
         </button>
         <button type="button" class="face answer" aria-label="Show the question" onclick={() => (show = false)}>
-          <span class="sheet"><span class="words">{answerText(card, face.side)}</span></span>
+          <span class="sheet"><CardFace {card} side={face.side === 'f' ? 'b' : 'f'} parts={C.parts} /></span>
         </button>
       </div>
     </div>
@@ -153,10 +156,6 @@
   .sheet {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     padding: 28px; overflow: auto; background: var(--card-solid); border: 1px solid var(--rule); border-radius: 24px;
-  }
-  .words {
-    font-family: var(--display); font-weight: 500; font-size: clamp(3rem, 18vw, 5.5rem);
-    line-height: 1.15; text-align: center; overflow-wrap: anywhere; color: var(--ink);
   }
   .grades { padding: 18px 18px calc(26px + env(safe-area-inset-bottom)); }
   .reveal, .again, .good { font: inherit; font-weight: 700; font-size: 17px; border-radius: 18px; min-height: 64px; }

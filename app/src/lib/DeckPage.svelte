@@ -3,7 +3,7 @@
   import type { Chip, Part } from './browse';
   import { deckView, exportText } from './browse';
   import { consumeHoldClick, hold } from './hold';
-  import { C, changeDirection, deleteCards, duplicateCards, relocateCards, startOver } from './store.svelte';
+  import { C, changeDirection, deleteCards, duplicateCards, relocateCards, startOver, useTemplate } from './store.svelte';
   import { deckPlaces } from './tree';
   import SelectDock from './SelectDock.svelte';
 
@@ -30,6 +30,7 @@
   let menu = $state(false);
   let placing = $state<'move' | 'copy' | null>(null);
   let asking = $state(false);
+  let templating = $state(false);
   let err = $state('');
   let seen = $state('');
 
@@ -57,6 +58,7 @@
     menu = false;
     placing = null;
     asking = false;
+    templating = false;
   }
 
   function begin(id: string) {
@@ -227,6 +229,7 @@
     <div class="menu" role="menu">
       <button type="button" role="menuitem" onclick={() => run(() => startOver(picked))}>Start over (forget progress)</button>
       <button type="button" role="menuitem" onclick={() => run(() => changeDirection(picked))}>Change direction</button>
+      <button type="button" role="menuitem" onclick={() => { menu = false; templating = true; }}>Change template</button>
       <button type="button" role="menuitem" onclick={download}>Export</button>
     </div>
   {/if}
@@ -244,6 +247,15 @@
     <button type="button" class="place" onclick={() => land(place.id)}>
       <strong>{place.name}</strong>
       <span>{place.where}</span>
+    </button>
+  {/each}
+</Sheet>
+
+<Sheet open={templating} onclose={() => (templating = false)} label="Template">
+  <p class="kicker">Template</p>
+  {#each C.templates as item (item.id)}
+    <button type="button" class="place" onclick={() => run(() => useTemplate(picked, item.id))}>
+      <strong>{item.name}</strong>
     </button>
   {/each}
 </Sheet>

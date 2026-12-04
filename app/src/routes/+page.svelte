@@ -6,7 +6,8 @@
   import PairAsk from '@fuwa/core/ui/PairAsk.svelte';
   import SyncToast from '@fuwa/core/ui/SyncToast.svelte';
   import { appDrawn, takePairLink } from '@fuwa/core/native';
-  import { C, S, addCard, load, saver, ui } from '$lib/store.svelte';
+  import { C, S, load, saver, ui } from '$lib/store.svelte';
+  import Make from '$lib/Make.svelte';
   import WhatsNew from '$lib/WhatsNew.svelte';
   import { NEWS_KEY, NEWS_VERSION } from '$lib/whatsNew';
   import { DEFAULT_DARK, DEFAULT_LIGHT } from '@fuwa/core/look/skins';
@@ -27,9 +28,6 @@
 
   let view = $state<View>('home');
   let deckId = $state('');
-  let front = $state('');
-  let back = $state('');
-  let bothWays = $state(false);
   let status = $state('');
   let syncOpen = $state(false);
   let pairLink = $state('');
@@ -94,16 +92,11 @@
   }
 
   function openNewCard() {
-    front = '';
-    back = '';
-    bothWays = C.cards.length ? C.cards[C.cards.length - 1].both : false;
     status = '';
     view = 'new-card';
   }
 
-  async function saveCard(e: SubmitEvent) {
-    e.preventDefault();
-    await addCard(deckId, front, back, bothWays);
+  function savedCard() {
     status = 'Card saved';
     view = 'deck';
   }
@@ -136,29 +129,7 @@
   {:else if view === 'deck' && deck}
     <DeckPage {deckId} now={tick} notice={status} onsync={() => (syncOpen = true)} onback={backFromDeck} onnew={openNewCard} />
   {:else if view === 'new-card' && deck}
-    <div class="bar">
-      <button type="button" class="back" onclick={() => (view = 'deck')}>‹</button>
-      <h2 class="grow">{deck.name}</h2>
-      <button type="button" class="btn quiet" onclick={() => (syncOpen = true)}>Sync</button>
-    </div>
-    <form class="form" aria-label="New card" onsubmit={saveCard}>
-      <label>
-        Front
-        <textarea bind:value={front}></textarea>
-      </label>
-      <label>
-        Back
-        <textarea bind:value={back}></textarea>
-      </label>
-      <label class="ways">
-        <input type="checkbox" bind:checked={bothWays} />
-        Both ways
-      </label>
-      <div class="row">
-        <button type="submit" class="btn" disabled={!front.trim() || !back.trim()}>Save card</button>
-        <button type="button" class="btn quiet" onclick={() => (view = 'deck')}>Cancel</button>
-      </div>
-    </form>
+    <Make {deckId} ondone={savedCard} oncancel={() => (view = 'deck')} />
   {/if}
 </main>
 

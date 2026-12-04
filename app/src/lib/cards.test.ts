@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { mergeCards, parseCards, type Card, type CardsData, type Deck, type Review } from './cards';
+import { mergeCards, parseCards, type Card, type CardsData, type Deck, type Part, type Review } from './cards';
+import { retarget } from './template';
 
-const deck = (id: string, name: string, folder = ''): Deck => ({ id, name, folder, mod: 1 });
+const deck = (id: string, name: string, folder = ''): Deck => ({ id, name, folder, template: '', mod: 1 });
 const card = (id: string, deckId: string, front: string, both = false): Card => ({
   id,
   deck: deckId,
+  template: '',
+  values: {},
   front,
   back: 'answer',
   both,
@@ -12,8 +15,10 @@ const card = (id: string, deckId: string, front: string, both = false): Card => 
 });
 
 const data = (decks: Deck[], cards: Card[] = [], reviews: Review[] = [], folders: CardsData['folders'] = []): CardsData => ({
-  format: 3,
+  format: 4,
   folders,
+  templates: [],
+  parts: [],
   decks,
   cards,
   reviews
@@ -21,7 +26,15 @@ const data = (decks: Deck[], cards: Card[] = [], reviews: Review[] = [], folders
 
 describe('saved cards', () => {
   it('reads a deck and a text card back', () => {
-    const saved = data([deck('d1', 'Hiragana')], [card('c1', 'd1', 'あ')]);
+    const saved = data([deck('d1', 'Hiragana', '')], [card('c1', 'd1', 'あ')]);
+    saved.decks[0].template = 'd1:basic';
+    saved.templates = [{ id: 'd1:basic', name: 'Basic', mod: 1 }];
+    saved.parts = [
+      { id: 'd1:basic:f', template: 'd1:basic', name: 'Front', kind: 'text', side: 'f', x: 8, y: 30, w: 84, h: 40, mod: 1 },
+      { id: 'd1:basic:b', template: 'd1:basic', name: 'Back', kind: 'text', side: 'b', x: 8, y: 30, w: 84, h: 40, mod: 1 }
+    ];
+    saved.cards[0].template = 'd1:basic';
+    saved.cards[0].values = { 'd1:basic:f': 'あ', 'd1:basic:b': 'answer' };
     expect(parseCards(JSON.stringify(saved))).toEqual(saved);
   });
 
@@ -31,13 +44,11 @@ describe('saved cards', () => {
       decks: [deck('d1', 'Hiragana')],
       cards: [{ id: 'c1', deck: 'd1', front: 'あ', back: 'a', mod: 1 }]
     });
-    expect(parseCards(raw)).toEqual({
-      format: 3,
-      folders: [],
-      decks: [deck('d1', 'Hiragana')],
-      cards: [{ id: 'c1', deck: 'd1', front: 'あ', back: 'a', both: false, mod: 1 }],
-      reviews: []
-    });
+    const out = parseCards(raw);
+    expect(out.format).toBe(4);
+    expect(out.cards[0]).toMatchObject({ front: 'あ', back: 'a', both: false, template: 'd1:basic' });
+    expect(out.cards[0].values['d1:basic:f']).toBe('あ');
+    expect(out.templates.map((t) => t.name)).toEqual(['Basic']);
   });
 
   it('reads a format 2 save at Home', () => {
@@ -48,12 +59,12 @@ describe('saved cards', () => {
       reviews: []
     });
     expect(parseCards(raw).decks[0].folder).toBe('');
-    expect(parseCards(raw).format).toBe(3);
+    expect(parseCards(raw).format).toBe(4);
   });
 
   it('refuses a newer format', () => {
-    const raw = JSON.stringify({ format: 4, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
-    expect(() => parseCards(raw)).toThrow(/format 4/);
+    const raw = JSON.stringify({ format: 5, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
+    expect(() => parseCards(raw)).toThrow(/format 5/);
   });
 
   it('drops a review that is not Again or Good', () => {
@@ -77,7 +88,7 @@ describe('saved cards', () => {
     const out = mergeCards(base, mine, theirs);
     expect(out.cards.map((c) => c.front).sort()).toEqual(['あ', 'い']);
     expect(out.decks.map((d) => d.name)).toEqual(['Hiragana']);
-    expect(out.format).toBe(3);
+    expect(out.format).toBe(4);
   });
 
   it('keeps a card edit from one device and a review from the other', () => {
@@ -182,5 +193,36 @@ describe('saved cards', () => {
     const out = mergeCards(base, mine, theirs);
     expect(out.folders.map((f) => f.id)).toEqual(['c']);
     expect(out.folders[0].parent).toBe('');
+  });
+
+  it('keeps a part added on each device', () => {
+    const part = (id: string, name: string): Part => ({
+      id,
+      template: 't',
+      name,
+      kind: 'text',
+      side: 'f',
+      x: 0,
+      y: 0,
+      w: 10,
+      h: 10,
+      mod: 1
+    });
+    const base = data([deck('d1', 'Hiragana')]);
+    base.templates = [{ id: 't', name: 'Basic', mod: 1 }];
+    const mine = { ...base, parts: [part('a', 'Word')] };
+    const theirs = { ...base, parts: [part('b', 'Meaning')] };
+    expect(mergeCards(base, mine, theirs).parts.map((p) => p.name).sort()).toEqual(['Meaning', 'Word']);
+  });
+
+  it('keeps text when a card changes to a template with the same part name', () => {
+    const parts: Part[] = [
+      { id: 'a', template: 't1', name: 'Front', kind: 'text', side: 'f', x: 0, y: 0, w: 1, h: 1, mod: 1 },
+      { id: 'b', template: 't2', name: 'Front', kind: 'text', side: 'f', x: 0, y: 0, w: 1, h: 1, mod: 1 }
+    ];
+    const source = card('c', 'd1', 'hello');
+    source.template = 't1';
+    source.values = { a: 'hello' };
+    expect(retarget(source, parts, 't2', 2).values.b).toBe('hello');
   });
 });

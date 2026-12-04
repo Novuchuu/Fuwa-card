@@ -1,6 +1,6 @@
 [package]
 name = "fuwa-cards"
-version = "0.3.1"
+version = "0.4.0"
 description = "A soft flashcard app"
 authors = ["Novuchuu"]
 edition = "2024"

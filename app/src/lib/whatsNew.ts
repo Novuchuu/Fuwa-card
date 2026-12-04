@@ -10,6 +10,13 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.4.0',
+    items: [
+      { icon: '🗂️', title: 'Templates', text: 'Name the parts of a card and place them where you want.' },
+      { icon: '🔒', title: 'Make a card', text: 'A live preview sits on top. Unlock it to add, remove, or move a part.' }
+    ]
+  },
+  {
     v: '0.3.1',
     items: [
       { icon: '🃏', title: 'The whole answer', text: 'Turning a card over shows the whole back, including on a phone.' },

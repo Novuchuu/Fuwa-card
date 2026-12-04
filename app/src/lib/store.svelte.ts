@@ -3,6 +3,7 @@ import { createSync } from '@fuwa/core/sync.svelte';
 import { pushBackup } from '@fuwa/core/native';
 import { today as todayDay } from '@fuwa/core/dates';
 import { emptyCards, mergeCards, newId, parseCards, type Card, type CardsData, type Deck, type Grade, type Side } from './cards';
+import { retarget, stamp } from './template';
 import {
   addDeck as putDeck,
   addFolder as putFolder,
@@ -33,6 +34,8 @@ async function persist(): Promise<void> {
 
 function apply(next: CardsData) {
   C.folders = next.folders;
+  C.templates = next.templates;
+  C.parts = next.parts;
   C.decks = next.decks;
   C.cards = next.cards;
   C.reviews = next.reviews;
@@ -83,20 +86,43 @@ export async function deleteItems(folderIds: string[], deckIds: string[]): Promi
   await commit(removeItems(snapshot(), folderIds, deckIds));
 }
 
-export async function addCard(deckId: string, front: string, back: string, both = false): Promise<Card> {
-  if (!C.decks.some((d) => d.id === deckId)) throw new Error('That deck is gone.');
-  const card: Card = {
-    id: newId(),
-    deck: deckId,
-    front: front.trim().slice(0, 4000),
-    back: back.trim().slice(0, 4000),
-    both,
-    mod: Date.now()
-  };
-  if (!card.front || !card.back) throw new Error('Write the front and the back.');
-  C.cards.push(card);
-  await persist();
+export async function saveCard(
+  deckId: string,
+  values: Record<string, string>,
+  both: boolean,
+  parts: CardsData['parts']
+): Promise<Card> {
+  const now = Date.now();
+  const deck = C.decks.find((d) => d.id === deckId);
+  if (!deck) throw new Error('That deck is gone.');
+  const trimmed: Record<string, string> = {};
+  for (const [key, value] of Object.entries(values)) trimmed[key] = value.trim().slice(0, 4000);
+  const card = stamp(
+    { id: newId(), deck: deckId, template: deck.template, values: trimmed, front: '', back: '', both, mod: now },
+    parts
+  );
+  if (!card.front && !card.back) throw new Error('Write something on the card.');
+  const data = snapshot();
+  await commit({
+    ...data,
+    parts: [
+      ...data.parts.filter((p) => p.template !== deck.template),
+      ...parts.map((p) => ({ ...p, template: deck.template, mod: now }))
+    ],
+    templates: data.templates.map((t) => (t.id === deck.template ? { ...t, mod: now } : t)),
+    cards: [...data.cards, card]
+  });
   return card;
+}
+
+export async function useTemplate(ids: string[], templateId: string): Promise<void> {
+  const now = Date.now();
+  const data = snapshot();
+  const chosen = new Set(ids);
+  await commit({
+    ...data,
+    cards: data.cards.map((c) => (chosen.has(c.id) ? retarget(c, data.parts, templateId, now) : c))
+  });
 }
 
 export const cardsIn = (deckId: string): Card[] => C.cards.filter((c) => c.deck === deckId);
