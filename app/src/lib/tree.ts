@@ -1,4 +1,5 @@
 import type { Card, CardsData, Deck, Folder } from './cards';
+import { basicTemplate } from './template';
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
 
@@ -92,8 +93,14 @@ export function addFolder(data: CardsData, parent: string, name: string, id: str
 
 export function addDeck(data: CardsData, folder: string, name: string, id: string, now: number): CardsData {
   requireFolder(data, folder);
-  const deck: Deck = { id, name: requireName(name), folder, mod: now };
-  return { ...data, decks: [...data.decks, deck] };
+  const made = basicTemplate(id, now);
+  const deck: Deck = { id, name: requireName(name), folder, template: made.template.id, mod: now };
+  return {
+    ...data,
+    templates: [...data.templates, made.template],
+    parts: [...data.parts, ...made.parts],
+    decks: [...data.decks, deck]
+  };
 }
 
 export function rename(data: CardsData, id: string, name: string, now: number): CardsData {
@@ -134,13 +141,34 @@ export function moveTo(data: CardsData, folderIds: string[], deckIds: string[], 
   };
 }
 
-function copyDeck(cards: Card[], deck: Deck, folder: string, idFn: () => string, now: number): { deck: Deck; cards: Card[] } {
+function copyDeck(
+  data: CardsData,
+  deck: Deck,
+  folder: string,
+  idFn: () => string,
+  now: number
+): { deck: Deck; cards: Card[]; template: CardsData['templates'][number] | null; parts: CardsData['parts'] } {
   const id = idFn();
+  const source = data.parts.filter((p) => p.template === deck.template);
+  const templateId = source.length ? idFn() : '';
+  const map = new Map<string, string>();
+  const parts = source.map((p) => {
+    const pid = idFn();
+    map.set(p.id, pid);
+    return { ...p, id: pid, template: templateId, mod: now };
+  });
+  const template = templateId ? { id: templateId, name: data.templates.find((t) => t.id === deck.template)?.name || 'Basic', mod: now } : null;
   return {
-    deck: { id, name: deck.name, folder, mod: now },
-    cards: cards
+    deck: { id, name: deck.name, folder, template: templateId, mod: now },
+    cards: data.cards
       .filter((c) => c.deck === deck.id)
-      .map((c) => ({ ...c, id: idFn(), deck: id, mod: now }))
+      .map((c) => {
+        const values: Record<string, string> = {};
+        for (const [key, value] of Object.entries(c.values || {})) values[map.get(key) || key] = value;
+        return { ...c, id: idFn(), deck: id, template: templateId || c.template, values, mod: now };
+      }),
+    template,
+    parts
   };
 }
 
@@ -156,6 +184,14 @@ export function copyTo(
   const folders = [...data.folders];
   const decks = [...data.decks];
   const cards = [...data.cards];
+  const templates = [...data.templates];
+  const parts = [...data.parts];
+  const keep = (made: ReturnType<typeof copyDeck>) => {
+    if (made.template) templates.push(made.template);
+    parts.push(...made.parts);
+    decks.push(made.deck);
+    cards.push(...made.cards);
+  };
   const copied = new Map<string, string>();
   const queue = rootsOf(data, folderIds).map((id) => ({ id, parent: dest }));
   while (queue.length) {
@@ -168,19 +204,15 @@ export function copyTo(
     for (const child of data.folders) if (child.parent === folder.id) queue.push({ id: child.id, parent: id });
     for (const deck of data.decks) {
       if (deck.folder !== folder.id) continue;
-      const made = copyDeck(data.cards, deck, id, idFn, now);
-      decks.push(made.deck);
-      cards.push(...made.cards);
+      keep(copyDeck(data, deck, id, idFn, now));
     }
   }
   for (const deckId of deckIds) {
     const deck = data.decks.find((d) => d.id === deckId);
     if (!deck || copied.has(deck.folder)) continue;
-    const made = copyDeck(data.cards, deck, dest, idFn, now);
-    decks.push(made.deck);
-    cards.push(...made.cards);
+    keep(copyDeck(data, deck, dest, idFn, now));
   }
-  return { ...data, folders, decks, cards };
+  return { ...data, folders, decks, cards, templates, parts };
 }
 
 export function removeItems(data: CardsData, folderIds: string[], deckIds: string[]): CardsData {
@@ -190,10 +222,14 @@ export function removeItems(data: CardsData, folderIds: string[], deckIds: strin
   );
   const cards = data.cards.filter((c) => !goneDecks.has(c.deck));
   const cardIds = new Set(cards.map((c) => c.id));
+  const decks = data.decks.filter((d) => !goneDecks.has(d.id));
+  const used = new Set([...decks.map((d) => d.template), ...cards.map((c) => c.template)]);
   return {
     ...data,
     folders: data.folders.filter((f) => !goneFolders.has(f.id)),
-    decks: data.decks.filter((d) => !goneDecks.has(d.id)),
+    decks,
+    templates: data.templates.filter((t) => used.has(t.id)),
+    parts: data.parts.filter((p) => used.has(p.template)),
     cards,
     reviews: data.reviews.filter((r) => cardIds.has(r.card))
   };

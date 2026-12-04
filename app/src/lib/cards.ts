@@ -1,9 +1,31 @@
 import { merge3, same } from '@fuwa/core/merge';
+import { basicTemplate, stamp } from './template';
 
-export const FORMAT = 3;
+export const FORMAT = 4;
 
 export type Side = 'f' | 'b';
 export type Grade = 'again' | 'good';
+export type PartKind = 'text' | 'picture' | 'sound' | 'line';
+
+/** A named box on a card. `x`, `y`, `w` and `h` are percentages of the card. */
+export interface Part {
+  id: string;
+  template: string;
+  name: string;
+  kind: PartKind;
+  side: Side;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  mod: number;
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  mod: number;
+}
 
 /** A folder. `parent` is another folder's id, or '' on Home. */
 export interface Folder {
@@ -18,12 +40,16 @@ export interface Deck {
   id: string;
   name: string;
   folder: string;
+  template: string;
   mod: number;
 }
 
 export interface Card {
   id: string;
   deck: string;
+  template: string;
+  /** Text of each text part, keyed by part id. `front` and `back` are that text joined, for search. */
+  values: Record<string, string>;
   front: string;
   back: string;
   both: boolean;
@@ -42,13 +68,15 @@ export interface Review {
 export interface CardsData {
   format: typeof FORMAT;
   folders: Folder[];
+  templates: Template[];
+  parts: Part[];
   decks: Deck[];
   cards: Card[];
   reviews: Review[];
 }
 
 export function emptyCards(): CardsData {
-  return { format: FORMAT, folders: [], decks: [], cards: [], reviews: [] };
+  return { format: FORMAT, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [] };
 }
 
 export function newId(): string {
@@ -77,7 +105,50 @@ function oneDeck(v: unknown): Deck | null {
   if (!o || typeof o.id !== 'string' || !o.id) return null;
   const name = text(o.name, 80);
   if (!name) return null;
-  return { id: o.id, name, folder: ref(o.folder), mod: when(o.mod) };
+  return { id: o.id, name, folder: ref(o.folder), template: ref(o.template), mod: when(o.mod) };
+}
+
+function oneTemplate(v: unknown): Template | null {
+  const o = record(v);
+  if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const name = text(o.name, 80);
+  if (!name) return null;
+  return { id: o.id, name, mod: when(o.mod) };
+}
+
+function pct(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : fallback;
+}
+
+function onePart(v: unknown): Part | null {
+  const o = record(v);
+  if (!o || typeof o.id !== 'string' || !o.id || typeof o.template !== 'string' || !o.template) return null;
+  const name = text(o.name, 40);
+  if (!name) return null;
+  if (o.kind !== 'text' && o.kind !== 'picture' && o.kind !== 'sound' && o.kind !== 'line') return null;
+  if (o.side !== 'f' && o.side !== 'b') return null;
+  return {
+    id: o.id,
+    template: o.template,
+    name,
+    kind: o.kind,
+    side: o.side,
+    x: pct(o.x, 8),
+    y: pct(o.y, 30),
+    w: pct(o.w, 84),
+    h: pct(o.h, 40),
+    mod: when(o.mod)
+  };
+}
+
+function valuesOf(v: unknown): Record<string, string> {
+  const o = record(v);
+  if (!o) return {};
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(o)) {
+    if (typeof value === 'string' && key) out[key] = value.slice(0, 4000);
+  }
+  return out;
 }
 
 function oneCard(v: unknown): Card | null {
@@ -85,8 +156,9 @@ function oneCard(v: unknown): Card | null {
   if (!o || typeof o.id !== 'string' || !o.id || typeof o.deck !== 'string' || !o.deck) return null;
   const front = text(o.front, 4000);
   const back = text(o.back, 4000);
-  if (!front || !back) return null;
-  return { id: o.id, deck: o.deck, front, back, both: o.both === true, mod: when(o.mod) };
+  const values = valuesOf(o.values);
+  if (!front && !back && !Object.values(values).some((v) => v.trim())) return null;
+  return { id: o.id, deck: o.deck, template: ref(o.template), values, front, back, both: o.both === true, mod: when(o.mod) };
 }
 
 function oneReview(v: unknown): Review | null {
@@ -137,9 +209,12 @@ export function settle(data: CardsData): CardsData {
   const deckIds = new Set(decks.map((d) => d.id));
   const cards = data.cards.filter((c) => deckIds.has(c.deck));
   const cardIds = new Set(cards.map((c) => c.id));
+  const templateIds = new Set(data.templates.map((t) => t.id));
   return {
     format: FORMAT,
     folders,
+    templates: data.templates,
+    parts: data.parts.filter((p) => templateIds.has(p.template)),
     decks,
     cards,
     reviews: data.reviews.filter((r) => cardIds.has(r.card))
@@ -171,22 +246,49 @@ export function parseCards(textIn: string): CardsData {
   }
   const o = record(raw);
   if (!o) throw new Error("That isn't Fuwa Cards data.");
-  // Format 1 is decks and text cards. Format 2 adds the review log. Both open at Home, with one-way cards where the flag is missing.
-  if (o.format !== 1 && o.format !== 2 && o.format !== FORMAT) {
+  // 1 is decks and text. 2 adds the review log. 3 adds folders. Each older save gets a Basic template.
+  if (o.format !== 1 && o.format !== 2 && o.format !== 3 && o.format !== FORMAT) {
     const got = typeof o.format === 'number' ? String(o.format) : 'unknown';
     throw new Error(`This copy of Fuwa Cards uses format ${FORMAT}. That data is format ${got}.`);
   }
   const folders = unique((Array.isArray(o.folders) ? o.folders : []).map(oneFolder).filter((f): f is Folder => !!f));
+  const templates = unique((Array.isArray(o.templates) ? o.templates : []).map(oneTemplate).filter((t): t is Template => !!t));
+  const parts = unique((Array.isArray(o.parts) ? o.parts : []).map(onePart).filter((p): p is Part => !!p));
   const decks = unique((Array.isArray(o.decks) ? o.decks : []).map(oneDeck).filter((d): d is Deck => !!d));
   const ids = new Set(decks.map((d) => d.id));
   const cards = unique(
     (Array.isArray(o.cards) ? o.cards : []).map(oneCard).filter((c): c is Card => !!c && ids.has(c.deck))
   );
+  attachBasic(decks, cards, templates, parts);
   const cardIds = new Set(cards.map((c) => c.id));
   const reviews = unique(
     (Array.isArray(o.reviews) ? o.reviews : []).map(oneReview).filter((r): r is Review => !!r && cardIds.has(r.card))
   );
-  return settle({ format: FORMAT, folders, decks, cards, reviews });
+  return settle({ format: FORMAT, folders, templates, parts, decks, cards, reviews });
+}
+
+/** Older saves have front and back text and no template. Give each deck a Basic template with stable ids. */
+function attachBasic(decks: Deck[], cards: Card[], templates: Template[], parts: Part[]) {
+  const have = new Set(templates.map((t) => t.id));
+  for (const deck of decks) {
+    if (deck.template && have.has(deck.template)) continue;
+    const made = basicTemplate(deck.id, deck.mod || 1);
+    deck.template = made.template.id;
+    templates.push(made.template);
+    parts.push(...made.parts);
+    have.add(made.template.id);
+  }
+  const byDeck = new Map(decks.map((d) => [d.id, d]));
+  for (const card of cards) {
+    if (!card.template) card.template = byDeck.get(card.deck)?.template || '';
+    const front = parts.find((p) => p.template === card.template && p.side === 'f' && p.kind === 'text');
+    const back = parts.find((p) => p.template === card.template && p.side === 'b' && p.kind === 'text');
+    if (front && card.values[front.id] == null) card.values[front.id] = card.front;
+    if (back && card.values[back.id] == null) card.values[back.id] = card.back;
+    const stamped = stamp(card, parts);
+    card.front = stamped.front || card.front;
+    card.back = stamped.back || card.back;
+  }
 }
 
 function index<T extends { id: string }>(list: T[] | undefined): Map<string, T> {
@@ -199,12 +301,14 @@ function index<T extends { id: string }>(list: T[] | undefined): Map<string, T> 
  * back empty. Pull the cards (and the folder they still name) back from the side that kept them.
  */
 export function mergeCards(base: CardsData | null, mine: CardsData, theirs: CardsData): CardsData {
-  const merged = merge3(base, mine, theirs, { lists: ['folders', 'decks', 'cards', 'reviews'] });
+  const merged = merge3(base, mine, theirs, { lists: ['folders', 'templates', 'parts', 'decks', 'cards', 'reviews'] });
   const out: CardsData = {
     format: FORMAT,
     folders: merged.folders.map((f) => ({ ...f })),
+    templates: (merged.templates ?? []).map((t) => ({ ...t })),
+    parts: (merged.parts ?? []).map((p) => ({ ...p })),
     decks: merged.decks.map((d) => ({ ...d })),
-    cards: merged.cards.map((c) => ({ ...c })),
+    cards: merged.cards.map((c) => ({ ...c, values: { ...c.values } })),
     reviews: merged.reviews.map((r) => ({ ...r }))
   };
   const mineDecks = index(mine.decks);

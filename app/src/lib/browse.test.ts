@@ -8,6 +8,8 @@ const now = new Date(2026, 11, 2, 15, 0, 0).getTime();
 const card = (id: string, front: string, back: string, mod: number): Card => ({
   id,
   deck: 'd',
+  template: '',
+  values: {},
   front,
   back,
   both: false,
@@ -23,7 +25,7 @@ const review = (id: string, cardId: string, at: number): Review => ({
 });
 
 function saved(cards: Card[], reviews: Review[] = []): CardsData {
-  return { format: 3, folders: [], decks: [{ id: 'd', name: 'Cells', folder: '', mod: 1 }], cards, reviews };
+  return { format: 4, folders: [], templates: [], parts: [], decks: [{ id: 'd', name: 'Cells', folder: '', template: '', mod: 1 }], cards, reviews };
 }
 
 describe('deck page', () => {
