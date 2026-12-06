@@ -1,8 +1,10 @@
+import { alive } from '@fuwa/core/merge';
 import { describe, expect, it } from 'vitest';
 import type { CardsData } from './cards';
+import { buriedRow } from './stamp';
 import { addDeck, addFolder, copyTo, decksUnder, moveTo, removeItems, rename } from './tree';
 
-const blank = (): CardsData => ({ format: 5, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [], media: [] });
+const blank = (): CardsData => ({ format: 6, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [], media: [] });
 
 function ids() {
   let n = 0;
@@ -82,10 +84,14 @@ describe('folder tree', () => {
       reviews: [{ id: 'r1', card: 'c1', side: 'f', rating: 'again', at: 6, mod: 6 }]
     };
     const left = removeItems(data, ['school'], []);
-    expect(left.folders).toEqual([]);
-    expect(left.decks.map((d) => d.id)).toEqual(['loose']);
-    expect(left.cards.map((c) => c.id)).toEqual(['c2']);
-    expect(left.reviews).toEqual([]);
+    expect(alive(left.folders)).toEqual([]);
+    expect(buriedRow(left.folders.find((f) => f.id === 'school')!)).toBe(true);
+    expect(alive(left.decks).map((d) => d.id)).toEqual(['loose']);
+    expect(buriedRow(left.decks.find((d) => d.id === 'deck')!)).toBe(true);
+    expect(alive(left.cards).map((c) => c.id)).toEqual(['c2']);
+    expect(buriedRow(left.cards.find((c) => c.id === 'c1')!)).toBe(true);
+    expect(alive(left.reviews)).toEqual([]);
+    expect(buriedRow(left.reviews.find((r) => r.id === 'r1')!)).toBe(true);
   });
 
   it('renames a folder without moving it', () => {

@@ -3,8 +3,10 @@ use tauri::Manager;
 mod sync;
 
 /// The shape of the synced data (src/lib/cards.ts). Bump it when that shape changes.
-/// Devices only sync with the same format. 5: pictures, sounds, templates, folders, decks, text cards, and the review log.
-pub const SYNC_FORMAT: u64 = 5;
+/// 6 keeps version stamps and tombstones. A device still on format 5 does not send `compat`,
+/// so that pair pauses until it updates. Saved files from formats 1–5 still open, and a row
+/// that only has `mod` still merges the old way.
+pub const SYNC_FORMAT: u64 = 6;
 
 #[tauri::command(async)]
 fn load_state(app: tauri::AppHandle) -> Result<Option<String>, String> {
@@ -17,6 +19,7 @@ fn load_state(app: tauri::AppHandle) -> Result<Option<String>, String> {
 fn save_state(app: tauri::AppHandle, data: String) -> Result<Option<u64>, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     fuwa_core::state::write(&dir, &data)?;
+    sync::note_saved(&app);
     Ok(fuwa_core::state::free_space(&dir))
 }
 
@@ -47,6 +50,46 @@ fn write_widget(app: tauri::AppHandle, text: String) -> Result<(), String> {
     std::fs::write(dir.join("widget.txt"), text).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn mcp_status() -> fuwa_core::mcp::Status {
+    fuwa_core::mcp::status()
+}
+
+#[tauri::command]
+fn mcp_set(patch: fuwa_core::mcp::Patch) -> Result<fuwa_core::mcp::Status, String> {
+    fuwa_core::mcp::apply(patch)
+}
+
+#[tauri::command]
+fn mcp_disable() -> fuwa_core::mcp::Status {
+    fuwa_core::mcp::disable()
+}
+
+#[tauri::command]
+fn mcp_log() -> Vec<fuwa_core::mcp::LogEntry> {
+    fuwa_core::mcp::log()
+}
+
+#[tauri::command(async)]
+fn update_fetch_release(app: tauri::AppHandle, version: String) -> Result<String, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("sync");
+    let path = fuwa_core::release::fetch(&dir, fuwa_core::release::FetchMode::Install { version })?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command(async)]
+fn update_cache_release(app: tauri::AppHandle) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("sync");
+    fuwa_core::release::fetch(&dir, fuwa_core::release::FetchMode::CacheThisVersion)?;
+    Ok(())
+}
+
+#[tauri::command]
+fn update_launch(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("sync");
+    fuwa_core::release::launch(&dir, std::path::Path::new(&path))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     fuwa_core::configure(fuwa_core::AppInfo {
@@ -74,6 +117,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             sync::start(app.handle());
+            #[cfg(desktop)]
+            fuwa_core::mcp::start();
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -92,6 +137,26 @@ pub fn run() {
             sync::sync_finish,
             sync::sync_cancel,
             sync::sync_get_update,
+            sync::sync_revoke,
+            sync::sync_background,
+            sync::sync_set_background,
+            sync::sync_remember_direct,
+            sync::sync_pair_at,
+            sync::sync_away,
+            sync::sync_set_away,
+            sync::sync_away_collect,
+            sync::sync_away_publish,
+            sync::sync_take_wake,
+            sync::sync_android_due,
+            sync::sync_android_clear_due,
+            sync::sync_get_pc_update,
+            mcp_status,
+            mcp_set,
+            mcp_disable,
+            mcp_log,
+            update_fetch_release,
+            update_cache_release,
+            update_launch,
             load_state,
             save_state,
             save_backup,

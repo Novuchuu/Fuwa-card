@@ -2,6 +2,9 @@ use fuwa_core::p2p;
 use serde_json::json;
 use std::collections::HashMap;
 use std::path::PathBuf;
+#[cfg(windows)]
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -114,6 +117,7 @@ fn host() -> &'static Mutex<Option<Arc<p2p::HostState>>> {
 }
 
 fn ensure_host(app: &AppHandle) -> Result<Arc<p2p::HostState>, String> {
+    let _ = prepare_keys(app);
     let mut h = host().lock().unwrap();
     if let Some(st) = h.as_ref() {
         return Ok(st.clone());
@@ -128,11 +132,70 @@ fn ensure_host(app: &AppHandle) -> Result<Arc<p2p::HostState>, String> {
     Ok(st)
 }
 
+fn prepare_keys(app: &AppHandle) -> Result<(), String> {
+    let dir = sync_dir(app)?;
+    let Some(root) = fuwa_core::shared_folder() else { return Ok(()) };
+    fuwa_core::share::adopt_keys(&dir, &root)?;
+    fuwa_core::share::share_peers(&dir, &root)?;
+    Ok(())
+}
+
+fn register_bundle(app: &AppHandle) {
+    let Some(root) = fuwa_core::shared_folder() else { return };
+    let Ok(dir) = app.path().app_data_dir() else { return };
+    let Ok(Some(text)) = fuwa_core::state::read(&dir) else { return };
+    let _ = fuwa_core::share::register_bundle(&root, "fuwa-cards", "Fuwa Cards", text.as_bytes());
+}
+
+fn pull_bundle_if_new(app: &AppHandle) {
+    let Some(root) = fuwa_core::shared_folder() else { return };
+    let Ok(dir) = app.path().app_data_dir() else { return };
+    if fuwa_core::state::read(&dir).ok().flatten().is_some() { return };
+    let into = dir.join("bundle");
+    let Ok(slugs) = fuwa_core::share::pull_bundle(&root, &into) else { return };
+    if !slugs.iter().any(|s| s == "fuwa-cards") { return };
+    let Ok(bytes) = std::fs::read(into.join("fuwa-cards.bin")) else { return };
+    let Ok(text) = String::from_utf8(bytes) else { return };
+    let _ = fuwa_core::state::write(&dir, &text);
+}
+
+fn after_pair(app: &AppHandle) {
+    register_bundle(app);
+    pull_bundle_if_new(app);
+}
+
+static WAKE: AtomicBool = AtomicBool::new(false);
+
+#[cfg(windows)]
+fn take_wake_file(root: &Path) -> bool {
+    let wake = root.join("pairing").join("inbox").join("wake");
+    if !wake.is_file() { return false; }
+    std::fs::remove_file(&wake).is_ok()
+}
+
 pub fn start(app: &AppHandle) {
+    let _ = prepare_keys(app);
+    pull_bundle_if_new(app);
+    #[cfg(windows)]
+    if let Some(root) = fuwa_core::shared_folder() {
+        if take_wake_file(&root) {
+            WAKE.store(true, Ordering::Relaxed);
+        }
+    }
     let Ok(dir) = sync_dir(app) else { return };
     if !p2p::peers(&dir).is_empty() {
         let _ = ensure_host(app);
     }
+}
+
+/// The page syncs, then this returns false until the next wake file.
+#[tauri::command]
+pub fn sync_take_wake() -> bool {
+    WAKE.swap(false, Ordering::Relaxed)
+}
+
+pub fn note_saved(app: &AppHandle) {
+    register_bundle(app);
 }
 
 #[tauri::command(async)]
@@ -201,13 +264,17 @@ fn clean_name(name: &str) -> String {
 pub fn sync_pair_link(app: AppHandle, link: String, name: String) -> Result<p2p::Peer, String> {
     let t = p2p::parse_link(&link).ok_or("That isn't a Fuwa Cards pairing code.")?;
     let dir = sync_dir(&app)?;
-    p2p::pair(&dir, &p2p::keys(&dir)?, &t, &clean_name(&name))
+    let peer = p2p::pair(&dir, &p2p::keys(&dir)?, &t, &clean_name(&name))?;
+    after_pair(&app);
+    Ok(peer)
 }
 
 #[tauri::command(async)]
 pub fn sync_pair_code(app: AppHandle, code: String, name: String) -> Result<p2p::Peer, String> {
     let dir = sync_dir(&app)?;
-    p2p::pair_code(&dir, &p2p::keys(&dir)?, code.trim(), &clean_name(&name))
+    let peer = p2p::pair_code(&dir, &p2p::keys(&dir)?, code.trim(), &clean_name(&name))?;
+    after_pair(&app);
+    Ok(peer)
 }
 
 fn session() -> &'static Mutex<Option<p2p::Session>> {
@@ -265,4 +332,182 @@ pub fn sync_get_update(app: AppHandle, id: String) -> Result<String, String> {
         }
     })?;
     Ok(out.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub fn sync_revoke(app: AppHandle, id: String) -> Result<(), String> {
+    p2p::revoke(&sync_dir(&app)?, &id)
+}
+
+#[tauri::command]
+pub fn sync_background() -> bool {
+    fuwa_core::shared_folder().is_some_and(|root| fuwa_core::share::background_enabled(&root))
+}
+
+#[tauri::command]
+pub fn sync_set_background(on: bool) -> Result<(), String> {
+    let Some(root) = fuwa_core::shared_folder() else {
+        return Err("This device has no home folder for that setting.".into());
+    };
+    fuwa_core::share::set_background(&root, on)?;
+    #[cfg(target_os = "android")]
+    android_background(on);
+    #[cfg(windows)]
+    windows_background(&root, on);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn sync_remember_direct(app: AppHandle, host: String) -> Result<(), String> {
+    fuwa_core::near::remember_direct(&sync_dir(&app)?, &host).map(|_| ())
+}
+
+#[tauri::command(async)]
+pub fn sync_pair_at(app: AppHandle, host: String, code: String, name: String) -> Result<p2p::Peer, String> {
+    let dir = sync_dir(&app)?;
+    let peer = p2p::pair_at(&dir, &p2p::keys(&dir)?, &host, code.trim(), &clean_name(&name))?;
+    after_pair(&app);
+    Ok(peer)
+}
+
+#[derive(serde::Serialize)]
+pub struct AwayState {
+    on: bool,
+    path: String,
+}
+
+#[tauri::command]
+pub fn sync_away(app: AppHandle) -> Result<AwayState, String> {
+    let dir = sync_dir(&app)?;
+    Ok(AwayState {
+        on: fuwa_core::away::enabled(&dir),
+        path: fuwa_core::away::folder(&dir).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default(),
+    })
+}
+
+#[tauri::command]
+pub fn sync_set_away(app: AppHandle, path: Option<String>) -> Result<(), String> {
+    fuwa_core::away::set_folder(&sync_dir(&app)?, path.as_deref())
+}
+
+#[derive(serde::Serialize)]
+pub struct AwayDoc {
+    id: String,
+    data: String,
+}
+
+#[tauri::command]
+pub fn sync_away_collect(app: AppHandle) -> Result<Vec<AwayDoc>, String> {
+    let dir = sync_dir(&app)?;
+    let id = p2p::keys(&dir)?.id();
+    let docs = fuwa_core::away::collect(&dir, &id)?;
+    Ok(docs
+        .into_iter()
+        .filter_map(|(id, bytes)| String::from_utf8(bytes).ok().map(|data| AwayDoc { id, data }))
+        .collect())
+}
+
+#[tauri::command]
+pub fn sync_away_publish(app: AppHandle, data: String) -> Result<(), String> {
+    let dir = sync_dir(&app)?;
+    let id = p2p::keys(&dir)?.id();
+    fuwa_core::away::publish(&dir, &id, data.as_bytes())
+}
+
+#[tauri::command(async)]
+pub fn sync_get_pc_update(app: AppHandle, id: String) -> Result<String, String> {
+    let dir = sync_dir(&app)?;
+    let a = app.clone();
+    let path = p2p::get_setup(&dir, &p2p::keys(&dir)?, &id, |got, total| {
+        let _ = a.emit("fuwa-sync-pc-update", json!({"got": got, "total": total}));
+    })?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+/// True when Android's background tick is waiting. The page syncs, then clears it.
+#[tauri::command]
+pub fn sync_android_due() -> bool {
+    #[cfg(target_os = "android")]
+    {
+        return android_due();
+    }
+    #[cfg(not(target_os = "android"))]
+    false
+}
+
+#[tauri::command]
+pub fn sync_android_clear_due() {
+    #[cfg(target_os = "android")]
+    android_clear_due();
+}
+
+#[cfg(windows)]
+fn windows_background(root: &Path, on: bool) {
+    let task = "Fuwa Cards background sync";
+    let _ = std::process::Command::new("schtasks").args(["/Delete", "/F", "/TN", task]).status();
+    if !on || !fuwa_core::share::background_enabled(root) {
+        return;
+    }
+    let Ok(exe) = std::env::current_exe() else { return };
+    let Some(dir) = exe.parent() else { return };
+    let syncd = dir.join("fuwa-syncd.exe");
+    let tr = format!("\"{}\" --fuwa-background", syncd.display());
+    let _ = std::process::Command::new("schtasks")
+        .args(["/Create", "/F", "/SC", "ONLOGON", "/TN", task, "/TR", &tr])
+        .status();
+}
+
+#[cfg(target_os = "android")]
+fn android_call<T>(f: impl FnOnce(&mut jni::JNIEnv, &jni::objects::JObject) -> Result<T, String>) -> Result<T, String> {
+    let ctx = ndk_context::android_context();
+    let vm = unsafe { jni::JavaVM::from_raw(ctx.vm().cast()) }.map_err(|e| e.to_string())?;
+    let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
+    let context = unsafe { jni::objects::JObject::from_raw(ctx.context().cast()) };
+    let result = f(&mut env, &context);
+    std::mem::forget(context);
+    result
+}
+
+#[cfg(target_os = "android")]
+fn android_background(on: bool) {
+    let _ = android_call(|env, context| {
+        env.call_static_method(
+            "app/fuwa/core/BackgroundSync",
+            "setEnabled",
+            "(Landroid/content/Context;Z)V",
+            &[jni::objects::JValue::Object(context), jni::objects::JValue::Bool(u8::from(on))],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    });
+}
+
+#[cfg(target_os = "android")]
+fn android_due() -> bool {
+    android_call(|env, context| {
+        let value = env
+            .call_static_method(
+                "app/fuwa/core/BackgroundSync",
+                "due",
+                "(Landroid/content/Context;)Z",
+                &[jni::objects::JValue::Object(context)],
+            )
+            .map_err(|e| e.to_string())?;
+        value.z().map_err(|e| e.to_string())
+    })
+    .unwrap_or(false)
+}
+
+#[cfg(target_os = "android")]
+fn android_clear_due() {
+    let _ = android_call(|env, context| {
+        env.call_static_method(
+            "app/fuwa/core/BackgroundSync",
+            "clearDue",
+            "(Landroid/content/Context;)V",
+            &[jni::objects::JValue::Object(context)],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    });
 }

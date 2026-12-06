@@ -10,6 +10,15 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.6.0',
+    items: [
+      { icon: '🔄', title: 'Quiet sync', text: 'Paired devices sync when they can see each other. No notification.' },
+      { icon: '🏠', title: 'At home, and away', text: 'Background sync and an encrypted folder stay off until you turn them on.' },
+      { icon: '📱', title: 'A lost phone', text: 'Remove a device you no longer have, or type a hotspot address.' },
+      { icon: '🧪', title: 'On this computer', text: 'An experimental local switch in Settings stays off, and listens only here.' }
+    ]
+  },
+  {
     v: '0.5.1',
     items: [
       { icon: '🃏', title: 'Easier to read', text: 'A card’s answer is one quiet line, and the deck shows Study when something is due.' },

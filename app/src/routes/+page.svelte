@@ -6,7 +6,7 @@
   import PairAsk from '@fuwa/core/ui/PairAsk.svelte';
   import SyncToast from '@fuwa/core/ui/SyncToast.svelte';
   import { appDrawn, takePairLink } from '@fuwa/core/native';
-  import { C, S, load, saver, ui } from '$lib/store.svelte';
+  import { C, S, load, saver, syncQuietly, ui } from '$lib/store.svelte';
   import Make from '$lib/Make.svelte';
   import WhatsNew from '$lib/WhatsNew.svelte';
   import { NEWS_KEY, NEWS_VERSION } from '$lib/whatsNew';
@@ -54,11 +54,28 @@
   onMount(() => {
     const stops: (() => void)[] = [];
     const clock = setInterval(() => (tick = Date.now()), 1000);
+    const onResume = async () => {
+      const { invoke } = await import('@tauri-apps/api/core');
+      const due = await invoke<boolean>('sync_android_due').catch(() => false);
+      if (!due) return;
+      try {
+        await syncQuietly();
+        await invoke('sync_android_clear_due');
+      } catch {
+        /* leave the tick set so the next resume tries again */
+      }
+    };
+    (window as unknown as { __fuwaDue?: () => void }).__fuwaDue = () => {
+      void onResume();
+    };
     (async () => {
       await load();
       requestAnimationFrame(() => appDrawn());
       stops.push(await S.startSyncHost());
       stops.push(S.startAutoSync());
+      const { invoke } = await import('@tauri-apps/api/core');
+      if (await invoke<boolean>('sync_take_wake').catch(() => false)) await syncQuietly();
+      await onResume();
     })();
     const checkLink = () => {
       const l = takePairLink('fuwacards');
@@ -68,6 +85,7 @@
     const t = setInterval(() => document.visibilityState === 'visible' && checkLink(), 1500);
     const away = () => {
       if (document.visibilityState === 'hidden') saver.saveNow();
+      else void onResume();
     };
     document.addEventListener('visibilitychange', away);
     return () => {

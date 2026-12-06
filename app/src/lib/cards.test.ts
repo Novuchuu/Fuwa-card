@@ -1,5 +1,7 @@
+import { alive, bury, emptyClock, observe, same, touch, type Clock } from '@fuwa/core/merge';
 import { describe, expect, it } from 'vitest';
-import { mergeCards, parseCards, type Card, type CardsData, type Deck, type Part, type Review } from './cards';
+import { FORMAT, mergeCards, parseCards, type Card, type CardsData, type Deck, type Part, type Review } from './cards';
+import { SYNC_LISTS, buriedRow } from './stamp';
 import { retarget } from './template';
 
 const deck = (id: string, name: string, folder = ''): Deck => ({ id, name, folder, template: '', mod: 1 });
@@ -15,7 +17,7 @@ const card = (id: string, deckId: string, front: string, both = false): Card => 
 });
 
 const data = (decks: Deck[], cards: Card[] = [], reviews: Review[] = [], folders: CardsData['folders'] = []): CardsData => ({
-  format: 5,
+  format: FORMAT,
   folders,
   templates: [],
   parts: [],
@@ -36,7 +38,12 @@ describe('saved cards', () => {
     ];
     saved.cards[0].template = 'd1:basic';
     saved.cards[0].values = { 'd1:basic:f': 'あ', 'd1:basic:b': 'answer' };
-    expect(parseCards(JSON.stringify(saved))).toEqual(saved);
+    const out = parseCards(JSON.stringify(saved));
+    expect(out.format).toBe(FORMAT);
+    expect(out.decks[0]).toMatchObject({ id: 'd1', name: 'Hiragana' });
+    expect(out.cards[0].front).toBe('あ');
+    expect(out.cards[0].values['d1:basic:f']).toBe('あ');
+    expect(out.cards[0]._fuwa?.was).toBeTruthy();
   });
 
   it('reads a format 1 save as one-way cards with no reviews', () => {
@@ -46,7 +53,7 @@ describe('saved cards', () => {
       cards: [{ id: 'c1', deck: 'd1', front: 'あ', back: 'a', mod: 1 }]
     });
     const out = parseCards(raw);
-    expect(out.format).toBe(5);
+    expect(out.format).toBe(FORMAT);
     expect(out.cards[0]).toMatchObject({ front: 'あ', back: 'a', both: false, template: 'd1:basic' });
     expect(out.cards[0].values['d1:basic:f']).toBe('あ');
     expect(out.templates.map((t) => t.name)).toEqual(['Basic']);
@@ -60,12 +67,12 @@ describe('saved cards', () => {
       reviews: []
     });
     expect(parseCards(raw).decks[0].folder).toBe('');
-    expect(parseCards(raw).format).toBe(5);
+    expect(parseCards(raw).format).toBe(FORMAT);
   });
 
   it('refuses a newer format', () => {
-    const raw = JSON.stringify({ format: 6, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
-    expect(() => parseCards(raw)).toThrow(/format 6/);
+    const raw = JSON.stringify({ format: 7, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
+    expect(() => parseCards(raw)).toThrow(/format 7/);
   });
 
   it('drops a review that is not Again or Good', () => {
@@ -89,7 +96,7 @@ describe('saved cards', () => {
     const out = mergeCards(base, mine, theirs);
     expect(out.cards.map((c) => c.front).sort()).toEqual(['あ', 'い']);
     expect(out.decks.map((d) => d.name)).toEqual(['Hiragana']);
-    expect(out.format).toBe(5);
+    expect(out.format).toBe(FORMAT);
   });
 
   it('keeps a card edit from one device and a review from the other', () => {
@@ -225,5 +232,117 @@ describe('saved cards', () => {
     source.template = 't1';
     source.values = { a: 'hello' };
     expect(retarget(source, parts, 't2', 2).values.b).toBe('hello');
+  });
+
+  it('does not recreate a deck from a tombstone', () => {
+    const base = data([deck('d1', 'Kanji')], [card('c1', 'd1', '日')]);
+    const buried = bury(deck('d1', 'Kanji'), emptyClock(), 'phone', 40).record;
+    const mine = data([buried], []);
+    const theirs = data([deck('d1', 'Kanji')], [card('c1', 'd1', '日')]);
+    const out = mergeCards(base, mine, theirs);
+    const row = out.decks.find((d) => d.id === 'd1');
+    expect(row && buriedRow(row)).toBe(true);
+    expect(alive(out.decks)).toEqual([]);
+  });
+
+  it('keeps a tombstone that has no name', () => {
+    const raw = JSON.stringify({
+      format: 6,
+      decks: [{ id: 'd1', mod: 3, _fuwa: { was: { v: { _mod: 1 }, by: '', w: 1 }, del: [{ v: { _mod: 1, phone: 1 }, by: 'phone', w: 3 }] } }],
+      cards: [],
+      reviews: []
+    });
+    const out = parseCards(raw);
+    expect(out.decks.map((d) => d.id)).toEqual(['d1']);
+    expect(buriedRow(out.decks[0])).toBe(true);
+    expect(alive(out.decks)).toEqual([]);
+  });
+});
+
+describe('more than three devices', () => {
+  function device(id: string, doc: CardsData) {
+    let clock: Clock = emptyClock();
+    let dataNow = structuredClone(doc);
+    const setCard = (cardId: string, patch: Record<string, unknown>, wall: number) => {
+      dataNow = {
+        ...dataNow,
+        cards: dataNow.cards.map((row) => {
+          if (row.id !== cardId) return row;
+          const next = touch(row, patch, clock, id, wall);
+          clock = next.clock;
+          return next.record;
+        })
+      };
+    };
+    return {
+      id,
+      doc: () => dataNow,
+      front(cardId: string, front: string, wall: number) {
+        setCard(cardId, { front }, wall);
+      },
+      back(cardId: string, back: string, wall: number) {
+        setCard(cardId, { back }, wall);
+      },
+      add(row: Card, wall: number) {
+        const next = touch({ ...row, mod: 0 }, { deck: row.deck, front: row.front, back: row.back, both: row.both, template: row.template, values: row.values }, clock, id, wall);
+        clock = next.clock;
+        dataNow = { ...dataNow, cards: [...dataNow.cards, next.record] };
+      },
+      absorb(other: CardsData) {
+        dataNow = mergeCards(null, dataNow, other);
+        clock = observe(clock, dataNow, { lists: [...SYNC_LISTS] });
+      }
+    };
+  }
+
+  function sameDoc(a: CardsData, b: CardsData) {
+    const pack = (d: CardsData) => ({
+      cards: [...d.cards].sort((x, y) => x.id.localeCompare(y.id)),
+      decks: [...d.decks].sort((x, y) => x.id.localeCompare(y.id))
+    });
+    expect(same(pack(a), pack(b))).toBe(true);
+  }
+
+  it('converges when four devices edit the same cards in two orders', () => {
+    const start = data([deck('d1', 'Words')], [card('c1', 'd1', 'sun')]);
+    const run = () => {
+      const a = device('aaaa', start);
+      const b = device('bbbb', start);
+      const c = device('cccc', start);
+      const d = device('dddd', start);
+      a.front('c1', 'alpha', 10);
+      b.front('c1', 'beta', 11);
+      c.back('c1', 'gamma', 12);
+      d.add(card('c2', 'd1', 'moon'), 13);
+      return { a, b, c, d };
+    };
+    const one = run();
+    one.a.absorb(one.b.doc());
+    one.b.absorb(one.a.doc());
+    one.c.absorb(one.d.doc());
+    one.d.absorb(one.c.doc());
+    one.a.absorb(one.c.doc());
+    one.b.absorb(one.a.doc());
+    one.c.absorb(one.a.doc());
+    one.d.absorb(one.a.doc());
+
+    const two = run();
+    two.a.absorb(two.c.doc());
+    two.c.absorb(two.a.doc());
+    two.b.absorb(two.d.doc());
+    two.d.absorb(two.b.doc());
+    two.a.absorb(two.b.doc());
+    two.c.absorb(two.a.doc());
+    two.b.absorb(two.a.doc());
+    two.d.absorb(two.a.doc());
+
+    sameDoc(one.a.doc(), two.a.doc());
+    sameDoc(one.a.doc(), one.b.doc());
+    sameDoc(one.a.doc(), one.c.doc());
+    sameDoc(one.a.doc(), one.d.doc());
+    const fronts = alive(one.a.doc().cards).map((row) => row.front).sort();
+    expect(fronts).toContain('moon');
+    expect(fronts.some((front) => front === 'alpha' || front === 'beta')).toBe(true);
+    expect(alive(one.a.doc().cards).find((row) => row.id === 'c1')?.back).toBe('gamma');
   });
 });

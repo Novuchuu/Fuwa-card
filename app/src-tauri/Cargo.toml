@@ -1,6 +1,6 @@
 [package]
 name = "fuwa-cards"
-version = "0.5.1"
+version = "0.6.0"
 description = "A soft flashcard app"
 authors = ["Novuchuu"]
 edition = "2024"
@@ -20,7 +20,7 @@ serde_json = "1"
 tauri-plugin-notification = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"
-fuwa-core = { path = "../../../fuwa-core/rust" }
+fuwa-core = { path = "../../../fuwa-core/rust", version = "0.10.0" }
 
 [profile.release]
 codegen-units = 16
@@ -31,6 +31,10 @@ strip = true
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 tauri-plugin-haptics = "2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+ndk-context = "0.1"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "2"

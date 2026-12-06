@@ -37,6 +37,14 @@
         </provider>
 
         <receiver
+            android:name="app.fuwa.core.BackgroundSync$Tick"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="app.fuwa.core.BACKGROUND_SYNC" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".CardsWidget"
             android:exported="false"
             android:label="@string/app_name">
