@@ -1,14 +1,17 @@
 <script lang="ts">
   import CardFace from './CardFace.svelte';
+  import { cramNext } from './cram';
   import { answer, C } from './store.svelte';
   import { gradeWord, lineup, type FaceRef } from './schedule';
+  import { untrack } from 'svelte';
 
   let {
     now,
     onstop,
     ondone,
-    only = null
-  }: { now: number; onstop: () => void; ondone: (finished: number) => void; only?: string[] | null } = $props();
+    only = null,
+    cram = null
+  }: { now: number; onstop: () => void; ondone: (finished: number) => void; only?: string[] | null; cram?: string[] | null } = $props();
 
   function pool() {
     if (!only) return C;
@@ -27,7 +30,7 @@
     };
   }
 
-  let queue = $state(lineup(pool(), Date.now()));
+  let queue = $state<FaceRef[]>(untrack(() => (cram ? cram.map((id) => ({ card: id, side: 'f' as const })) : lineup(pool(), Date.now()))));
   let answered = $state(0);
   let show = $state(false);
   let busy = $state(false);
@@ -64,6 +67,12 @@
     busy = true;
     err = '';
     try {
+      if (cram) {
+        queue = cramNext(queue, rating);
+        answered += 1;
+        show = false;
+        return;
+      }
       await answer(current.card, current.side, rating);
       queue = lineup(pool(), Date.now(), current);
       answered += 1;
@@ -93,7 +102,7 @@
     <span class="pos">{pos}/{total}</span>
   </header>
   {#if card && face}
-    <p class="where">{deckName}</p>
+    <p class="where">{cram ? 'Cram' : deckName}</p>
     <div class="stage">
       <div class="flip" class:turned={show}>
         <button type="button" class="face prompt" aria-label="Show the answer" onclick={() => (show = true)}>

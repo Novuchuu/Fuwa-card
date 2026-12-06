@@ -13,7 +13,8 @@
     notice = '',
     onsync,
     onback,
-    onnew
+    onnew,
+    oncram
   }: {
     deckId: string;
     now: number;
@@ -21,6 +22,7 @@
     onsync: () => void;
     onback: () => void;
     onnew: () => void;
+    oncram: (ids: string[]) => void;
   } = $props();
 
   let query = $state('');
@@ -234,6 +236,7 @@
     </div>
   {/if}
   <SelectDock
+    oncram={() => oncram(picked)}
     onmove={() => { menu = false; placing = 'move'; }}
     oncopy={() => { menu = false; placing = 'copy'; }}
     onmore={() => (menu = !menu)}

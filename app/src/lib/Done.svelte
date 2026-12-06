@@ -2,7 +2,7 @@
   import { C } from './store.svelte';
   import { recap, type DeckRecap } from './schedule';
 
-  let { started, finished, ondone }: { started: number; finished: number; ondone: () => void } = $props();
+  let { started, finished, ondone, practice = false }: { started: number; finished: number; ondone: () => void; practice?: boolean } = $props();
 
   const summary = $derived(recap(C, started, finished));
   const max = $derived(Math.max(1, ...summary.decks.map((d) => d.learned + d.good + d.again)));
@@ -26,6 +26,12 @@
 </script>
 
 <div class="screen">
+  {#if practice}
+    <div class="ring"><span class="num">✓</span></div>
+    <h1>Practice only</h1>
+    <p class="soft">Nothing was saved to the schedule.</p>
+    <button type="button" class="btn study" onclick={ondone}>Done</button>
+  {:else}
   <div class="ring">
     <span class="num">{summary.cards}</span>
     <span class="soft">{summary.cards === 1 ? 'card done' : 'cards done'}</span>
@@ -57,6 +63,7 @@
     </div>
   {/if}
   <button type="button" class="floater" onclick={ondone}>Done</button>
+  {/if}
 </div>
 
 <style>

@@ -15,6 +15,10 @@
   import DeckPage from '$lib/DeckPage.svelte';
   import Study from '$lib/Study.svelte';
   import Done from '$lib/Done.svelte';
+  import Stats from '$lib/Stats.svelte';
+  import Settings from '$lib/Settings.svelte';
+  import { today } from '$lib/schedule';
+  import { publishWidget } from '$lib/widget';
 
   if (typeof matchMedia !== 'undefined') {
     const applySkin = () => {
@@ -24,7 +28,7 @@
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySkin);
   }
 
-  type View = 'home' | 'deck' | 'new-card' | 'study' | 'done';
+  type View = 'home' | 'deck' | 'new-card' | 'study' | 'done' | 'stats' | 'settings';
 
   let view = $state<View>('home');
   let deckId = $state('');
@@ -36,6 +40,7 @@
   let studyStarted = $state(0);
   let studyFinished = $state(0);
   let studyOnly = $state<string[] | null>(null);
+  let cramIds = $state<string[] | null>(null);
   let folderId = $state('');
 
   const deck = $derived(C.decks.find((d) => d.id === deckId));
@@ -75,6 +80,7 @@
 
   function home() {
     folderId = '';
+    cramIds = null;
     view = 'home';
     status = '';
     tick = Date.now();
@@ -102,7 +108,16 @@
   }
 
   function startStudy(only: string[] | null) {
+    cramIds = null;
     studyOnly = only;
+    studyStarted = Date.now();
+    view = 'study';
+  }
+
+  function startCram(ids: string[]) {
+    if (!ids.length) return;
+    cramIds = ids;
+    studyOnly = null;
     studyStarted = Date.now();
     view = 'study';
   }
@@ -111,23 +126,33 @@
     studyFinished = finished;
     view = 'done';
   }
+
+  $effect(() => {
+    if (!ui.loaded) return;
+    const day = today(C, Date.now());
+    publishWidget(`${day.now.length}\n${day.review} review · ${day.fresh} new`);
+  });
 </script>
 
 <main class="app" class:session>
   {#if session}
     {#if view === 'study'}
-      <Study now={tick} only={studyOnly} onstop={home} ondone={finishStudy} />
+      <Study now={tick} only={studyOnly} cram={cramIds} onstop={home} ondone={finishStudy} />
     {:else}
-      <Done started={studyStarted} finished={studyFinished} ondone={home} />
+      <Done started={studyStarted} finished={studyFinished} practice={cramIds !== null} ondone={home} />
     {/if}
   {:else if !ui.loaded}
     <p>Loading</p>
   {:else if ui.loadError}
     <p class="err" role="alert">{ui.loadError}</p>
   {:else if view === 'home'}
-    <Library bind:folderId now={tick} onsync={() => (syncOpen = true)} onstudy={startStudy} onopen={openDeck} />
+    <Library bind:folderId now={tick} onsync={() => (syncOpen = true)} onstudy={startStudy} onopen={openDeck} oncram={startCram} onstats={() => (view = 'stats')} onsettings={() => (view = 'settings')} />
+  {:else if view === 'stats'}
+    <Stats now={tick} onback={home} />
+  {:else if view === 'settings'}
+    <Settings onback={home} onsync={() => (syncOpen = true)} />
   {:else if view === 'deck' && deck}
-    <DeckPage {deckId} now={tick} notice={status} onsync={() => (syncOpen = true)} onback={backFromDeck} onnew={openNewCard} />
+    <DeckPage {deckId} now={tick} notice={status} onsync={() => (syncOpen = true)} onback={backFromDeck} onnew={openNewCard} oncram={startCram} />
   {:else if view === 'new-card' && deck}
     <Make {deckId} ondone={savedCard} oncancel={() => (view = 'deck')} />
   {/if}

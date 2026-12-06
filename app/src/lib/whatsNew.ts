@@ -10,6 +10,15 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.5.0',
+    items: [
+      { icon: '🖼️', title: 'Pictures and sound', text: 'Add a picture or a sound. It stays on this device and syncs only to your other one.' },
+      { icon: '✏️', title: 'Blanks', text: 'Type [[word]] and you fill that word in while you study.' },
+      { icon: '🎯', title: 'Cram', text: 'Hold to pick cards, then practise. The schedule stays as it was.' },
+      { icon: '📊', title: 'Stats and settings', text: 'See each deck, and open Sync from a short settings list.' }
+    ]
+  },
+  {
     v: '0.4.0',
     items: [
       { icon: '🗂️', title: 'Templates', text: 'Name the parts of a card and place them where you want.' },
