@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.6.0 (6 December 2026)
+## 0.6.1 (6 December 2026)
 
-- Sync uses fuwa-core 0.10.0. Paired devices sync quietly, with no notification. A short history stays on this device.
-- Background sync and away-from-home stay off until you turn them on. A lost device can be removed. A hotspot or USB address can be typed.
+- Sync uses fuwa-core 0.11. Paired devices sync quietly, with no notification. A short history stays on this device, including what the background helper did.
+- Background sync and away-from-home stay off until you turn them on. On Windows, turning background sync on adds a small helper that syncs once and then closes. It does not show a notification. A lost device can be removed. A hotspot or USB address can be typed.
 - Edits and deletes keep a version stamp, so more than two devices can meet and still agree. A delete stays deleted.
 - The save is format 6. A device still on 0.5.x pauses until it updates, because that build would drop the stamps. A save from an older format still opens. An existing pairing is kept.
 - Settings has an experimental local MCP switch. It is off, and it listens only on this computer.
-- There is no release signing key in this version, so an installer from a phone or from GitHub is refused until one is added.
+- An update from a paired phone, or a release you choose to download, is kept only when the signed checksum matches. The installer does not open until you ask.
 
 ## 0.5.1 (6 December 2026)
 

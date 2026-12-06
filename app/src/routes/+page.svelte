@@ -73,8 +73,6 @@
       requestAnimationFrame(() => appDrawn());
       stops.push(await S.startSyncHost());
       stops.push(S.startAutoSync());
-      const { invoke } = await import('@tauri-apps/api/core');
-      if (await invoke<boolean>('sync_take_wake').catch(() => false)) await syncQuietly();
       await onResume();
     })();
     const checkLink = () => {

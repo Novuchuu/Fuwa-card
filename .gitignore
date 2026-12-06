@@ -10,3 +10,5 @@ verify-evidence
 *.jks
 *.pem
 *.p12
+signing/
+app/src-tauri/binaries/

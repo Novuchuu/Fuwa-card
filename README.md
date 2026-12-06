@@ -26,7 +26,7 @@ A soft, simple flashcard app in the Fuwa family. It is like Anki, but without th
 
 - Page alias `@fuwa/core` points at `../../fuwa-core/src`.
 - Native crate `fuwa-core` points at `../../../fuwa-core/rust`.
-- App id `app.fuwacards`. Dev server `http://localhost:1470`. Pairing scheme `fuwacards`. Data format 6, on fuwa-core 0.10.0. TCP 47325, discovery 47326.
+- App id `app.fuwacards`. Dev server `http://localhost:1470`. Pairing scheme `fuwacards`. Data format 6, on fuwa-core 0.11.0. TCP 47325, discovery 47326.
 - Windows and Android are the app targets. This slice does not ship a settings screen or an account.
 
 ## Working on it

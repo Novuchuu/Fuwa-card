@@ -2,9 +2,6 @@ use fuwa_core::p2p;
 use serde_json::json;
 use std::collections::HashMap;
 use std::path::PathBuf;
-#[cfg(windows)]
-use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -164,34 +161,17 @@ fn after_pair(app: &AppHandle) {
     pull_bundle_if_new(app);
 }
 
-static WAKE: AtomicBool = AtomicBool::new(false);
-
-#[cfg(windows)]
-fn take_wake_file(root: &Path) -> bool {
-    let wake = root.join("pairing").join("inbox").join("wake");
-    if !wake.is_file() { return false; }
-    std::fs::remove_file(&wake).is_ok()
-}
-
 pub fn start(app: &AppHandle) {
     let _ = prepare_keys(app);
     pull_bundle_if_new(app);
     #[cfg(windows)]
     if let Some(root) = fuwa_core::shared_folder() {
-        if take_wake_file(&root) {
-            WAKE.store(true, Ordering::Relaxed);
-        }
+        refresh_windows_startup(&root);
     }
     let Ok(dir) = sync_dir(app) else { return };
     if !p2p::peers(&dir).is_empty() {
         let _ = ensure_host(app);
     }
-}
-
-/// The page syncs, then this returns false until the next wake file.
-#[tauri::command]
-pub fn sync_take_wake() -> bool {
-    WAKE.swap(false, Ordering::Relaxed)
 }
 
 pub fn note_saved(app: &AppHandle) {
@@ -353,8 +333,17 @@ pub fn sync_set_background(on: bool) -> Result<(), String> {
     #[cfg(target_os = "android")]
     android_background(on);
     #[cfg(windows)]
-    windows_background(&root, on);
+    refresh_windows_startup(&root);
     Ok(())
+}
+
+#[tauri::command]
+pub fn sync_history(app: AppHandle) -> Vec<fuwa_core::syncd::Note> {
+    app.path()
+        .app_data_dir()
+        .ok()
+        .map(|dir| fuwa_core::syncd::read_history(&dir.join("sync")))
+        .unwrap_or_default()
 }
 
 #[tauri::command]
@@ -442,19 +431,13 @@ pub fn sync_android_clear_due() {
 }
 
 #[cfg(windows)]
-fn windows_background(root: &Path, on: bool) {
-    let task = "Fuwa Cards background sync";
-    let _ = std::process::Command::new("schtasks").args(["/Delete", "/F", "/TN", task]).status();
-    if !on || !fuwa_core::share::background_enabled(root) {
-        return;
-    }
-    let Ok(exe) = std::env::current_exe() else { return };
-    let Some(dir) = exe.parent() else { return };
-    let syncd = dir.join("fuwa-syncd.exe");
-    let tr = format!("\"{}\" --fuwa-background", syncd.display());
+fn refresh_windows_startup(root: &std::path::Path) {
+    // Older builds registered a scheduled task. The helper uses the Run key now.
     let _ = std::process::Command::new("schtasks")
-        .args(["/Create", "/F", "/SC", "ONLOGON", "/TN", task, "/TR", &tr])
+        .args(["/Delete", "/F", "/TN", "Fuwa Cards background sync"])
         .status();
+    let Ok(exe) = std::env::current_exe() else { return };
+    let _ = fuwa_core::syncd::apply_windows_startup(root, &exe, fuwa_core::app().slug);
 }
 
 #[cfg(target_os = "android")]

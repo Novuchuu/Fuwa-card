@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Fuwa Cards",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "identifier": "app.fuwacards",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1470",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm run build:syncd && npm run build",
     "frontendDist": "../build"
   },
   "app": {
@@ -30,6 +30,7 @@
     "publisher": "Fuwa Cards",
     "shortDescription": "A soft flashcard app",
     "category": "Education",
+    "externalBin": ["binaries/fuwa-syncd"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
