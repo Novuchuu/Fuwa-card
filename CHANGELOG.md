@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 (6 December 2026)
+
+- Card answers are a normal line of text again. The back button no longer restyles them.
+- On a deck, each card shows the front and one dim line for the back. Tags say Due now, Today, Tomorrow, or a short date. Empty filters stay hidden. Study sits under the list when something is due.
+- Making a card uses a cleaner preview, labelled fields, and a Save bar that stays in reach.
+
 ## 0.5.0 (6 December 2026)
 
 - Pictures and sounds stay on the device and sync with your other device. A sound can be a file or a hold-to-record clip.

@@ -220,7 +220,7 @@
 <div class="library" class:withbar={selecting || !!folderId}>
   {#if selecting}
     <div class="pickhead">
-      <button type="button" class="back" aria-label="Stop selecting" onclick={clearPick}>×</button>
+      <button type="button" class="nav" aria-label="Stop selecting" onclick={clearPick}>×</button>
       <div class="grow">
         <strong>{picked.length} selected</strong>
         <div class="where">{trail.map((c) => c.name).join(' · ')}</div>
@@ -230,7 +230,7 @@
   {:else}
     <div class="bar">
       {#if folder}
-        <button type="button" class="back" aria-label="Back" onclick={up}>‹</button>
+        <button type="button" class="nav" aria-label="Back" onclick={up}>‹</button>
       {/if}
       <h1 class="grow">{folder ? folder.name : 'Fuwa Cards'}</h1>
       {#if !folder}<span class="ver">{__APP_VERSION__}</span>{/if}

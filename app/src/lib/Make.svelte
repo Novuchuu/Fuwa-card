@@ -51,10 +51,6 @@
     fields.some((p) => (values[p.id] || '').trim()) || Object.values(values).some((v) => v.startsWith('img:') || v.startsWith('snd:'))
   );
 
-  function move(id: string, x: number, y: number) {
-    parts = parts.map((p) => (p.id === id ? { ...p, x, y } : p));
-  }
-
   function remove(id: string) {
     parts = parts.filter((p) => p.id !== id);
     const next = { ...values };
@@ -104,6 +100,17 @@
     soundFor = '';
   }
 
+  function fileLabel(partId: string): string {
+    const id = values[partId];
+    return files.find((f) => f.id === id)?.name ?? '';
+  }
+
+  function picUrl(partId: string): string {
+    const id = values[partId];
+    const file = files.find((f) => f.id === id);
+    return file && file.mime.startsWith('image/') ? `data:${file.mime};base64,${file.data}` : '';
+  }
+
   async function save(e: SubmitEvent) {
     e.preventDefault();
     err = '';
@@ -117,48 +124,69 @@
 </script>
 
 <div class="bar">
-  <button type="button" class="back" onclick={oncancel}>‹</button>
+  <button type="button" class="nav" onclick={oncancel}>‹</button>
   <h2 class="grow">{deck?.name}</h2>
 </div>
 
-<form aria-label="New card" onsubmit={save}>
+<form class="maker" aria-label="New card" onsubmit={save}>
   <div class="preview">
     <button type="button" class="lock" aria-label={locked ? 'Unlock' : 'Lock'} onclick={() => (locked = !locked)}>
-      {locked ? '🔒' : '🔓'}
+      {#if locked}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      {:else}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 7.5-2"></path></svg>
+      {/if}
     </button>
-    <button type="button" class="flip" onclick={() => (side = side === 'f' ? 'b' : 'f')}>{side === 'f' ? 'Front' : 'Back'}</button>
+    <div class="sides">
+      <button type="button" class="sidepick" class:on={side === 'f'} onclick={() => (side = 'f')}>Front</button>
+      <button type="button" class="sidepick" class:on={side === 'b'} onclick={() => (side = 'b')}>Back</button>
+    </div>
     <div class="stagebox">
-      <CardFace {card} {side} {parts} media={files} editing={!locked} onmove={move} onremove={remove} />
+      {#if locked}
+        <CardFace {card} {side} {parts} media={files} />
+      {:else}
+        <ul class="partchips">
+          {#each parts.filter((p) => p.side === side) as part (part.id)}
+            <li>
+              <span>{part.name}</span>
+              <button type="button" aria-label="Remove {part.name}" onclick={() => remove(part.id)}>×</button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </div>
   </div>
 
   {#each fields as part (part.id)}
-    <label>
+    <label class="field">
       {part.name}
       <textarea bind:value={values[part.id]}></textarea>
     </label>
   {/each}
   {#each parts.filter((p) => p.kind === 'picture') as part (part.id)}
-    <label>
-      {part.name}
-      <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange={(e) => keepFile(part.id, 'img', e)} />
+    <label class="filebtn">
+      <input class="sr" type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange={(e) => keepFile(part.id, 'img', e)} />
+      {#if picUrl(part.id)}<img alt="" src={picUrl(part.id)} />{/if}
+      <span>{fileLabel(part.id) || part.name}</span>
     </label>
   {/each}
   {#each parts.filter((p) => p.kind === 'sound') as part (part.id)}
-    <button type="button" class="btn quiet" onclick={() => (soundFor = part.id)}>{part.name}</button>
+    <button type="button" class="filebtn" onclick={() => (soundFor = part.id)}>
+      <span>{fileLabel(part.id) || part.name}</span>
+    </button>
   {/each}
 
   {#if !locked}
-    <button type="button" class="btn quiet" onclick={() => (adding = true)}>Add a part</button>
+    <button type="button" class="textbtn" onclick={() => (adding = true)}>Add a part</button>
   {/if}
 
-  <label class="ways">
-    <input type="checkbox" bind:checked={both} />
-    Both ways
-  </label>
+  <button type="button" class="switch" class:on={both} role="switch" aria-checked={both} onclick={() => (both = !both)}>
+    <span>Both ways</span>
+    <i></i>
+  </button>
   {#if err}<p class="err" role="alert">{err}</p>{/if}
-  <div class="row">
-    <button type="submit" class="btn" disabled={!filled}>Save card</button>
+  <div class="savebar">
+    <button type="submit" class="btn" disabled={!filled}>Save</button>
     <button type="button" class="btn quiet" onclick={oncancel}>Cancel</button>
   </div>
 </form>
