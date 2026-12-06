@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -52,6 +53,25 @@ const need = [
 const format = lib.match(/pub const SYNC_FORMAT: u64 = (\d+)/);
 if (!format) problems.push('missing SYNC_FORMAT');
 else if (!bin.includes(`format: ${format[1]}`)) problems.push(`syncd format is not ${format[1]}`);
+if (/"mainBinaryName"\s*:/.test(conf) || /"main-binary-name"\s*:/.test(conf)) {
+  problems.push('mainBinaryName would rename the installed exe');
+}
+// Same rule as tauri-cli get_binaries: with two bins, the one named default-run is the app.
+// npm run tauri build reads this from cargo metadata at the bundle step. CI runs this guard.
+const meta = JSON.parse(
+  execSync('cargo metadata --no-deps --format-version 1 --manifest-path src-tauri/Cargo.toml', {
+    cwd: root,
+    encoding: 'utf8',
+  })
+);
+const appPkg = meta.packages.find((p) => p.name === 'fuwa-cards');
+const binNames = appPkg.targets.filter((t) => t.kind.includes('bin')).map((t) => t.name);
+const mains = binNames.filter((name) => name === appPkg.default_run);
+if (appPkg.default_run !== appPkg.name || mains.length !== 1 || !binNames.includes('fuwa-syncd')) {
+  problems.push(
+    `main binary: default-run=${appPkg.default_run} bins=${binNames.join(',')}`
+  );
+}
 for (const [text, needle, label] of need) {
   if (!text.includes(needle)) problems.push(`missing ${label}: ${needle}`);
 }
