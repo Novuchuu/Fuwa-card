@@ -38,6 +38,15 @@ fn open_backups(app: tauri::AppHandle) -> bool {
     opened
 }
 
+/// One line the Android home-screen widget reads. The page writes the numbers; the widget does not study.
+#[tauri::command]
+fn write_widget(app: tauri::AppHandle, text: String) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let text: String = text.chars().filter(|c| *c == '\n' || !c.is_control()).take(200).collect();
+    std::fs::write(dir.join("widget.txt"), text).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     fuwa_core::configure(fuwa_core::AppInfo {
@@ -86,7 +95,8 @@ pub fn run() {
             load_state,
             save_state,
             save_backup,
-            open_backups
+            open_backups,
+            write_widget
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

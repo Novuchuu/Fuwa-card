@@ -20,13 +20,19 @@
     now,
     onsync,
     onstudy,
-    onopen
+    onopen,
+    oncram,
+    onstats,
+    onsettings
   }: {
     folderId?: string;
     now: number;
     onsync: () => void;
     onstudy: (only: string[] | null) => void;
     onopen: (deckId: string, notice?: string) => void;
+    oncram: (ids: string[]) => void;
+    onstats: () => void;
+    onsettings: () => void;
   } = $props();
   let selecting = $state(false);
   let picked = $state<string[]>([]);
@@ -47,6 +53,12 @@
   const trail = $derived(crumbs(C, folderId));
   const pickedFolders = $derived(picked.filter((id) => C.folders.some((f) => f.id === id)));
   const pickedDecks = $derived(picked.filter((id) => C.decks.some((d) => d.id === id)));
+
+  function cramPicked() {
+    const decks = new Set(pickedDecks);
+    for (const id of pickedFolders) for (const deck of decksUnder(C, id)) decks.add(deck);
+    oncram(C.cards.filter((c) => decks.has(c.deck)).map((c) => c.id));
+  }
   const places = $derived(folderPlaces(C, placing === 'move' ? pickedFolders : []));
   const here = $derived(decksUnder(C, folderId));
   const dueHere = $derived(faces(here, 'due') + faces(here, 'fresh'));
@@ -225,6 +237,12 @@
       <button type="button" class="btn quiet" onclick={onsync}>Sync</button>
       <button type="button" class="icon" aria-label="Add" onclick={openAdd}>+</button>
     </div>
+    {#if !folder}
+      <div class="row">
+        <button type="button" class="btn quiet" onclick={onstats}>Stats</button>
+        <button type="button" class="btn quiet" onclick={onsettings}>Settings</button>
+      </div>
+    {/if}
   {/if}
 
   {#if err}<p class="err" role="alert">{err}</p>{/if}
@@ -320,6 +338,7 @@
   {/if}
   <SelectDock
     more={picked.length === 1}
+    oncram={cramPicked}
     onmove={() => (placing = 'move')}
     oncopy={() => (placing = 'copy')}
     onmore={() => (menu = !menu)}
@@ -330,7 +349,7 @@
     <button type="button" class="btn study" disabled={dueHere === 0} onclick={() => onstudy(here)}>
       Study {folder.name} · {dueHere}
     </button>
-    <button type="button" class="btn quiet" disabled>Cram</button>
+    <button type="button" class="btn quiet" onclick={() => oncram(C.cards.filter((c) => here.includes(c.deck)).map((c) => c.id))}>Cram</button>
   </div>
 {/if}
 

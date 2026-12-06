@@ -52,9 +52,13 @@ Everything here was decided on 30 Nov 2026 unless it says otherwise. Numbers lik
 
 ## Still open
 
-- Stats screen: 12 or 94.
-- Hana or petals: should any companion or reward show up?
-- Making and renaming folders and decks: 102–105.
-- Settings: 106–109.
-- Cram screens: 110–113.
 - First-version scope.
+
+## Chosen for the first version (6 December 2026)
+
+- **Stats:** 94, coming days for each deck. 12 was not used.
+- **Hana or petals:** no companion and no reward.
+- **Settings:** 106, one short list. Sync is a row on that list. Study stays as it is: ten new cards a day, Again and Good, and nothing to switch.
+- **Cram:** 110–113 as a practice sitting. Again comes back in the pile. Good leaves. The schedule is not written.
+- **Widgets:** 43, 44, 45 and 47 are one Android home-screen widget. The launcher chooses the size. It shows how many cards are waiting and a short line for reviews and new cards. 46 stays dropped.
+- **New folder and deck:** the add button asks which, then asks for the name (the simplest of 102–105).

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (6 December 2026)
+
+- Pictures and sounds stay on the device and sync with your other device. A sound can be a file or a hold-to-record clip.
+- Type `[[word]]` to make a blank. Those cards are studied from the front only.
+- Cram practises the cards you pick and does not change the schedule.
+- Stats lists each deck. Settings is a short list: Sync, and study left as it is.
+- An Android home-screen widget shows how many cards are waiting.
+- The save is format 5. Both devices need this version before they sync again.
+
 ## 0.4.0 (4 December 2026)
 
 - A deck has a template. Parts have names, and you can put text, a picture, a sound, or a line anywhere on the card.
