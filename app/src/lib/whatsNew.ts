@@ -10,6 +10,12 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.6.2',
+    items: [
+      { icon: '📱', title: 'Stays open', text: 'The app no longer closes right after it opens on Android.' }
+    ]
+  },
+  {
     v: '0.6.1',
     items: [
       { icon: '🔄', title: 'Quiet sync', text: 'Paired devices sync when they can see each other. No notification.' },
