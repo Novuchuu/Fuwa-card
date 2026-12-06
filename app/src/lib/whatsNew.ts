@@ -15,7 +15,9 @@ export const NEWS: { v: string; items: NewsItem[] }[] = [
       { icon: '🖼️', title: 'Pictures and sound', text: 'Add a picture or a sound. It stays on this device and syncs only to your other one.' },
       { icon: '✏️', title: 'Blanks', text: 'Type [[word]] and you fill that word in while you study.' },
       { icon: '🎯', title: 'Cram', text: 'Hold to pick cards, then practise. The schedule stays as it was.' },
-      { icon: '📊', title: 'Stats and settings', text: 'See each deck, and open Sync from a short settings list.' }
+      { icon: '📊', title: 'Stats and settings', text: 'See each deck, and open Sync from a short settings list.' },
+      { icon: '📱', title: 'Home widget', text: 'On Android, a home-screen widget shows how many cards are waiting.' },
+      { icon: '🔄', title: 'Update both devices', text: 'Saves are format 5. Both devices need this version before they sync again.' }
     ]
   },
   {
