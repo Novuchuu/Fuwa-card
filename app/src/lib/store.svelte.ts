@@ -39,6 +39,7 @@ function apply(next: CardsData) {
   C.decks = next.decks;
   C.cards = next.cards;
   C.reviews = next.reviews;
+  C.media = next.media;
 }
 
 async function commit(next: CardsData): Promise<void> {
@@ -90,7 +91,8 @@ export async function saveCard(
   deckId: string,
   values: Record<string, string>,
   both: boolean,
-  parts: CardsData['parts']
+  parts: CardsData['parts'],
+  media: CardsData['media'] = []
 ): Promise<Card> {
   const now = Date.now();
   const deck = C.decks.find((d) => d.id === deckId);
@@ -101,8 +103,10 @@ export async function saveCard(
     { id: newId(), deck: deckId, template: deck.template, values: trimmed, front: '', back: '', both, mod: now },
     parts
   );
-  if (!card.front && !card.back) throw new Error('Write something on the card.');
+  const hasFile = Object.values(trimmed).some((v) => v.startsWith('img:') || v.startsWith('snd:'));
+  if (!card.front && !card.back && !hasFile) throw new Error('Write something on the card.');
   const data = snapshot();
+  const known = new Set(data.media.map((m) => m.id));
   await commit({
     ...data,
     parts: [
@@ -110,7 +114,8 @@ export async function saveCard(
       ...parts.map((p) => ({ ...p, template: deck.template, mod: now }))
     ],
     templates: data.templates.map((t) => (t.id === deck.template ? { ...t, mod: now } : t)),
-    cards: [...data.cards, card]
+    cards: [...data.cards, card],
+    media: [...data.media, ...media.filter((m) => !known.has(m.id))]
   });
   return card;
 }

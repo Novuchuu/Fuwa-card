@@ -1,7 +1,7 @@
 import { merge3, same } from '@fuwa/core/merge';
 import { basicTemplate, stamp } from './template';
 
-export const FORMAT = 4;
+export const FORMAT = 5;
 
 export type Side = 'f' | 'b';
 export type Grade = 'again' | 'good';
@@ -65,6 +65,15 @@ export interface Review {
   mod: number;
 }
 
+/** A picture or sound. `data` is base64, capped so a save stays movable between devices. */
+export interface MediaFile {
+  id: string;
+  mime: string;
+  name: string;
+  data: string;
+  mod: number;
+}
+
 export interface CardsData {
   format: typeof FORMAT;
   folders: Folder[];
@@ -73,10 +82,11 @@ export interface CardsData {
   decks: Deck[];
   cards: Card[];
   reviews: Review[];
+  media: MediaFile[];
 }
 
 export function emptyCards(): CardsData {
-  return { format: FORMAT, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [] };
+  return { format: FORMAT, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [], media: [] };
 }
 
 export function newId(): string {
@@ -217,7 +227,8 @@ export function settle(data: CardsData): CardsData {
     parts: data.parts.filter((p) => templateIds.has(p.template)),
     decks,
     cards,
-    reviews: data.reviews.filter((r) => cardIds.has(r.card))
+    reviews: data.reviews.filter((r) => cardIds.has(r.card)),
+    media: data.media.filter((m) => m.data.length > 0 && m.data.length <= 5_500_000)
   };
 }
 
@@ -246,8 +257,8 @@ export function parseCards(textIn: string): CardsData {
   }
   const o = record(raw);
   if (!o) throw new Error("That isn't Fuwa Cards data.");
-  // 1 is decks and text. 2 adds the review log. 3 adds folders. Each older save gets a Basic template.
-  if (o.format !== 1 && o.format !== 2 && o.format !== 3 && o.format !== FORMAT) {
+  // 1 is decks and text. 2 adds the review log. 3 adds folders. 4 adds templates. 5 adds pictures and sounds.
+  if (o.format !== 1 && o.format !== 2 && o.format !== 3 && o.format !== 4 && o.format !== FORMAT) {
     const got = typeof o.format === 'number' ? String(o.format) : 'unknown';
     throw new Error(`This copy of Fuwa Cards uses format ${FORMAT}. That data is format ${got}.`);
   }
@@ -264,7 +275,8 @@ export function parseCards(textIn: string): CardsData {
   const reviews = unique(
     (Array.isArray(o.reviews) ? o.reviews : []).map(oneReview).filter((r): r is Review => !!r && cardIds.has(r.card))
   );
-  return settle({ format: FORMAT, folders, templates, parts, decks, cards, reviews });
+  const media = unique((Array.isArray(o.media) ? o.media : []).map(oneMedia).filter((m): m is MediaFile => !!m));
+  return settle({ format: FORMAT, folders, templates, parts, decks, cards, reviews, media });
 }
 
 /** Older saves have front and back text and no template. Give each deck a Basic template with stable ids. */
@@ -291,6 +303,15 @@ function attachBasic(decks: Deck[], cards: Card[], templates: Template[], parts:
   }
 }
 
+function oneMedia(v: unknown): MediaFile | null {
+  const o = record(v);
+  if (!o || typeof o.id !== 'string' || !o.id) return null;
+  if (!o.id.startsWith('img:') && !o.id.startsWith('snd:')) return null;
+  if (typeof o.mime !== 'string' || typeof o.data !== 'string' || o.data.length > 5_500_000) return null;
+  const name = text(o.name, 80) || 'file';
+  return { id: o.id, mime: o.mime.split(';')[0].trim().toLowerCase(), name, data: o.data, mod: when(o.mod) };
+}
+
 function index<T extends { id: string }>(list: T[] | undefined): Map<string, T> {
   return new Map((list ?? []).map((item) => [item.id, item]));
 }
@@ -301,7 +322,7 @@ function index<T extends { id: string }>(list: T[] | undefined): Map<string, T> 
  * back empty. Pull the cards (and the folder they still name) back from the side that kept them.
  */
 export function mergeCards(base: CardsData | null, mine: CardsData, theirs: CardsData): CardsData {
-  const merged = merge3(base, mine, theirs, { lists: ['folders', 'templates', 'parts', 'decks', 'cards', 'reviews'] });
+  const merged = merge3(base, mine, theirs, { lists: ['folders', 'templates', 'parts', 'decks', 'cards', 'reviews', 'media'] });
   const out: CardsData = {
     format: FORMAT,
     folders: merged.folders.map((f) => ({ ...f })),
@@ -309,7 +330,8 @@ export function mergeCards(base: CardsData | null, mine: CardsData, theirs: Card
     parts: (merged.parts ?? []).map((p) => ({ ...p })),
     decks: merged.decks.map((d) => ({ ...d })),
     cards: merged.cards.map((c) => ({ ...c, values: { ...c.values } })),
-    reviews: merged.reviews.map((r) => ({ ...r }))
+    reviews: merged.reviews.map((r) => ({ ...r })),
+    media: (merged.media ?? []).map((m) => ({ ...m }))
   };
   const mineDecks = index(mine.decks);
   const theirDecks = index(theirs.decks);

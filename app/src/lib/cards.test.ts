@@ -15,13 +15,14 @@ const card = (id: string, deckId: string, front: string, both = false): Card => 
 });
 
 const data = (decks: Deck[], cards: Card[] = [], reviews: Review[] = [], folders: CardsData['folders'] = []): CardsData => ({
-  format: 4,
+  format: 5,
   folders,
   templates: [],
   parts: [],
   decks,
   cards,
-  reviews
+  reviews,
+  media: []
 });
 
 describe('saved cards', () => {
@@ -45,7 +46,7 @@ describe('saved cards', () => {
       cards: [{ id: 'c1', deck: 'd1', front: 'あ', back: 'a', mod: 1 }]
     });
     const out = parseCards(raw);
-    expect(out.format).toBe(4);
+    expect(out.format).toBe(5);
     expect(out.cards[0]).toMatchObject({ front: 'あ', back: 'a', both: false, template: 'd1:basic' });
     expect(out.cards[0].values['d1:basic:f']).toBe('あ');
     expect(out.templates.map((t) => t.name)).toEqual(['Basic']);
@@ -59,12 +60,12 @@ describe('saved cards', () => {
       reviews: []
     });
     expect(parseCards(raw).decks[0].folder).toBe('');
-    expect(parseCards(raw).format).toBe(4);
+    expect(parseCards(raw).format).toBe(5);
   });
 
   it('refuses a newer format', () => {
-    const raw = JSON.stringify({ format: 5, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
-    expect(() => parseCards(raw)).toThrow(/format 5/);
+    const raw = JSON.stringify({ format: 6, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
+    expect(() => parseCards(raw)).toThrow(/format 6/);
   });
 
   it('drops a review that is not Again or Good', () => {
@@ -88,7 +89,7 @@ describe('saved cards', () => {
     const out = mergeCards(base, mine, theirs);
     expect(out.cards.map((c) => c.front).sort()).toEqual(['あ', 'い']);
     expect(out.decks.map((d) => d.name)).toEqual(['Hiragana']);
-    expect(out.format).toBe(4);
+    expect(out.format).toBe(5);
   });
 
   it('keeps a card edit from one device and a review from the other', () => {

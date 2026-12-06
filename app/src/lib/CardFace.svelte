@@ -1,25 +1,38 @@
 <script lang="ts">
-  import type { Card, Part, Side } from './cards';
+  import type { Card, MediaFile, Part, Side } from './cards';
+  import { dataUrl, splitBlanks } from './media';
 
   let {
     card,
     side,
     parts,
+    media = [],
     editing = false,
+    study = false,
+    reveal = true,
+    play = false,
     onmove,
     onremove
   }: {
     card: Card;
     side: Side;
     parts: Part[];
+    media?: MediaFile[];
     editing?: boolean;
+    study?: boolean;
+    reveal?: boolean;
+    play?: boolean;
     onmove?: (id: string, x: number, y: number) => void;
     onremove?: (id: string) => void;
   } = $props();
 
   const shown = $derived(parts.filter((p) => p.template === card.template && p.side === side));
   const texts = $derived(shown.filter((p) => p.kind === 'text'));
-  const plain = $derived(!editing && shown.every((p) => p.kind === 'text') && texts.length <= 1);
+  const lineOf = (part?: Part) => (part ? card.values[part.id] || '' : side === 'b' ? card.back : card.front);
+  const plainText = $derived(lineOf(texts[0]));
+  const blanked = $derived(study && /\[\[[^\]]+\]\]/.test(plainText));
+  const plain = $derived(!editing && !blanked && shown.every((p) => p.kind === 'text') && texts.length <= 1);
+  const fileOf = (id: string) => media.find((m) => m.id === id);
 
   function drag(part: Part, e: PointerEvent) {
     if (!editing || !onmove) return;
@@ -42,13 +55,22 @@
   }
 </script>
 
+{#snippet words(text: string)}
+  {#each splitBlanks(text) as bit, i (i)}
+    {#if bit.blank}
+      {#if reveal}<span class="hit">{bit.blank}</span>{:else}<input class="gap" aria-label="Missing word" />{/if}
+    {:else}{bit.text}{/if}
+  {/each}
+{/snippet}
+
 {#if plain}
-  <span class="words">{texts[0] ? card.values[texts[0].id] || (side === 'b' ? card.back : card.front) : side === 'b' ? card.back : card.front}</span>
+  <span class="words">{plainText}</span>
 {:else}
   <span class="canvas">
     {#each shown as part (part.id)}
       {@const value = (card.values[part.id] || '').trim()}
-      {#if part.kind === 'line' || editing || (part.kind === 'text' && value)}
+      {@const file = fileOf(value)}
+      {#if part.kind === 'line' || editing || (part.kind === 'text' && value) || (file && (part.kind === 'picture' || part.kind === 'sound'))}
         <div
           class="bit"
           class:line={part.kind === 'line'}
@@ -62,12 +84,16 @@
           onpointerdown={(e) => editing && drag(part, e)}
         >
           {#if part.kind === 'text'}
-            {value || (editing ? part.name : '')}
+            {@render words(value || (editing ? part.name : ''))}
+          {:else if part.kind === 'picture' && file}
+            <img alt="" src={dataUrl(file.mime, file.data)} />
+          {:else if part.kind === 'sound' && file}
+            <audio src={dataUrl(file.mime, file.data)} autoplay={play} controls></audio>
           {:else if editing}
             {part.name}
           {/if}
           {#if editing && onremove}
-            <button type="button" class="x" aria-label="Remove {part.name}" onclick={(e) => { e.stopPropagation(); onremove(part.id); }}>×</button>
+            <button type="button" class="x" aria-label="Remove {part.name}" onclick={(e) => { e.stopPropagation(); onremove?.(part.id); }}>×</button>
           {/if}
         </div>
       {/if}
@@ -101,6 +127,18 @@
   .bit.line { border-top: 2px solid var(--rule-strong); }
   .bit.ghost { border: 1px dashed var(--rule-strong); color: var(--soft); font-family: var(--body); font-size: 13px; }
   .bit.drag { touch-action: none; cursor: grab; }
+  .gap {
+    width: 7rem;
+    margin: 0 4px;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    background: transparent;
+    text-align: center;
+    font: inherit;
+  }
+  .hit { border-bottom: 2px solid var(--accent); }
+  img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  audio { width: 100%; }
   .x {
     position: absolute;
     top: 0;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CardsData } from './cards';
 import { addDeck, addFolder, copyTo, decksUnder, moveTo, removeItems, rename } from './tree';
 
-const blank = (): CardsData => ({ format: 4, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [] });
+const blank = (): CardsData => ({ format: 5, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [], media: [] });
 
 function ids() {
   let n = 0;
