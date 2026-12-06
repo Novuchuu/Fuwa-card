@@ -1,5 +1,7 @@
 [package]
 name = "fuwa-cards"
+# The app exe. fuwa-syncd is a second bin, so Tauri needs this to know which one to bundle.
+default-run = "fuwa-cards"
 version = "0.6.1"
 description = "A soft flashcard app"
 authors = ["Novuchuu"]
