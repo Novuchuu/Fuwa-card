@@ -440,6 +440,14 @@ fn refresh_windows_startup(root: &std::path::Path) {
     let _ = fuwa_core::syncd::apply_windows_startup(root, &exe, fuwa_core::app().slug);
 }
 
+/// A failed JNI call leaves the exception pending. jni 0.21 returns Err and does not clear it.
+/// Returning to Java with it still pending kills the process.
+#[cfg(target_os = "android")]
+fn clear_pending_exception(env: &jni::JNIEnv) {
+    let _ = env.exception_describe();
+    let _ = env.exception_clear();
+}
+
 #[cfg(target_os = "android")]
 fn android_call<T>(f: impl FnOnce(&mut jni::JNIEnv, &jni::objects::JObject) -> Result<T, String>) -> Result<T, String> {
     let ctx = ndk_context::android_context();
@@ -447,6 +455,9 @@ fn android_call<T>(f: impl FnOnce(&mut jni::JNIEnv, &jni::objects::JObject) -> R
     let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
     let context = unsafe { jni::objects::JObject::from_raw(ctx.context().cast()) };
     let result = f(&mut env, &context);
+    if result.is_err() {
+        clear_pending_exception(&env);
+    }
     std::mem::forget(context);
     result
 }

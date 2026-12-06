@@ -2,7 +2,7 @@
 name = "fuwa-cards"
 # The app exe. fuwa-syncd is a second bin, so Tauri needs this to know which one to bundle.
 default-run = "fuwa-cards"
-version = "0.6.1"
+version = "0.6.2"
 description = "A soft flashcard app"
 authors = ["Novuchuu"]
 edition = "2024"
@@ -22,7 +22,7 @@ serde_json = "1"
 tauri-plugin-notification = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"
-fuwa-core = { path = "../../../fuwa-core/rust", version = "0.11.0" }
+fuwa-core = { path = "../../../fuwa-core/rust", version = "0.11.1" }
 
 [profile.release]
 codegen-units = 16
