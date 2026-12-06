@@ -152,7 +152,7 @@
   {:else if view === 'settings'}
     <Settings onback={home} onsync={() => (syncOpen = true)} />
   {:else if view === 'deck' && deck}
-    <DeckPage {deckId} now={tick} notice={status} onsync={() => (syncOpen = true)} onback={backFromDeck} onnew={openNewCard} oncram={startCram} />
+    <DeckPage {deckId} now={tick} notice={status} onsync={() => (syncOpen = true)} onback={backFromDeck} onnew={openNewCard} oncram={startCram} onstudy={() => startStudy([deckId])} />
   {:else if view === 'new-card' && deck}
     <Make {deckId} ondone={savedCard} oncancel={() => (view = 'deck')} />
   {/if}

@@ -16,7 +16,7 @@
 </script>
 
 <div class="bar">
-  <button type="button" class="back" onclick={onback}>‹</button>
+  <button type="button" class="nav" onclick={onback}>‹</button>
   <h1 class="grow">Stats</h1>
 </div>
 <p class="soft">Coming days, by deck.</p>
@@ -28,7 +28,7 @@
       <li class="rowcard">
         <span class="body">
           <span class="front">{deck.name}</span>
-          <span class="back">{count(deck.id, false)} due · {count(deck.id, true)} new</span>
+          <span class="subline">{count(deck.id, false)} due · {count(deck.id, true)} new</span>
         </span>
       </li>
     {/each}

@@ -14,7 +14,8 @@
     onsync,
     onback,
     onnew,
-    oncram
+    oncram,
+    onstudy
   }: {
     deckId: string;
     now: number;
@@ -23,6 +24,7 @@
     onback: () => void;
     onnew: () => void;
     oncram: (ids: string[]) => void;
+    onstudy: () => void;
   } = $props();
 
   let query = $state('');
@@ -122,7 +124,7 @@
 
   function tag(row: { tag: string; later: string }): string {
     if (row.tag === 'new') return 'New';
-    if (row.tag === 'due') return 'Due';
+    if (row.tag === 'due') return 'Due now';
     if (row.tag === 'unlearned') return 'Unlearned';
     return row.later || 'Learned';
   }
@@ -146,7 +148,7 @@
 <div class="library" class:withbar={selecting}>
   {#if selecting}
     <div class="pickhead">
-      <button type="button" class="back" aria-label="Stop selecting" onclick={clearPick}>×</button>
+      <button type="button" class="nav" aria-label="Stop selecting" onclick={clearPick}>×</button>
       <div class="grow">
         <strong>{picked.length} selected</strong>
         <div class="where">{deck?.name} · {view.total} cards</div>
@@ -155,7 +157,7 @@
     </div>
   {:else}
     <div class="bar">
-      <button type="button" class="back" aria-label="Back" onclick={onback}>‹</button>
+      <button type="button" class="nav" aria-label="Back" onclick={onback}>‹</button>
       <h2 class="grow">{deck?.name}</h2>
       <button type="button" class="btn quiet" onclick={onsync}>Sync</button>
       <button type="button" class="icon" aria-label="New card" onclick={onnew}>+</button>
@@ -176,13 +178,18 @@
 
   <div class="filters" role="group" aria-label="Filter cards">
     {#each chips as item (item.id)}
-      <button type="button" class="filter" class:on={chip === item.id} aria-pressed={chip === item.id} onclick={() => setChip(item.id)}>
-        {item.label} · {view.counts[item.id]}
-      </button>
+      {#if view.counts[item.id] > 0}
+        <button type="button" class="filter" class:on={chip === item.id} aria-pressed={chip === item.id} onclick={() => setChip(item.id)}>
+          {item.label} · {view.counts[item.id]}
+        </button>
+      {/if}
     {/each}
   </div>
 
   <p class="soft line">{heading}</p>
+  {#if !selecting && view.counts.due > 0}
+    <button type="button" class="btn study wide" onclick={onstudy}>Study {view.counts.due} due</button>
+  {/if}
 
   {#if view.rows.length === 0}
     <p class="empty">{view.total === 0 ? 'No cards yet' : 'No cards match'}</p>
@@ -208,7 +215,7 @@
                 <span class="side" class:wash={row.back.some((p) => p.mark)}><span class="lab">Back</span> {@render words(row.back)}</span>
               {:else}
                 <span class="front">{row.card.front}</span>
-                <span class="back">{row.card.back}</span>
+                {#if row.card.back}<span class="subline">{row.card.back}</span>{/if}
               {/if}
             </span>
             <span class="tag {row.tag}">{tag(row)}</span>

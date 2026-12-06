@@ -10,6 +10,13 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.5.1',
+    items: [
+      { icon: '🃏', title: 'Easier to read', text: 'A card’s answer is one quiet line, and the deck shows Study when something is due.' },
+      { icon: '✏️', title: 'Making a card', text: 'The preview, the fields, and Save sit in a calmer layout.' }
+    ]
+  },
+  {
     v: '0.5.0',
     items: [
       { icon: '🖼️', title: 'Pictures and sound', text: 'Add a picture or a sound. It stays on this device and syncs only to your other one.' },

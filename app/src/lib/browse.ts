@@ -1,5 +1,6 @@
 import type { Card, CardsData } from './cards';
-import { dueOf, today, whenLabel } from './schedule';
+import { dueOf, today } from './schedule';
+import { dayOf, daysBetween } from '@fuwa/core/dates';
 
 export type Chip = 'new' | 'due' | 'learned' | 'unlearned';
 export type Tag = 'new' | 'due' | 'unlearned' | 'later';
@@ -80,7 +81,7 @@ export function deckView(data: CardsData, deckId: string, now: number, chip: Chi
     return {
       card,
       tag,
-      later: tag === 'later' && next != null ? whenLabel(next, now) : '',
+      later: next != null ? dueTag(next, now) : '',
       front,
       back,
       hit: !query.trim() || marked(front) || marked(back)
@@ -95,10 +96,6 @@ export function deckView(data: CardsData, deckId: string, now: number, chip: Chi
   return { rows, total: cards.length, counts };
 }
 
-export function exportText(cards: Card[]): string {
-  return cards.map((c) => `${c.front}\n${c.back}`).join('\n\n');
-}
-
 function nextDue(data: CardsData, card: Card): number | null {
   const sides = card.both ? (['f', 'b'] as const) : (['f'] as const);
   let best: number | null = null;
@@ -108,4 +105,17 @@ function nextDue(data: CardsData, card: Card): number | null {
     if (best == null || due < best) best = due;
   }
   return best;
+}
+
+/** Status on a deck row: Due now, Today, Tomorrow, or a short date. */
+export function dueTag(due: number, now: number): string {
+  const days = daysBetween(dayOf(now), dayOf(due));
+  if (days < 0 || due <= now) return 'Due now';
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return new Date(due).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+export function exportText(cards: Card[]): string {
+  return cards.map((c) => `${c.front}\n${c.back}`).join('\n\n');
 }
