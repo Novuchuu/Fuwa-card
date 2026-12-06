@@ -10,11 +10,13 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
-    v: '0.6.0',
+    v: '0.6.1',
     items: [
       { icon: '🔄', title: 'Quiet sync', text: 'Paired devices sync when they can see each other. No notification.' },
       { icon: '🏠', title: 'At home, and away', text: 'Background sync and an encrypted folder stay off until you turn them on.' },
+      { icon: '🪟', title: 'While Fuwa is closed', text: 'On Windows, a small helper can sync once and leave. It stays off until you turn it on.' },
       { icon: '📱', title: 'A lost phone', text: 'Remove a device you no longer have, or type a hotspot address.' },
+      { icon: '✅', title: 'A checked update', text: 'An update from your phone, or one you download, is checked before it is kept.' },
       { icon: '🧪', title: 'On this computer', text: 'An experimental local switch in Settings stays off, and listens only here.' }
     ]
   },

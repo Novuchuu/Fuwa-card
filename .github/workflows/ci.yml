@@ -94,6 +94,19 @@ jobs:
         working-directory: app
         run: npm run verify
 
+      # tauri's build script stops when binaries/fuwa-syncd-<target> is missing,
+      # including cargo check. Stage the real helper first, the same step
+      # beforeBuildCommand runs for the Windows installer.
+      - name: Stage the background helper
+        working-directory: app
+        run: npm run build:syncd
+
       - name: Cargo check
         working-directory: app/src-tauri
         run: cargo +stable check
+
+      - name: A checksum signed by another key is refused
+        working-directory: app/src-tauri
+        run: |
+          cargo +stable test --lib release_key::a_checksum_signed_by_a_different_key_is_refused -- --exact | tee /tmp/key-test.txt
+          grep -q "1 passed" /tmp/key-test.txt

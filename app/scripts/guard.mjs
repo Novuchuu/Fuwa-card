@@ -13,6 +13,7 @@ for (const rel of banned) {
   if (existsSync(join(root, rel))) problems.push(`local copy: ${rel}`);
 }
 const lib = readFileSync(join(root, 'src-tauri/src/lib.rs'), 'utf8');
+const bin = readFileSync(join(root, 'src-tauri/src/bin/fuwa-syncd.rs'), 'utf8');
 const conf = readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8');
 const cargo = readFileSync(join(root, 'src-tauri/Cargo.toml'), 'utf8');
 const vite = readFileSync(join(root, 'vite.config.js'), 'utf8');
@@ -33,7 +34,24 @@ const need = [
   [vite, 'port: 1470', 'vite port'],
   [vite, '"../../fuwa-core"', 'vite fs.allow'],
   [svelte, '"@fuwa/core": "../../fuwa-core/src"', 'alias'],
+  [lib, 'fuwa_core::release::set_pubkey', 'release public key at startup'],
+  [lib, 'include_str!("../release.pub")', 'embedded release.pub'],
+  [lib, 'run_background', 'background fallback'],
+  [lib, 'sync::sync_history', 'sync history command'],
+  [bin, 'scheme: "fuwacards"', 'syncd scheme'],
+  [bin, 'slug: "fuwa-cards"', 'syncd slug'],
+  [bin, 'tcp_port: 47325', 'syncd tcp port'],
+  [bin, 'discovery_port: 47326', 'syncd discovery port'],
+  [bin, 'app_data_dir("app.fuwacards")', 'syncd identifier'],
+  [bin, 'fuwa_core::syncd::run', 'syncd run'],
+  [cargo, 'version = "0.11.0"', 'fuwa-core 0.11.0'],
+  [cargo, 'name = "fuwa-syncd"', 'syncd bin'],
+  [conf, '"externalBin": ["binaries/fuwa-syncd"]', 'syncd sidecar'],
+  [conf, 'npm run build:syncd', 'stage helper before the installer build'],
 ];
+const format = lib.match(/pub const SYNC_FORMAT: u64 = (\d+)/);
+if (!format) problems.push('missing SYNC_FORMAT');
+else if (!bin.includes(`format: ${format[1]}`)) problems.push(`syncd format is not ${format[1]}`);
 for (const [text, needle, label] of need) {
   if (!text.includes(needle)) problems.push(`missing ${label}: ${needle}`);
 }

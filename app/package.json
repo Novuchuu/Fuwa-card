@@ -1,6 +1,6 @@
 {
   "name": "fuwa-cards",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "A soft flashcard app. Study text cards with Again and Good.",
   "type": "module",
   "scripts": {
@@ -10,6 +10,8 @@
     "prepare": "svelte-kit sync || echo ''",
     "check": "node scripts/link-core.mjs && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "tauri": "tauri",
+    "build:syncd": "cargo build --release --bin fuwa-syncd --manifest-path src-tauri/Cargo.toml && node scripts/stage-syncd.mjs",
+    "desktop": "npm run build:syncd && tauri build",
     "test": "vitest run",
     "guard": "node scripts/guard.mjs",
     "verify": "npm run check && npm test && npm run build && npm run guard"

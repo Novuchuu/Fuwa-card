@@ -90,16 +90,47 @@ fn update_launch(app: tauri::AppHandle, path: String) -> Result<(), String> {
     fuwa_core::release::launch(&dir, std::path::Path::new(&path))
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    fuwa_core::configure(fuwa_core::AppInfo {
+/// The same list keys the page merges (`src/lib/stamp.ts`).
+const LISTS: &[&str] = &[
+    "folders",
+    "templates",
+    "parts",
+    "decks",
+    "cards",
+    "reviews",
+    "media",
+];
+
+fn info() -> fuwa_core::AppInfo {
+    fuwa_core::AppInfo {
         scheme: "fuwacards",
         slug: "fuwa-cards",
         version: env!("CARGO_PKG_VERSION"),
         format: SYNC_FORMAT,
         tcp_port: 47325,
         discovery_port: 47326,
-    });
+    }
+}
+
+fn cards_data_dir() -> Option<std::path::PathBuf> {
+    fuwa_core::syncd::app_data_dir("app.fuwacards")
+}
+
+/// One quiet sync, then exit. Used for `--fuwa-background` before any window.
+pub fn run_background() -> i32 {
+    fuwa_core::configure(info());
+    fuwa_core::syncd::run(fuwa_core::syncd::SyncdConfig {
+        app_id: "fuwa-cards",
+        data_dir_resolver: cards_data_dir,
+        lists: LISTS,
+    })
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    fuwa_core::release::set_pubkey(include_str!("../release.pub"))
+        .expect("release.pub must be the minisign public key");
+    fuwa_core::configure(info());
     let builder = tauri::Builder::default();
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -140,13 +171,13 @@ pub fn run() {
             sync::sync_revoke,
             sync::sync_background,
             sync::sync_set_background,
+            sync::sync_history,
             sync::sync_remember_direct,
             sync::sync_pair_at,
             sync::sync_away,
             sync::sync_set_away,
             sync::sync_away_collect,
             sync::sync_away_publish,
-            sync::sync_take_wake,
             sync::sync_android_due,
             sync::sync_android_clear_due,
             sync::sync_get_pc_update,
@@ -165,4 +196,55 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod release_key {
+    use super::info;
+    use base64::{engine::general_purpose::STANDARD as B64, Engine};
+    use blake2::{Blake2b512, Digest};
+    use ed25519_dalek::{Signer, SigningKey};
+
+    /// A minisign signature of `sums` from a key that is not `release.pub`.
+    fn sign_with_other_key(sums: &str) -> String {
+        let signing = SigningKey::from_bytes(&[3u8; 32]);
+        let keynum = [9u8; 8];
+        let body = Blake2b512::digest(sums.as_bytes());
+        let sig = signing.sign(&body);
+        let mut raw = Vec::new();
+        raw.extend_from_slice(b"ED");
+        raw.extend_from_slice(&keynum);
+        raw.extend_from_slice(&sig.to_bytes());
+        let trusted = "timestamp:1\tfile:SHA256SUMS.txt\thashed";
+        let mut comment = sig.to_bytes().to_vec();
+        comment.extend_from_slice(trusted.as_bytes());
+        let global = signing.sign(&comment);
+        format!(
+            "untrusted comment: signature from minisign secret key\n{}\ntrusted comment: {trusted}\n{}\n",
+            B64.encode(raw),
+            B64.encode(global.to_bytes())
+        )
+    }
+
+    #[test]
+    fn a_checksum_signed_by_a_different_key_is_refused() {
+        fuwa_core::configure(info());
+        fuwa_core::release::set_pubkey(include_str!("../release.pub"))
+            .expect("release.pub is the minisign public key");
+        let sums = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff  fuwa-cards-9.9.9-setup.exe\n";
+        let sig = sign_with_other_key(sums);
+        let tmp = std::env::temp_dir().join(format!("fuwa-cards-other-key-{}", std::process::id()));
+        std::fs::write(&tmp, b"not-an-installer").unwrap();
+        let err = fuwa_core::release::accept_installer(
+            &std::env::temp_dir(),
+            "9.9.9",
+            sums,
+            &sig,
+            &tmp,
+            fuwa_core::release::VersionRule::NewerThanThisApp,
+        )
+        .expect_err("a checksum signed by another key must be refused");
+        assert!(err.contains("different key"), "{err}");
+        fuwa_core::release::clear_pubkey();
+    }
 }
