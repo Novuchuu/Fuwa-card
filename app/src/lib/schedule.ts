@@ -1,6 +1,7 @@
 import { addDays, dateOf, dayOf, daysBetween } from '@fuwa/core/dates';
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card as Memory } from 'ts-fsrs';
 import type { Card, CardsData, Grade, Review, Side } from './cards';
+import { hasBlank } from './media';
 
 /** FSRS defaults, with the fixed 90% target. Fuzz stays off so two devices replay the same log to the same due time. */
 const engine = fsrs(generatorParameters({ request_retention: 0.9, enable_fuzz: false }));
@@ -72,7 +73,7 @@ function build(data: CardsData, now: number): Info[] {
   const end = dateOf(addDays(day, 1)).getTime();
   const infos: Info[] = [];
   data.cards.forEach((card, index) => {
-    const sides: Side[] = card.both ? ['f', 'b'] : ['f'];
+    const sides: Side[] = hasBlank(card, data.parts) ? ['f'] : card.both ? ['f', 'b'] : ['f'];
     for (const side of sides) {
       const reviews = (grouped.get(`${card.id}:${side}`) ?? []).slice().sort((a, b) => a.at - b.at);
       infos.push({ ref: { card: card.id, side }, mem: memory(reviews, now), reviews, index, hidden: false });

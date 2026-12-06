@@ -1,9 +1,10 @@
 <script lang="ts">
   import Sheet from '@fuwa/core/ui/Sheet.svelte';
   import CardFace from './CardFace.svelte';
-  import type { Part, Side } from './cards';
+  import type { MediaFile, Part, Side } from './cards';
   import { newId } from './cards';
   import { C, saveCard } from './store.svelte';
+  import SoundSheet from './SoundSheet.svelte';
 
   let { deckId, ondone, oncancel }: { deckId: string; ondone: () => void; oncancel: () => void } = $props();
 
@@ -21,6 +22,8 @@
   let partName = $state('');
   let partSide = $state<Side>('f');
   let err = $state('');
+  let files = $state<MediaFile[]>([]);
+  let soundFor = $state('');
 
   $effect(() => {
     if (ready || !deck) return;
@@ -44,7 +47,9 @@
     values
   });
   const fields = $derived(parts.filter((p) => p.kind === 'text'));
-  const filled = $derived(fields.some((p) => (values[p.id] || '').trim()));
+  const filled = $derived(
+    fields.some((p) => (values[p.id] || '').trim()) || Object.values(values).some((v) => v.startsWith('img:') || v.startsWith('snd:'))
+  );
 
   function move(id: string, x: number, y: number) {
     parts = parts.map((p) => (p.id === id ? { ...p, x, y } : p));
@@ -72,11 +77,38 @@
     partName = '';
   }
 
+  async function keepFile(partId: string, prefix: 'img' | 'snd', e: Event) {
+    const file = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (file.size > 4_000_000) {
+      err = 'That file is too big.';
+      return;
+    }
+    const data = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+      reader.onerror = () => reject(new Error('Could not read that file.'));
+      reader.readAsDataURL(file);
+    });
+    const id = `${prefix}:${newId()}`;
+    const mime = (file.type || (prefix === 'img' ? 'image/jpeg' : 'audio/mpeg')).split(';')[0];
+    files = [...files, { id, mime, name: file.name || 'file', data, mod: Date.now() }];
+    values = { ...values, [partId]: id };
+    err = '';
+  }
+
+  function useSound(file: { mime: string; name: string; data: string }) {
+    const id = `snd:${newId()}`;
+    files = [...files, { id, mime: file.mime, name: file.name, data: file.data, mod: Date.now() }];
+    values = { ...values, [soundFor]: id };
+    soundFor = '';
+  }
+
   async function save(e: SubmitEvent) {
     e.preventDefault();
     err = '';
     try {
-      await saveCard(deckId, values, both, parts);
+      await saveCard(deckId, values, both, parts, files);
       ondone();
     } catch (e) {
       err = (e as Error).message || "Couldn't save.";
@@ -96,7 +128,7 @@
     </button>
     <button type="button" class="flip" onclick={() => (side = side === 'f' ? 'b' : 'f')}>{side === 'f' ? 'Front' : 'Back'}</button>
     <div class="stagebox">
-      <CardFace {card} {side} {parts} editing={!locked} onmove={move} onremove={remove} />
+      <CardFace {card} {side} {parts} media={files} editing={!locked} onmove={move} onremove={remove} />
     </div>
   </div>
 
@@ -105,6 +137,15 @@
       {part.name}
       <textarea bind:value={values[part.id]}></textarea>
     </label>
+  {/each}
+  {#each parts.filter((p) => p.kind === 'picture') as part (part.id)}
+    <label>
+      {part.name}
+      <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange={(e) => keepFile(part.id, 'img', e)} />
+    </label>
+  {/each}
+  {#each parts.filter((p) => p.kind === 'sound') as part (part.id)}
+    <button type="button" class="btn quiet" onclick={() => (soundFor = part.id)}>{part.name}</button>
   {/each}
 
   {#if !locked}
@@ -139,4 +180,8 @@
     </div>
     <button type="submit" class="btn" disabled={!partName.trim()}>Add</button>
   </form>
+</Sheet>
+
+<Sheet open={!!soundFor} onclose={() => (soundFor = '')} label="Sound">
+  <SoundSheet onuse={useSound} />
 </Sheet>

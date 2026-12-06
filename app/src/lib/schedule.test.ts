@@ -17,13 +17,14 @@ const card = (id: string, both = false): Card => ({
   mod: 1
 });
 const data = (cards: Card[], reviews: Review[] = []): CardsData => ({
-  format: 4,
+  format: 5,
   folders: [],
   templates: [],
   parts: [],
   decks: [deck],
   cards,
-  reviews
+  reviews,
+  media: []
 });
 const review = (id: string, cardId: string, rating: Grade, at: number, side: Side = 'f'): Review => ({
   id,
@@ -121,6 +122,13 @@ describe('scheduling', () => {
     const nextMorning = new Date(2026, 11, 3, 10, 0, 0).getTime();
     expect(today(graduated, nextMorning).now).toEqual([face('ab', 'b')]);
     expect(today(data([card('one')]), now).now.every((f) => f.side === 'f')).toBe(true);
+  });
+
+  it('shows a blank card from the front only', () => {
+    const saved = data([card('ab', true)]);
+    saved.cards[0].front = 'the [[cat]]';
+    expect(today(saved, now).now).toEqual([face('ab', 'f')]);
+    expect(today(saved, now).now.some((f) => f.side === 'b')).toBe(false);
   });
 
   it('merges reviews from two devices and replays both', () => {

@@ -25,7 +25,7 @@ const review = (id: string, cardId: string, at: number): Review => ({
 });
 
 function saved(cards: Card[], reviews: Review[] = []): CardsData {
-  return { format: 4, folders: [], templates: [], parts: [], decks: [{ id: 'd', name: 'Cells', folder: '', template: '', mod: 1 }], cards, reviews };
+  return { format: 5, folders: [], templates: [], parts: [], media: [], decks: [{ id: 'd', name: 'Cells', folder: '', template: '', mod: 1 }], cards, reviews };
 }
 
 describe('deck page', () => {

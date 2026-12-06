@@ -20,6 +20,7 @@
       folders: C.folders,
       templates: C.templates,
       parts: C.parts,
+      media: C.media,
       decks: C.decks.filter((d) => allow.has(d.id)),
       cards,
       reviews: C.reviews.filter((r) => ids.has(r.card))
@@ -96,10 +97,10 @@
     <div class="stage">
       <div class="flip" class:turned={show}>
         <button type="button" class="face prompt" aria-label="Show the answer" onclick={() => (show = true)}>
-          <span class="sheet"><CardFace {card} side={face.side} parts={C.parts} /></span>
+          <span class="sheet"><CardFace {card} side={face.side} parts={C.parts} media={C.media} study reveal={show} play={!show} /></span>
         </button>
         <button type="button" class="face answer" aria-label="Show the question" onclick={() => (show = false)}>
-          <span class="sheet"><CardFace {card} side={face.side === 'f' ? 'b' : 'f'} parts={C.parts} /></span>
+          <span class="sheet"><CardFace {card} side={face.side === 'f' ? 'b' : 'f'} parts={C.parts} media={C.media} study reveal play={show} /></span>
         </button>
       </div>
     </div>
