@@ -45,7 +45,7 @@ const need = [
   [bin, 'discovery_port: 47326', 'syncd discovery port'],
   [bin, 'app_data_dir("app.fuwacards")', 'syncd identifier'],
   [bin, 'fuwa_core::syncd::run', 'syncd run'],
-  [cargo, 'version = "0.11.0"', 'fuwa-core 0.11.0'],
+  [cargo, 'version = "0.11.1"', 'fuwa-core 0.11.1'],
   [cargo, 'name = "fuwa-syncd"', 'syncd bin'],
   [conf, '"externalBin": ["binaries/fuwa-syncd"]', 'syncd sidecar'],
   [conf, 'npm run build:syncd', 'stage helper before the installer build'],
@@ -74,6 +74,30 @@ if (appPkg.default_run !== appPkg.name || mains.length !== 1 || !binNames.includ
 }
 for (const [text, needle, label] of need) {
   if (!text.includes(needle)) problems.push(`missing ${label}: ${needle}`);
+}
+
+// Rust calls these with GetStaticMethodID. A Kotlin object method is not static
+// unless it is @JvmStatic, and a pending NoSuchMethodError kills the process.
+const sync = readFileSync(join(root, 'src-tauri/src/sync.rs'), 'utf8');
+const ktPath = join(root, '../../fuwa-core/android/src/main/java/app/fuwa/core/BackgroundSync.kt');
+if (!existsSync(ktPath)) problems.push(`missing ${ktPath}`);
+else {
+  const kt = readFileSync(ktPath, 'utf8');
+  const ktLines = kt.split('\n');
+  const calls = [...sync.matchAll(/call_static_method\(\s*"app\/fuwa\/core\/BackgroundSync"\s*,\s*"(\w+)"/g)].map((m) => m[1]);
+  if (calls.length === 0) problems.push('no BackgroundSync JNI calls found');
+  for (const name of calls) {
+    const at = ktLines.findIndex((line) => new RegExp(`^  fun ${name}\\(`).test(line));
+    if (at < 0) {
+      problems.push(`BackgroundSync.${name} is called from Rust but has no fun`);
+      continue;
+    }
+    const above = ktLines.slice(Math.max(0, at - 8), at).join('\n');
+    if (!above.includes('@JvmStatic')) problems.push(`BackgroundSync.${name} is not @JvmStatic`);
+  }
+}
+if (!sync.includes('fn clear_pending_exception') || !sync.includes('exception_clear') || !sync.includes('exception_describe')) {
+  problems.push('android JNI must describe and clear a pending exception');
 }
 if (problems.length) {
   console.error(problems.join('\n'));

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (6 December 2026)
+
+- Fixed the app closing right after it opens on Android.
+
 ## 0.6.1 (6 December 2026)
 
 - Sync uses fuwa-core 0.11. Paired devices sync quietly, with no notification. A short history stays on this device, including what the background helper did.
