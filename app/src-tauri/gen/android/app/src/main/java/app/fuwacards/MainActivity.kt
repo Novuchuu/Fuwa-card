@@ -4,9 +4,12 @@ import android.content.Context
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import app.fuwa.core.BackgroundSync
 
 class MainActivity : TauriActivity() {
   // Sync: many phones drop broadcasts on the Wi-Fi unless an app asks for them. While the app is open it does,
@@ -22,6 +25,21 @@ class MainActivity : TauriActivity() {
     } catch (_: Exception) {
       // No Wi-Fi here: sync just won't find anything.
     }
+    if (BackgroundSync.due(this)) {
+      window.decorView.post {
+        findWebView(window.decorView)?.evaluateJavascript("window.__fuwaDue&&window.__fuwaDue()", null)
+      }
+    }
+  }
+
+  private fun findWebView(view: View): WebView? {
+    if (view is WebView) return view
+    if (view is ViewGroup) {
+      for (i in 0 until view.childCount) {
+        findWebView(view.getChildAt(i))?.let { return it }
+      }
+    }
+    return null
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {

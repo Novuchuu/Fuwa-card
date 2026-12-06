@@ -57,6 +57,9 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    sourceSets.getByName("main") {
+        java.srcDir(file("../../../../../../fuwa-core/android/src/main/java"))
+    }
 }
 
 kotlin {

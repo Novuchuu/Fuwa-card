@@ -1,14 +1,15 @@
 import type { Card, CardsData, Deck, Folder } from './cards';
+import { buriedRow, edit, gone } from './stamp';
 import { basicTemplate } from './template';
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
 
 export function foldersIn(data: CardsData, parent: string): Folder[] {
-  return data.folders.filter((f) => f.parent === parent).sort(byName);
+  return data.folders.filter((f) => !buriedRow(f) && f.parent === parent).sort(byName);
 }
 
 export function decksIn(data: CardsData, folder: string): Deck[] {
-  return data.decks.filter((d) => d.folder === folder).sort(byName);
+  return data.decks.filter((d) => !buriedRow(d) && d.folder === folder).sort(byName);
 }
 
 /** This folder and every folder inside it. Home (`''`) is not a folder id. */
@@ -27,7 +28,7 @@ export function folderTree(data: CardsData, ids: string[]): Set<string> {
 export function decksUnder(data: CardsData, folderId: string): string[] {
   if (!folderId) return data.decks.map((d) => d.id);
   const folders = folderTree(data, [folderId]);
-  return data.decks.filter((d) => folders.has(d.folder)).map((d) => d.id);
+  return data.decks.filter((d) => !buriedRow(d) && folders.has(d.folder)).map((d) => d.id);
 }
 
 export function crumbs(data: CardsData, folderId: string): { id: string; name: string }[] {
@@ -82,34 +83,40 @@ function requireName(name: string): string {
 }
 
 function requireFolder(data: CardsData, folder: string) {
-  if (folder && !data.folders.some((f) => f.id === folder)) throw new Error('That folder is gone.');
+  if (folder && !data.folders.some((f) => f.id === folder && !buriedRow(f))) throw new Error('That folder is gone.');
+}
+
+function born<T extends { id: string }>(row: T, wall: number): T {
+  const copy = { ...row } as T & { _fuwa?: unknown };
+  delete copy._fuwa;
+  const { id, ...fields } = copy;
+  return edit({ id } as T, fields as Record<string, unknown>, wall);
 }
 
 export function addFolder(data: CardsData, parent: string, name: string, id: string, now: number): CardsData {
   requireFolder(data, parent);
-  const folder: Folder = { id, name: requireName(name), parent, mod: now };
+  const trimmed = requireName(name);
+  const folder = edit({ id, name: trimmed, parent, mod: 0 }, { name: trimmed, parent }, now);
   return { ...data, folders: [...data.folders, folder] };
 }
 
 export function addDeck(data: CardsData, folder: string, name: string, id: string, now: number): CardsData {
   requireFolder(data, folder);
   const made = basicTemplate(id, now);
-  const deck: Deck = { id, name: requireName(name), folder, template: made.template.id, mod: now };
-  return {
-    ...data,
-    templates: [...data.templates, made.template],
-    parts: [...data.parts, ...made.parts],
-    decks: [...data.decks, deck]
-  };
+  const trimmed = requireName(name);
+  const deck = edit({ id, name: trimmed, folder, template: made.template.id, mod: 0 }, { name: trimmed, folder, template: made.template.id }, now);
+  const template = edit({ ...made.template, mod: 0 }, { name: made.template.name }, now);
+  const parts = made.parts.map((part) => edit({ ...part, mod: 0 }, { template: part.template, name: part.name, kind: part.kind, side: part.side, x: part.x, y: part.y, w: part.w, h: part.h }, now));
+  return { ...data, templates: [...data.templates, template], parts: [...data.parts, ...parts], decks: [...data.decks, deck] };
 }
 
 export function rename(data: CardsData, id: string, name: string, now: number): CardsData {
   const next = requireName(name);
-  if (data.folders.some((f) => f.id === id)) {
-    return { ...data, folders: data.folders.map((f) => (f.id === id ? { ...f, name: next, mod: now } : f)) };
+  if (data.folders.some((f) => f.id === id && !buriedRow(f))) {
+    return { ...data, folders: data.folders.map((f) => (f.id === id && !buriedRow(f) ? edit(f, { name: next }, now) : f)) };
   }
-  if (data.decks.some((d) => d.id === id)) {
-    return { ...data, decks: data.decks.map((d) => (d.id === id ? { ...d, name: next, mod: now } : d)) };
+  if (data.decks.some((d) => d.id === id && !buriedRow(d))) {
+    return { ...data, decks: data.decks.map((d) => (d.id === id && !buriedRow(d) ? edit(d, { name: next }, now) : d)) };
   }
   throw new Error('That one is gone.');
 }
@@ -136,8 +143,8 @@ export function moveTo(data: CardsData, folderIds: string[], deckIds: string[], 
   const chosen = new Set(deckIds);
   return {
     ...data,
-    folders: data.folders.map((f) => (roots.has(f.id) ? { ...f, parent: dest, mod: now } : f)),
-    decks: data.decks.map((d) => (chosen.has(d.id) && !moving.has(d.folder) ? { ...d, folder: dest, mod: now } : d))
+    folders: data.folders.map((f) => (roots.has(f.id) && !buriedRow(f) ? edit(f, { parent: dest }, now) : f)),
+    decks: data.decks.map((d) => (chosen.has(d.id) && !moving.has(d.folder) && !buriedRow(d) ? edit(d, { folder: dest }, now) : d))
   };
 }
 
@@ -152,20 +159,20 @@ function copyDeck(
   const source = data.parts.filter((p) => p.template === deck.template);
   const templateId = source.length ? idFn() : '';
   const map = new Map<string, string>();
-  const parts = source.map((p) => {
+  const parts = source.filter((p) => !buriedRow(p)).map((p) => {
     const pid = idFn();
     map.set(p.id, pid);
-    return { ...p, id: pid, template: templateId, mod: now };
+    return born({ ...p, id: pid, template: templateId }, now);
   });
-  const template = templateId ? { id: templateId, name: data.templates.find((t) => t.id === deck.template)?.name || 'Basic', mod: now } : null;
+  const template = templateId ? born({ id: templateId, name: data.templates.find((t) => t.id === deck.template)?.name || 'Basic', mod: now }, now) : null;
   return {
-    deck: { id, name: deck.name, folder, template: templateId, mod: now },
+    deck: born({ id, name: deck.name, folder, template: templateId, mod: now }, now),
     cards: data.cards
-      .filter((c) => c.deck === deck.id)
+      .filter((c) => c.deck === deck.id && !buriedRow(c))
       .map((c) => {
         const values: Record<string, string> = {};
         for (const [key, value] of Object.entries(c.values || {})) values[map.get(key) || key] = value;
-        return { ...c, id: idFn(), deck: id, template: templateId || c.template, values, mod: now };
+        return born({ ...c, id: idFn(), deck: id, template: templateId || c.template, values }, now);
       }),
     template,
     parts
@@ -197,10 +204,10 @@ export function copyTo(
   while (queue.length) {
     const item = queue.shift()!;
     const folder = data.folders.find((f) => f.id === item.id);
-    if (!folder || copied.has(folder.id)) continue;
+    if (!folder || copied.has(folder.id) || buriedRow(folder)) continue;
     const id = idFn();
     copied.set(folder.id, id);
-    folders.push({ id, name: folder.name, parent: item.parent, mod: now });
+    folders.push(born({ id, name: folder.name, parent: item.parent, mod: now }, now));
     for (const child of data.folders) if (child.parent === folder.id) queue.push({ id: child.id, parent: id });
     for (const deck of data.decks) {
       if (deck.folder !== folder.id) continue;
@@ -209,7 +216,7 @@ export function copyTo(
   }
   for (const deckId of deckIds) {
     const deck = data.decks.find((d) => d.id === deckId);
-    if (!deck || copied.has(deck.folder)) continue;
+    if (!deck || buriedRow(deck) || copied.has(deck.folder)) continue;
     keep(copyDeck(data, deck, dest, idFn, now));
   }
   return { ...data, folders, decks, cards, templates, parts };
@@ -218,20 +225,21 @@ export function copyTo(
 export function removeItems(data: CardsData, folderIds: string[], deckIds: string[]): CardsData {
   const goneFolders = folderTree(data, folderIds);
   const goneDecks = new Set(
-    data.decks.filter((d) => deckIds.includes(d.id) || goneFolders.has(d.folder)).map((d) => d.id)
+    data.decks.filter((d) => !buriedRow(d) && (deckIds.includes(d.id) || goneFolders.has(d.folder))).map((d) => d.id)
   );
-  const cards = data.cards.filter((c) => !goneDecks.has(c.deck));
-  const cardIds = new Set(cards.map((c) => c.id));
-  const decks = data.decks.filter((d) => !goneDecks.has(d.id));
-  const used = new Set([...decks.map((d) => d.template), ...cards.map((c) => c.template)]);
+  const dropCard = (c: Card) => !buriedRow(c) && goneDecks.has(c.deck);
+  const liveCards = data.cards.filter((c) => !dropCard(c) && !buriedRow(c));
+  const cardIds = new Set(liveCards.map((c) => c.id));
+  const liveDecks = data.decks.filter((d) => !buriedRow(d) && !goneDecks.has(d.id));
+  const used = new Set([...liveDecks.map((d) => d.template), ...liveCards.map((c) => c.template)]);
   return {
     ...data,
-    folders: data.folders.filter((f) => !goneFolders.has(f.id)),
-    decks,
-    templates: data.templates.filter((t) => used.has(t.id)),
-    parts: data.parts.filter((p) => used.has(p.template)),
-    cards,
-    reviews: data.reviews.filter((r) => cardIds.has(r.card))
+    folders: data.folders.map((f) => (goneFolders.has(f.id) && !buriedRow(f) ? gone(f) : f)),
+    decks: data.decks.map((d) => (goneDecks.has(d.id) && !buriedRow(d) ? gone(d) : d)),
+    templates: data.templates.map((t) => (!used.has(t.id) && !buriedRow(t) ? gone(t) : t)),
+    parts: data.parts.map((p) => (!used.has(p.template) && !buriedRow(p) ? gone(p) : p)),
+    cards: data.cards.map((c) => (dropCard(c) ? gone(c) : c)),
+    reviews: data.reviews.map((r) => (!cardIds.has(r.card) && !buriedRow(r) ? gone(r) : r))
   };
 }
 
@@ -240,7 +248,7 @@ export function moveCards(data: CardsData, ids: string[], deckId: string, now: n
   const chosen = new Set(ids);
   return {
     ...data,
-    cards: data.cards.map((c) => (chosen.has(c.id) ? { ...c, deck: deckId, mod: now } : c))
+    cards: data.cards.map((c) => (chosen.has(c.id) && !buriedRow(c) ? edit(c, { deck: deckId }, now) : c))
   };
 }
 
@@ -248,27 +256,27 @@ export function copyCards(data: CardsData, ids: string[], deckId: string, idFn: 
   if (!data.decks.some((d) => d.id === deckId)) throw new Error('That deck is gone.');
   const chosen = new Set(ids);
   const copies = data.cards
-    .filter((c) => chosen.has(c.id))
-    .map((c) => ({ ...c, id: idFn(), deck: deckId, mod: now }));
+    .filter((c) => chosen.has(c.id) && !buriedRow(c))
+    .map((c) => born({ ...c, id: idFn(), deck: deckId }, now));
   return { ...data, cards: [...data.cards, ...copies] };
 }
 
 export function removeCards(data: CardsData, ids: string[]): CardsData {
   const chosen = new Set(ids);
-  const cards = data.cards.filter((c) => !chosen.has(c.id));
-  const kept = new Set(cards.map((c) => c.id));
-  return { ...data, cards, reviews: data.reviews.filter((r) => kept.has(r.card)) };
+  const cards = data.cards.map((c) => (chosen.has(c.id) && !buriedRow(c) ? gone(c) : c));
+  const kept = new Set(cards.filter((c) => !buriedRow(c)).map((c) => c.id));
+  return { ...data, cards, reviews: data.reviews.map((r) => (!kept.has(r.card) && !buriedRow(r) ? gone(r) : r)) };
 }
 
 export function forget(data: CardsData, ids: string[]): CardsData {
   const chosen = new Set(ids);
-  return { ...data, reviews: data.reviews.filter((r) => !chosen.has(r.card)) };
+  return { ...data, reviews: data.reviews.map((r) => (chosen.has(r.card) && !buriedRow(r) ? gone(r) : r)) };
 }
 
 export function toggleBoth(data: CardsData, ids: string[], now: number): CardsData {
   const chosen = new Set(ids);
   return {
     ...data,
-    cards: data.cards.map((c) => (chosen.has(c.id) ? { ...c, both: !c.both, mod: now } : c))
+    cards: data.cards.map((c) => (chosen.has(c.id) && !buriedRow(c) ? edit(c, { both: !c.both }, now) : c))
   };
 }

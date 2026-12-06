@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (6 December 2026)
+
+- Sync uses fuwa-core 0.10.0. Paired devices sync quietly, with no notification. A short history stays on this device.
+- Background sync and away-from-home stay off until you turn them on. A lost device can be removed. A hotspot or USB address can be typed.
+- Edits and deletes keep a version stamp, so more than two devices can meet and still agree. A delete stays deleted.
+- The save is format 6. A device still on 0.5.x pauses until it updates, because that build would drop the stamps. A save from an older format still opens. An existing pairing is kept.
+- Settings has an experimental local MCP switch. It is off, and it listens only on this computer.
+- There is no release signing key in this version, so an installer from a phone or from GitHub is refused until one is added.
+
 ## 0.5.1 (6 December 2026)
 
 - Card answers are a normal line of text again. The back button no longer restyles them.

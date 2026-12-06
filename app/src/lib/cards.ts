@@ -1,7 +1,9 @@
-import { merge3, same } from '@fuwa/core/merge';
+import { merge3, migrateMod, same, type FuwaMeta } from '@fuwa/core/merge';
+import { SYNC_LISTS, buriedRow } from './stamp';
 import { basicTemplate, stamp } from './template';
 
-export const FORMAT = 5;
+/** 6 keeps version stamps and tombstones. Formats 1–5 still open. */
+export const FORMAT = 6;
 
 export type Side = 'f' | 'b';
 export type Grade = 'again' | 'good';
@@ -19,12 +21,14 @@ export interface Part {
   w: number;
   h: number;
   mod: number;
+  _fuwa?: FuwaMeta;
 }
 
 export interface Template {
   id: string;
   name: string;
   mod: number;
+  _fuwa?: FuwaMeta;
 }
 
 /** A folder. `parent` is another folder's id, or '' on Home. */
@@ -33,6 +37,7 @@ export interface Folder {
   name: string;
   parent: string;
   mod: number;
+  _fuwa?: FuwaMeta;
 }
 
 /** A deck. `folder` is a folder's id, or '' on Home. */
@@ -42,6 +47,7 @@ export interface Deck {
   folder: string;
   template: string;
   mod: number;
+  _fuwa?: FuwaMeta;
 }
 
 export interface Card {
@@ -54,6 +60,7 @@ export interface Card {
   back: string;
   both: boolean;
   mod: number;
+  _fuwa?: FuwaMeta;
 }
 
 export interface Review {
@@ -63,6 +70,7 @@ export interface Review {
   rating: Grade;
   at: number;
   mod: number;
+  _fuwa?: FuwaMeta;
 }
 
 /** A picture or sound. `data` is base64, capped so a save stays movable between devices. */
@@ -72,6 +80,7 @@ export interface MediaFile {
   name: string;
   data: string;
   mod: number;
+  _fuwa?: FuwaMeta;
 }
 
 export interface CardsData {
@@ -102,28 +111,50 @@ const when = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v
 
 const ref = (v: unknown): string => (typeof v === 'string' ? v : '');
 
+function cloneFuwa(v: unknown): FuwaMeta | undefined {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  return structuredClone(v) as FuwaMeta;
+}
+
+function metaOf(o: Record<string, unknown>): { mod: number; _fuwa?: FuwaMeta } {
+  const mod = when(o.mod);
+  const _fuwa = cloneFuwa(o._fuwa);
+  return _fuwa ? { mod, _fuwa } : { mod };
+}
+
+/** A tombstone may have no name, day, or text. It still has to stay in the list. */
+function buried(o: Record<string, unknown>): boolean {
+  return typeof o.id === 'string' && !!o.id && buriedRow({ id: o.id, ...metaOf(o) });
+}
+
 function oneFolder(v: unknown): Folder | null {
   const o = record(v);
   if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const meta = metaOf(o);
+  if (buried(o)) return { id: o.id, name: text(o.name, 80) || ' ', parent: ref(o.parent), ...meta };
   const name = text(o.name, 80);
   if (!name) return null;
-  return { id: o.id, name, parent: ref(o.parent), mod: when(o.mod) };
+  return { id: o.id, name, parent: ref(o.parent), ...meta };
 }
 
 function oneDeck(v: unknown): Deck | null {
   const o = record(v);
   if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const meta = metaOf(o);
+  if (buried(o)) return { id: o.id, name: text(o.name, 80) || ' ', folder: ref(o.folder), template: ref(o.template), ...meta };
   const name = text(o.name, 80);
   if (!name) return null;
-  return { id: o.id, name, folder: ref(o.folder), template: ref(o.template), mod: when(o.mod) };
+  return { id: o.id, name, folder: ref(o.folder), template: ref(o.template), ...meta };
 }
 
 function oneTemplate(v: unknown): Template | null {
   const o = record(v);
   if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const meta = metaOf(o);
+  if (buried(o)) return { id: o.id, name: text(o.name, 80) || ' ', ...meta };
   const name = text(o.name, 80);
   if (!name) return null;
-  return { id: o.id, name, mod: when(o.mod) };
+  return { id: o.id, name, ...meta };
 }
 
 function pct(v: unknown, fallback: number): number {
@@ -132,23 +163,19 @@ function pct(v: unknown, fallback: number): number {
 
 function onePart(v: unknown): Part | null {
   const o = record(v);
-  if (!o || typeof o.id !== 'string' || !o.id || typeof o.template !== 'string' || !o.template) return null;
+  if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const meta = metaOf(o);
+  const kind = o.kind === 'text' || o.kind === 'picture' || o.kind === 'sound' || o.kind === 'line' ? o.kind : 'text';
+  const side = o.side === 'f' || o.side === 'b' ? o.side : 'f';
+  if (buried(o)) {
+    return { id: o.id, template: ref(o.template), name: text(o.name, 40) || ' ', kind, side, x: pct(o.x, 8), y: pct(o.y, 30), w: pct(o.w, 84), h: pct(o.h, 40), ...meta };
+  }
+  if (typeof o.template !== 'string' || !o.template) return null;
   const name = text(o.name, 40);
   if (!name) return null;
   if (o.kind !== 'text' && o.kind !== 'picture' && o.kind !== 'sound' && o.kind !== 'line') return null;
   if (o.side !== 'f' && o.side !== 'b') return null;
-  return {
-    id: o.id,
-    template: o.template,
-    name,
-    kind: o.kind,
-    side: o.side,
-    x: pct(o.x, 8),
-    y: pct(o.y, 30),
-    w: pct(o.w, 84),
-    h: pct(o.h, 40),
-    mod: when(o.mod)
-  };
+  return { id: o.id, template: o.template, name, kind: o.kind, side: o.side, x: pct(o.x, 8), y: pct(o.y, 30), w: pct(o.w, 84), h: pct(o.h, 40), ...meta };
 }
 
 function valuesOf(v: unknown): Record<string, string> {
@@ -163,22 +190,34 @@ function valuesOf(v: unknown): Record<string, string> {
 
 function oneCard(v: unknown): Card | null {
   const o = record(v);
-  if (!o || typeof o.id !== 'string' || !o.id || typeof o.deck !== 'string' || !o.deck) return null;
+  if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const meta = metaOf(o);
+  const values = valuesOf(o.values);
+  if (buried(o)) {
+    return { id: o.id, deck: ref(o.deck), template: ref(o.template), values, front: text(o.front, 4000), back: text(o.back, 4000), both: o.both === true, ...meta };
+  }
+  if (typeof o.deck !== 'string' || !o.deck) return null;
   const front = text(o.front, 4000);
   const back = text(o.back, 4000);
-  const values = valuesOf(o.values);
-  if (!front && !back && !Object.values(values).some((v) => v.trim())) return null;
-  return { id: o.id, deck: o.deck, template: ref(o.template), values, front, back, both: o.both === true, mod: when(o.mod) };
+  if (!front && !back && !Object.values(values).some((value) => value.trim())) return null;
+  return { id: o.id, deck: o.deck, template: ref(o.template), values, front, back, both: o.both === true, ...meta };
 }
 
 function oneReview(v: unknown): Review | null {
   const o = record(v);
-  if (!o || typeof o.id !== 'string' || !o.id || typeof o.card !== 'string' || !o.card) return null;
+  if (!o || typeof o.id !== 'string' || !o.id) return null;
+  const meta = metaOf(o);
+  if (buried(o)) {
+    const side = o.side === 'b' ? 'b' : 'f';
+    const rating = o.rating === 'good' ? 'good' : 'again';
+    return { id: o.id, card: ref(o.card), side, rating, at: when(o.at) || meta.mod || 1, ...meta };
+  }
+  if (typeof o.card !== 'string' || !o.card) return null;
   if (o.side !== 'f' && o.side !== 'b') return null;
   if (o.rating !== 'again' && o.rating !== 'good') return null;
   const at = when(o.at);
   if (!at) return null;
-  return { id: o.id, card: o.card, side: o.side, rating: o.rating, at, mod: when(o.mod) || at };
+  return { id: o.id, card: o.card, side: o.side, rating: o.rating, at, ...meta, mod: meta.mod || at };
 }
 
 function unique<T extends { id: string }>(list: T[]): T[] {
@@ -197,7 +236,8 @@ function unique<T extends { id: string }>(list: T[]): T[] {
  * The older move in a cycle loses, so two devices that tucked folders into each other agree.
  */
 export function settle(data: CardsData): CardsData {
-  const folders = data.folders.map((f) => ({ ...f }));
+  const tombFolders = data.folders.filter((f) => buriedRow(f));
+  const folders = data.folders.filter((f) => !buriedRow(f)).map((f) => ({ ...f }));
   const byId = new Map(folders.map((f) => [f.id, f]));
   let guard = folders.length + 1;
   while (guard--) {
@@ -215,20 +255,21 @@ export function settle(data: CardsData): CardsData {
     if (folder.parent && !byId.has(folder.parent)) folder.parent = '';
   }
   const folderIds = new Set(folders.map((f) => f.id));
-  const decks = data.decks.map((d) => ({ ...d, folder: d.folder && folderIds.has(d.folder) ? d.folder : '' }));
-  const deckIds = new Set(decks.map((d) => d.id));
-  const cards = data.cards.filter((c) => deckIds.has(c.deck));
+  const decks = data.decks.map((d) => (buriedRow(d) ? d : { ...d, folder: d.folder && folderIds.has(d.folder) ? d.folder : '' }));
+  const liveDeckIds = new Set(decks.filter((d) => !buriedRow(d)).map((d) => d.id));
+  const tombDeckIds = new Set(decks.filter((d) => buriedRow(d)).map((d) => d.id));
+  const cards = data.cards.filter((c) => buriedRow(c) || liveDeckIds.has(c.deck) || tombDeckIds.has(c.deck));
   const cardIds = new Set(cards.map((c) => c.id));
   const templateIds = new Set(data.templates.map((t) => t.id));
   return {
     format: FORMAT,
-    folders,
+    folders: [...folders, ...tombFolders],
     templates: data.templates,
-    parts: data.parts.filter((p) => templateIds.has(p.template)),
+    parts: data.parts.filter((p) => buriedRow(p) || templateIds.has(p.template)),
     decks,
     cards,
-    reviews: data.reviews.filter((r) => cardIds.has(r.card)),
-    media: data.media.filter((m) => m.data.length > 0 && m.data.length <= 5_500_000)
+    reviews: data.reviews.filter((r) => buriedRow(r) || cardIds.has(r.card)),
+    media: data.media.filter((m) => buriedRow(m) || (m.data.length > 0 && m.data.length <= 5_500_000))
   };
 }
 
@@ -257,8 +298,8 @@ export function parseCards(textIn: string): CardsData {
   }
   const o = record(raw);
   if (!o) throw new Error("That isn't Fuwa Cards data.");
-  // 1 is decks and text. 2 adds the review log. 3 adds folders. 4 adds templates. 5 adds pictures and sounds.
-  if (o.format !== 1 && o.format !== 2 && o.format !== 3 && o.format !== 4 && o.format !== FORMAT) {
+  // 1 is decks and text. 2 adds the review log. 3 adds folders. 4 adds templates. 5 adds pictures and sounds. 6 keeps version stamps.
+  if (o.format !== 1 && o.format !== 2 && o.format !== 3 && o.format !== 4 && o.format !== 5 && o.format !== FORMAT) {
     const got = typeof o.format === 'number' ? String(o.format) : 'unknown';
     throw new Error(`This copy of Fuwa Cards uses format ${FORMAT}. That data is format ${got}.`);
   }
@@ -268,15 +309,16 @@ export function parseCards(textIn: string): CardsData {
   const decks = unique((Array.isArray(o.decks) ? o.decks : []).map(oneDeck).filter((d): d is Deck => !!d));
   const ids = new Set(decks.map((d) => d.id));
   const cards = unique(
-    (Array.isArray(o.cards) ? o.cards : []).map(oneCard).filter((c): c is Card => !!c && ids.has(c.deck))
+    (Array.isArray(o.cards) ? o.cards : []).map(oneCard).filter((c): c is Card => !!c && (buriedRow(c) || ids.has(c.deck)))
   );
   attachBasic(decks, cards, templates, parts);
   const cardIds = new Set(cards.map((c) => c.id));
   const reviews = unique(
-    (Array.isArray(o.reviews) ? o.reviews : []).map(oneReview).filter((r): r is Review => !!r && cardIds.has(r.card))
+    (Array.isArray(o.reviews) ? o.reviews : []).map(oneReview).filter((r): r is Review => !!r && (buriedRow(r) || cardIds.has(r.card)))
   );
   const media = unique((Array.isArray(o.media) ? o.media : []).map(oneMedia).filter((m): m is MediaFile => !!m));
-  return settle({ format: FORMAT, folders, templates, parts, decks, cards, reviews, media });
+  const migrated = migrateMod({ format: FORMAT, folders, templates, parts, decks, cards, reviews, media }, { lists: [...SYNC_LISTS] });
+  return settle(migrated as CardsData);
 }
 
 /** Older saves have front and back text and no template. Give each deck a Basic template with stable ids. */
@@ -292,6 +334,7 @@ function attachBasic(decks: Deck[], cards: Card[], templates: Template[], parts:
   }
   const byDeck = new Map(decks.map((d) => [d.id, d]));
   for (const card of cards) {
+    if (buriedRow(card)) continue;
     if (!card.template) card.template = byDeck.get(card.deck)?.template || '';
     const front = parts.find((p) => p.template === card.template && p.side === 'f' && p.kind === 'text');
     const back = parts.find((p) => p.template === card.template && p.side === 'b' && p.kind === 'text');
@@ -307,9 +350,11 @@ function oneMedia(v: unknown): MediaFile | null {
   const o = record(v);
   if (!o || typeof o.id !== 'string' || !o.id) return null;
   if (!o.id.startsWith('img:') && !o.id.startsWith('snd:')) return null;
+  const meta = metaOf(o);
+  if (buried(o)) return { id: o.id, mime: typeof o.mime === 'string' ? o.mime.split(';')[0].trim().toLowerCase() : '', name: text(o.name, 80) || 'file', data: '', ...meta };
   if (typeof o.mime !== 'string' || typeof o.data !== 'string' || o.data.length > 5_500_000) return null;
   const name = text(o.name, 80) || 'file';
-  return { id: o.id, mime: o.mime.split(';')[0].trim().toLowerCase(), name, data: o.data, mod: when(o.mod) };
+  return { id: o.id, mime: o.mime.split(';')[0].trim().toLowerCase(), name, data: o.data, ...meta };
 }
 
 function index<T extends { id: string }>(list: T[] | undefined): Map<string, T> {
@@ -340,46 +385,52 @@ export function mergeCards(base: CardsData | null, mine: CardsData, theirs: Card
   const mineReviews = index(mine.reviews);
   const theirReviews = index(theirs.reviews);
 
+  const live = <T extends { id: string }>(row: T | undefined): row is T => !!row && !buriedRow(row);
   const pullDeck = (id: string) => {
-    if (out.decks.some((d) => d.id === id)) return;
-    const from = mineDecks.get(id) ?? theirDecks.get(id);
+    const have = out.decks.find((d) => d.id === id);
+    if (have) return;
+    const from = [mineDecks.get(id), theirDecks.get(id)].find(live);
     if (from) out.decks.push({ ...from });
   };
   const pullCard = (id: string) => {
     if (out.cards.some((c) => c.id === id)) return;
-    const from = mineCards.get(id) ?? theirCards.get(id);
+    const from = [mineCards.get(id), theirCards.get(id)].find(live);
     if (from) out.cards.push({ ...from });
   };
 
-  for (const card of out.cards) pullDeck(card.deck);
+  for (const card of out.cards) {
+    if (!buriedRow(card)) pullDeck(card.deck);
+  }
 
-  const deckIds = () => new Set(out.decks.map((d) => d.id));
-  const mineDeckIds = new Set(mine.decks.map((d) => d.id));
-  const theirDeckIds = new Set(theirs.decks.map((d) => d.id));
+  const deckIds = () => new Set(out.decks.filter((d) => !buriedRow(d)).map((d) => d.id));
+  const mineDeckIds = new Set(mine.decks.filter((d) => !buriedRow(d)).map((d) => d.id));
+  const theirDeckIds = new Set(theirs.decks.filter((d) => !buriedRow(d)).map((d) => d.id));
   for (const [id, card] of mineCards) {
-    if (out.cards.some((c) => c.id === id) || theirCards.has(id)) continue;
+    if (buriedRow(card) || out.cards.some((c) => c.id === id) || theirCards.has(id)) continue;
     if (!deckIds().has(card.deck) || theirDeckIds.has(card.deck)) continue;
     out.cards.push({ ...card });
   }
   for (const [id, card] of theirCards) {
-    if (out.cards.some((c) => c.id === id) || mineCards.has(id)) continue;
+    if (buriedRow(card) || out.cards.some((c) => c.id === id) || mineCards.has(id)) continue;
     if (!deckIds().has(card.deck) || mineDeckIds.has(card.deck)) continue;
     out.cards.push({ ...card });
   }
 
-  for (const review of out.reviews) pullCard(review.card);
+  for (const review of out.reviews) {
+    if (!buriedRow(review)) pullCard(review.card);
+  }
   for (const card of out.cards) pullDeck(card.deck);
 
-  const cardIds = () => new Set(out.cards.map((c) => c.id));
-  const mineCardIds = new Set(mine.cards.map((c) => c.id));
-  const theirCardIds = new Set(theirs.cards.map((c) => c.id));
+  const cardIds = () => new Set(out.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
+  const mineCardIds = new Set(mine.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
+  const theirCardIds = new Set(theirs.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
   for (const [id, review] of mineReviews) {
-    if (out.reviews.some((r) => r.id === id) || theirReviews.has(id)) continue;
+    if (buriedRow(review) || out.reviews.some((r) => r.id === id) || theirReviews.has(id)) continue;
     if (!cardIds().has(review.card) || theirCardIds.has(review.card)) continue;
     out.reviews.push({ ...review });
   }
   for (const [id, review] of theirReviews) {
-    if (out.reviews.some((r) => r.id === id) || mineReviews.has(id)) continue;
+    if (buriedRow(review) || out.reviews.some((r) => r.id === id) || mineReviews.has(id)) continue;
     if (!cardIds().has(review.card) || mineCardIds.has(review.card)) continue;
     out.reviews.push({ ...review });
   }
@@ -405,7 +456,7 @@ export function mergeCards(base: CardsData | null, mine: CardsData, theirs: Card
       if (folder.parent && !have.has(folder.parent) && changed(baseFolders, folder)) want.add(folder.parent);
     }
     for (const id of want) {
-      const from = mineFolders.get(id) ?? theirFolders.get(id);
+      const from = [mineFolders.get(id), theirFolders.get(id)].find(live);
       if (!from || have.has(id)) continue;
       out.folders.push({ ...from });
       added = true;

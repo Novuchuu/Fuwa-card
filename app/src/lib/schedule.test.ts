@@ -17,7 +17,7 @@ const card = (id: string, both = false): Card => ({
   mod: 1
 });
 const data = (cards: Card[], reviews: Review[] = []): CardsData => ({
-  format: 5,
+  format: 6,
   folders: [],
   templates: [],
   parts: [],
