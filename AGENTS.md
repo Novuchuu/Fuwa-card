@@ -43,6 +43,18 @@ Fuwa-card/             # this repo
 
 App id `app.fuwacards`, pairing scheme `fuwacards`, dev server `http://localhost:1470` (`strictPort`). Browser dev uses `localStorage` key `fuwa-cards`; Tauri uses `state.json` in the app data dir.
 
+**Main frontend modules** (`app/src/lib/`):
+
+- `store.svelte.ts` — loads/saves via Tauri or `localStorage`, sync hooks, navigation state.
+- `cards.ts` / `tree.ts` — deck folder tree, cards, templates, media refs (synced JSON).
+- `schedule.ts` — FSRS scheduling; `cram.ts` — practice without schedule changes.
+- `browse.ts`, `hold.ts` — deck browsing, long-press menus, selection mode.
+- `template.ts`, `media.ts` — template parts, pictures/sound on cards.
+- `stamp.ts` — version stamps merged with fuwa-core sync lists (must match `LISTS` in `lib.rs`).
+- Screens: `Library.svelte`, `DeckPage.svelte`, `Study.svelte`, `Make.svelte`, `Done.svelte`, `Stats.svelte`, `Settings.svelte`, `WhatsNew.svelte`.
+
+Tests colocated as `*.test.ts` next to modules; run via `npm test`.
+
 ## Commands
 
 Run from `app/` unless noted. Install fuwa-core beside this repo first (see `.cursor/environment.json`).
