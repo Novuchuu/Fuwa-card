@@ -1,0 +1,13 @@
+---
+description: Fuwa Cards agent defaults — read AGENTS.md before exploring the repo.
+alwaysApply: true
+---
+
+- Read `AGENTS.md` at the repo root first; do not re-walk the whole tree if it already answers the question.
+- Fuwa Cards is local-first: no telemetry, cloud backends, accounts, ads, or payments; network use is device-to-device sync only.
+- Never commit, log, or create signing keys, keystores, minisign secrets, or Android keystore passwords; only `release.pub` is in git.
+- Keep storage, sync, and shared UI in sibling `fuwa-core`; do not add `p2p.rs` / `state.rs` / `mine.rs` / `backup.rs` under `app/src-tauri/src/`.
+- Before opening a PR, run `npm run verify` from `app/` (same as CI, minus fuwa-core checkout setup) when fuwa-core is present beside this repo.
+- Keep diffs small and scoped; match existing commit style (short imperative subjects, optional `feat`/`fix`/`docs` prefixes).
+- New UI must use `@fuwa/core/look/tokens.css` and check layout at 412px and desktop widths; unique CSS class names per control.
+- If you change npm scripts, CI workflow, directory layout, release steps, or guard rules, update `AGENTS.md` in the same change.
