@@ -102,4 +102,31 @@ If `SYNC_FORMAT` in `lib.rs` changes, bump it in `fuwa-syncd.rs` too; guard enfo
 
 **Gotchas:** Tauri bundles two Rust binaries — `default-run` must stay `fuwa-cards`. `build:syncd` must run before `tauri build` / `cargo check` on a clean tree (staged sidecar). Cloud CI cannot use `GITHUB_TOKEN` alone for private fuwa-core — needs `FUWA_CORE_TOKEN`. Android release signing is external. `fuwa_core::mcp` starts on desktop only (experimental local switch in Settings). R8/ProGuard: `app/src-tauri/gen/android/app/proguard-rules.pro` is mostly stock; Tauri may add `proguard-tauri.pro` at build time — do not strip fuwa-core JNI entry points.
 
+## Nix / Linux
+
+Root `flake.nix` builds a Tauri desktop package on `x86_64-linux` (NixOS and other Linux with flakes). It depends on the **[fuwa-core](https://github.com/Novuchuu/fuwa-core) flake** for the `../fuwa-core` layout, `fuwa-syncd`, and shared Tauri Linux native deps. Enable flakes (`nix-command` and `flakes` in `nix.conf`).
+
+| Flake output | Attribute | Purpose |
+|--------------|-----------|---------|
+| Package | `packages.x86_64-linux.fuwa-cards` (`default`) | Wrapped Tauri app + `fuwa-syncd-x86_64-unknown-linux-gnu` sidecar, `.desktop` entry, icons |
+| App | `apps.x86_64-linux.default` | `nix run` launcher |
+| Dev shell | `devShells.x86_64-linux.default` | Rust, Node 22, fuwa-core Tauri Linux deps |
+| Overlay | `overlays.default` | Adds `pkgs.fuwa-cards` |
+| NixOS | `nixosModules.default` | `programs.fuwa-cards.enable` (+ optional `autostart`) |
+| Home Manager | `homeManagerModules.default` | `programs.fuwa-cards.enable` (+ optional `autostart`) |
+
+```bash
+nix flake check
+nix build .#fuwa-cards
+nix run .#fuwa-cards
+```
+
+Until fuwa-core's Nix flake is on `main`, build with  
+`--override-input fuwa-core github:Novuchuu/fuwa-core/cursor/nix-linux-flake-d6fc`  
+(or the branch named in `flake.lock`).
+
+**Private `fuwa-core` input:** set `access-tokens` in `nix.settings`, e.g. `github.com=<token>` via a secret file, or use `git+ssh://git@github.com/Novuchuu/fuwa-core`.
+
+The wrapped binary sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` (blank WebKit window on some NVIDIA + Wayland setups). Updates are via Nix, not an in-app Tauri updater.
+
 When commands, paths, or CI steps change, update this file and `.cursor/rules/fuwa.mdc`.

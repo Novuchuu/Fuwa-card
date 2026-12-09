@@ -27,7 +27,7 @@ A soft, simple flashcard app in the Fuwa family. It is like Anki, but without th
 - Page alias `@fuwa/core` points at `../../fuwa-core/src`.
 - Native crate `fuwa-core` points at `../../../fuwa-core/rust`.
 - App id `app.fuwacards`. Dev server `http://localhost:1470`. Pairing scheme `fuwacards`. Data format 6, on fuwa-core 0.11.1. TCP 47325, discovery 47326.
-- Windows and Android are the app targets. This slice does not ship a settings screen or an account.
+- Windows, Android, and **Linux (Nix flake)** are supported targets. This slice does not ship a settings screen or an account.
 
 ## Working on it
 
@@ -42,3 +42,14 @@ npm run tauri dev    # the desktop app
 The saved file is `state.json` in the app's private data folder (`fuwa_core::state`). In the browser dev server the same JSON is in localStorage under `fuwa-cards`.
 
 Android APK builds need the Android SDK and a signing key that is not in git. There is no `signing/` folder in this repo.
+
+## NixOS / Linux (flake)
+
+From a checkout with flakes enabled:
+
+```bash
+nix run .#fuwa-cards
+nix build .#fuwa-cards
+```
+
+Add this repo as a flake input in your NixOS or Home Manager config and import `overlays.default` plus `nixosModules.default` or `homeManagerModules.default` to enable `programs.fuwa-cards`. The flake also pulls **[fuwa-core](https://github.com/Novuchuu/fuwa-core)**; for private GitHub access use `nix.settings.access-tokens` (`github.com=<token>`) or `git+ssh://git@github.com/Novuchuu/<repo>`. See [AGENTS.md](AGENTS.md) for flake output names and the NVIDIA/Wayland WebKit note.
