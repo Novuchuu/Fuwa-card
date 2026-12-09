@@ -36,7 +36,11 @@ fn open_backups(app: tauri::AppHandle) -> bool {
     let _ = std::fs::create_dir_all(&dir);
     #[cfg(windows)]
     let opened = std::process::Command::new("explorer.exe").arg(&dir).spawn().is_ok();
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    let opened = std::process::Command::new("xdg-open").arg(&dir).spawn().is_ok();
+    #[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
+    let opened = false;
+    #[cfg(target_os = "android")]
     let opened = false;
     opened
 }
