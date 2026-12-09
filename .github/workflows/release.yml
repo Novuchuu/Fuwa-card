@@ -84,10 +84,7 @@ jobs:
 
       - name: Lay out fuwa-core beside this repo
         shell: bash
-        run: |
-          rm -rf ../fuwa-core
-          mv fuwa-core ../fuwa-core
-          test -f ../fuwa-core/package.json
+        run: bash .github/scripts/layout-fuwa-core.sh "${{ github.workspace }}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -96,7 +93,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             app/package-lock.json
-            ../fuwa-core/package-lock.json
+            fuwa-core/package-lock.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -157,10 +154,7 @@ jobs:
           persist-credentials: false
 
       - name: Lay out fuwa-core beside this repo
-        run: |
-          rm -rf ../fuwa-core
-          mv fuwa-core ../fuwa-core
-          test -f ../fuwa-core/package.json
+        run: bash .github/scripts/layout-fuwa-core.sh "${{ github.workspace }}"
 
       - name: Require Android signing secrets
         env:
@@ -185,14 +179,7 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r27d
-          add-to-path: true
-          link-to-sdk: true
+        run: bash .github/scripts/setup-android-sdk.sh
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -201,7 +188,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             app/package-lock.json
-            ../fuwa-core/package-lock.json
+            fuwa-core/package-lock.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
