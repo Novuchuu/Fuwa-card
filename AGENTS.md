@@ -87,7 +87,7 @@ Optional smoke test after UI/save changes: `.cursor/skills/verify-fuwa-cards/` (
 - `SHA256SUMS.txt` (lowercase SHA-256, two spaces, basename per line; setup exe then apk — same as `build-all.bat`)
 - `SHA256SUMS.txt.minisig` (minisign of the sums file, checked against `app/src-tauri/release.pub`)
 
-Release notes are the matching `## <version>` section of `CHANGELOG.md` plus the standard Downloads footer (same as `fuwa-dev/tools/shared/release-notes.ps1`). The job refuses mismatched versions in `app/package.json`, `app/src-tauri/Cargo.toml`, and `tauri.conf.json`, and refuses if `v<version>` already exists. Helper scripts live under [`.github/scripts/`](.github/scripts/).
+Release notes are the matching `## <version>` section of `CHANGELOG.md` plus the standard Downloads footer (same as `fuwa-dev/tools/shared/release-notes.ps1`). The job refuses mismatched versions in `app/package.json`, `app/src-tauri/Cargo.toml`, and `tauri.conf.json`. Publishing (`dry_run: false`) refuses if `v<version>` already exists; **dry run** may rebuild an already-shipped version to verify signing. Helper scripts live under [`.github/scripts/`](.github/scripts/).
 
 | Actions secret | Role |
 |----------------|------|

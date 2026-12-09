@@ -53,9 +53,12 @@ jobs:
           echo "setup_asset=${FUWA_SLUG}-${VERSION}-setup.exe" >> "$GITHUB_OUTPUT"
           echo "apk_asset=${FUWA_SLUG}-${VERSION}.apk" >> "$GITHUB_OUTPUT"
 
-          if gh release view "v${VERSION}" --repo "${FUWA_GH_REPO}" >/dev/null 2>&1; then
+          if [[ "${DRY_RUN}" != "true" ]] && gh release view "v${VERSION}" --repo "${FUWA_GH_REPO}" >/dev/null 2>&1; then
             echo "::error::GitHub release v${VERSION} already exists. Bump the version first."
             exit 1
+          fi
+          if [[ "${DRY_RUN}" == "true" ]] && gh release view "v${VERSION}" --repo "${FUWA_GH_REPO}" >/dev/null 2>&1; then
+            echo "Note: v${VERSION} is already published; dry run will rebuild artifacts only."
           fi
 
           NOTES="/tmp/release-notes-check.md"
