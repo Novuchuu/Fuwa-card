@@ -191,21 +191,31 @@ pub fn sync_offer_cancel() {
     }
 }
 
+#[derive(serde::Deserialize)]
+struct MeInfo {
+    version: String,
+    format: u64,
+    app_id: String,
+}
+
 #[derive(serde::Serialize)]
 pub struct Me {
     id: String,
     name: String,
-    version: &'static str,
+    version: String,
     format: u64,
+    app_id: String,
 }
 
 #[tauri::command(async)]
 pub fn sync_me(app: AppHandle) -> Result<Me, String> {
+    let info: MeInfo = serde_json::from_value(fuwa_core::sync_me_info()).map_err(|e| e.to_string())?;
     Ok(Me {
         id: p2p::keys(&sync_dir(&app)?)?.id(),
         name: my_name(),
-        version: fuwa_core::app().version,
-        format: fuwa_core::app().format,
+        version: info.version,
+        format: info.format,
+        app_id: info.app_id,
     })
 }
 

@@ -193,6 +193,7 @@ export async function answer(cardId: string, side: Side, rating: Grade, at = Dat
 
 export const S = createSync<CardsData>({
   appName: 'Fuwa Cards',
+  appSlug: 'fuwa-cards',
   synced: snapshot,
   clean: parseCards,
   merge: mergeCards,

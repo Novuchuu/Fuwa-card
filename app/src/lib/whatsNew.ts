@@ -10,6 +10,14 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.6.3',
+    items: [
+      { icon: '🌙', title: 'Sync while away', text: 'Background sync works in release builds on Android, not only while debugging.' },
+      { icon: '🔄', title: 'Same app only', text: 'A “newer version” notice compares Fuwa Cards on each device, not another Fuwa app.' },
+      { icon: '📱', title: 'One listing per device', text: 'The paired list no longer shows the same phone or computer twice.' }
+    ]
+  },
+  {
     v: '0.6.2',
     items: [
       { icon: '📱', title: 'Stays open', text: 'The app no longer closes right after it opens on Android.' }
