@@ -7,7 +7,6 @@ on:
         description: Upload workflow artifacts only; do not publish a GitHub release
         type: boolean
         default: true
-
 permissions:
   contents: read
 
@@ -84,10 +83,7 @@ jobs:
 
       - name: Lay out fuwa-core beside this repo
         shell: bash
-        run: |
-          rm -rf ../fuwa-core
-          mv fuwa-core ../fuwa-core
-          test -f ../fuwa-core/package.json
+        run: bash .github/scripts/layout-fuwa-core.sh "${{ github.workspace }}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -96,7 +92,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             app/package-lock.json
-            ../fuwa-core/package-lock.json
+            fuwa-core/package-lock.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -157,10 +153,7 @@ jobs:
           persist-credentials: false
 
       - name: Lay out fuwa-core beside this repo
-        run: |
-          rm -rf ../fuwa-core
-          mv fuwa-core ../fuwa-core
-          test -f ../fuwa-core/package.json
+        run: bash .github/scripts/layout-fuwa-core.sh "${{ github.workspace }}"
 
       - name: Require Android signing secrets
         env:
@@ -185,14 +178,21 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: bash .github/scripts/setup-android-sdk.sh
 
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r27d
-          add-to-path: true
-          link-to-sdk: true
+      - name: Install Linux host deps for build:syncd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev \
+            libxdo-dev \
+            build-essential \
+            pkg-config \
+            file
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -201,7 +201,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             app/package-lock.json
-            ../fuwa-core/package-lock.json
+            fuwa-core/package-lock.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -337,10 +337,7 @@ jobs:
           cp "artifacts/windows-installer/${SETUP_ASSET}" "${REL}/"
           cp "artifacts/android-apk/${APK_ASSET}" "${REL}/"
 
-          {
-            sha256sum "${REL}/${SETUP_ASSET}" | awk '{print $1 "  " $2}'
-            sha256sum "${REL}/${APK_ASSET}" | awk '{print $1 "  " $2}'
-          } > "${REL}/SHA256SUMS.txt"
+          (cd "${REL}" && sha256sum "${SETUP_ASSET}" "${APK_ASSET}") > "${REL}/SHA256SUMS.txt"
 
           if [[ -z "${MINISIGN_SECRET_KEY}" ]]; then
             echo '::error::MINISIGN_SECRET_KEY is not set on the release environment.'
