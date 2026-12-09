@@ -7,11 +7,10 @@ on:
         description: Upload workflow artifacts only; do not publish a GitHub release
         type: boolean
         default: true
-  # Temporary: branch-only dry run while workflow_dispatch token is unavailable to the agent. Remove before merge.
+  # Agent-only: remove this push trigger before merging the PR.
   push:
     branches:
       - cursor/fix-release-workflow-b749
-
 permissions:
   contents: read
 
@@ -342,10 +341,7 @@ jobs:
           cp "artifacts/windows-installer/${SETUP_ASSET}" "${REL}/"
           cp "artifacts/android-apk/${APK_ASSET}" "${REL}/"
 
-          {
-            sha256sum "${REL}/${SETUP_ASSET}" | awk '{print $1 "  " $2}'
-            sha256sum "${REL}/${APK_ASSET}" | awk '{print $1 "  " $2}'
-          } > "${REL}/SHA256SUMS.txt"
+          (cd "${REL}" && sha256sum "${SETUP_ASSET}" "${APK_ASSET}") > "${REL}/SHA256SUMS.txt"
 
           if [[ -z "${MINISIGN_SECRET_KEY}" ]]; then
             echo '::error::MINISIGN_SECRET_KEY is not set on the release environment.'
