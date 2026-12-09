@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 (9 December 2026)
+
+- Background sync works in release builds on Android. R8 no longer strips the fuwa-core helper that Rust calls over JNI.
+- Sync version notices only compare paired devices running Fuwa Cards. A Focus install on the same phone no longer looks like a newer Cards build.
+- The paired-device list no longer shows duplicates for the same phone or computer.
+
 ## 0.6.2 (6 December 2026)
 
 - Fixed the app closing right after it opens on Android.

@@ -19,3 +19,14 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# fuwa-core background sync (compiled in from the sibling checkout). Rust looks up static
+# methods on BackgroundSync over JNI; the manifest registers BackgroundSync$Tick.
+-keep class app.fuwa.core.BackgroundSync {
+    <init>();
+    public static <methods>;
+}
+-keep class app.fuwa.core.BackgroundSync$Tick {
+    <init>();
+    public void onReceive(android.content.Context, android.content.Intent);
+}
