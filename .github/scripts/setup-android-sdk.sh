@@ -71,7 +71,7 @@ accept_licenses "${SDKMANAGER}"
 
 PACKAGES=(
   "platform-tools"
-  "platforms;android-37"
+  "platforms;android-37.0"
   "build-tools;35.0.1"
   "ndk;27.3.13750724"
   "cmake;3.22.1"
@@ -79,9 +79,9 @@ PACKAGES=(
 
 if ! run_install "${SDKMANAGER}" "${PACKAGES[@]}"; then
   echo '::group::Available Android platforms (sdkmanager --list excerpt)'
-  "${SDKMANAGER}" --list 2>&1 | grep -E 'platforms;android-[0-9]+' | tail -20 || true
+  "${SDKMANAGER}" --list 2>&1 | grep -E 'platforms;android-' | tail -20 || true
   echo '::endgroup::'
-  echo '::error::Could not install required Android SDK packages (need platforms;android-37 for compileSdk 37).'
+  echo '::error::Could not install required Android SDK packages (need an API 37 platform for compileSdk 37).'
   exit 1
 fi
 
