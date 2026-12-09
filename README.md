@@ -43,6 +43,10 @@ The saved file is `state.json` in the app's private data folder (`fuwa_core::sta
 
 Android APK builds need the Android SDK and a signing key that is not in git. There is no `signing/` folder in this repo.
 
+## Releasing
+
+Ship builds from **Actions → Release** (`workflow_dispatch` on [`release.yml`](.github/workflows/release.yml)). Start with **dry run** so the workflow uploads `fuwa-cards-<version>-setup.exe`, `fuwa-cards-<version>.apk`, `SHA256SUMS.txt`, and `SHA256SUMS.txt.minisig` without creating a GitHub release. The **`release`** environment holds the Android keystore and minisign secret; the in-app updater checks those checksums and signatures the same way as a PC `make-release.bat` run. See [AGENTS.md](AGENTS.md#release) for version bumps and changelog rules.
+
 ## NixOS / Linux (flake)
 
 From a checkout with flakes enabled:

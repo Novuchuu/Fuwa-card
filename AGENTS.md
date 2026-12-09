@@ -80,12 +80,30 @@ Optional smoke test after UI/save changes: `.cursor/skills/verify-fuwa-cards/` (
 
 ## Release
 
-On Novu's Windows machine with `fuwa-dev` and signing material **not in git**:
+**GitHub Actions (preferred):** [`.github/workflows/release.yml`](.github/workflows/release.yml) is `workflow_dispatch` only. Use the **`release`** environment (secrets below). Default **`dry_run: true`** uploads the same four files as a workflow artifact; set **`dry_run: false`** to run `gh release create vX.Y.Z --target <sha>` with:
+
+- `{slug}-{version}-setup.exe` (NSIS on `windows-latest`)
+- `{slug}-{version}.apk` (signed on `ubuntu-latest`; certificate must match the latest existing release APK)
+- `SHA256SUMS.txt` (lowercase SHA-256, two spaces, basename per line; setup exe then apk — same as `build-all.bat`)
+- `SHA256SUMS.txt.minisig` (minisign of the sums file, checked against `app/src-tauri/release.pub`)
+
+Release notes are the matching `## <version>` section of `CHANGELOG.md` plus the standard Downloads footer (same as `fuwa-dev/tools/shared/release-notes.ps1`). The job refuses mismatched versions in `app/package.json`, `app/src-tauri/Cargo.toml`, and `tauri.conf.json`, and refuses if `v<version>` already exists. Helper scripts live under [`.github/scripts/`](.github/scripts/).
+
+| Actions secret | Role |
+|----------------|------|
+| `ANDROID_KEYSTORE_B64` | Base64 of `{slug}-release.keystore` |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | `fuwa` for Fuwa Cards |
+| `MINISIGN_SECRET_KEY` | Passwordless `fuwa-release.key` contents (public key is `release.pub`) |
+
+fuwa-core is checked out from public `main` (no `FUWA_CORE_TOKEN`). Updaters in fuwa-core fetch only those asset names from `https://github.com/Novuchuu/Fuwa-card/releases/download/v<version>/…` after minisign verification.
+
+**Windows + fuwa-dev (still supported):**
 
 1. Bump version with `tools/bump-version.py` (shared fuwa-dev script). Keep in sync: `app/package.json`, `app/src-tauri/Cargo.toml`, `app/src-tauri/tauri.conf.json` (and lockfiles after build).
 2. Add user-facing notes: newest entry in `app/src/lib/whatsNew.ts` (`NEWS` array; `NEWS_VERSION` follows the first entry) and a section in `CHANGELOG.md`.
-3. Commit, tag **`vX.Y.Z`** (e.g. `v0.6.2`), push tag.
-4. Run `make-release.bat` at repo root → `fuwa-dev` `make-release` builds, signs, and publishes artifacts. **`SHA256SUMS.txt`** is **minisign**-signed; only **`app/src-tauri/release.pub`** (public key) belongs in the repo.
+3. Commit and push to `main`.
+4. Run **`make-release.bat`** at repo root, or dispatch the Release workflow on `main`. **`SHA256SUMS.txt`** is **minisign**-signed; only **`app/src-tauri/release.pub`** (public key) belongs in the repo.
 5. Never commit or print private keys, keystores, keystore passwords, or `minisign` secret keys. Never create a new Android keystore in this repo. There is no `signing/` folder here.
 
 If `SYNC_FORMAT` in `lib.rs` changes, bump it in `fuwa-syncd.rs` too; guard enforces a match. Older app versions may pause sync until both devices update (see comments in `lib.rs`).
