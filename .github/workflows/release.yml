@@ -7,10 +7,6 @@ on:
         description: Upload workflow artifacts only; do not publish a GitHub release
         type: boolean
         default: true
-  # Agent-only: remove this push trigger before merging the PR.
-  push:
-    branches:
-      - cursor/fix-release-workflow-b749
 permissions:
   contents: read
 
@@ -43,7 +39,7 @@ jobs:
       - name: Record build revision
         id: meta
         env:
-          DRY_RUN: ${{ github.event_name == 'push' && 'true' || inputs.dry_run }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
           SHA="${GITHUB_SHA}"
@@ -364,7 +360,7 @@ jobs:
 
   publish:
     needs: [prepare, assemble]
-    if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.dry_run == 'false'
+    if: needs.prepare.outputs.dry_run == 'false'
     runs-on: ubuntu-latest
     environment: release
     permissions:
