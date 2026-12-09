@@ -2,8 +2,9 @@
 # Use the runner's preinstalled Android SDK; install only what Tauri/Gradle need.
 set -euo pipefail
 
-if [[ -z "${ANDROID_HOME:-}" ]]; then
-  echo '::error::ANDROID_HOME is not set on this runner.'
+ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+if [[ ! -d "${ANDROID_HOME}" ]]; then
+  echo '::error::ANDROID_HOME is not set or not found on this runner.'
   exit 1
 fi
 
@@ -25,7 +26,10 @@ if [[ -z "${SDKMANAGER}" ]]; then
 fi
 
 export ANDROID_SDK_ROOT="${ANDROID_HOME}"
-yes | "${SDKMANAGER}" --licenses >/dev/null
+# sdkmanager closes stdin early; pipefail would treat SIGPIPE from yes as failure.
+set +o pipefail
+yes | "${SDKMANAGER}" --licenses >/dev/null || true
+set -o pipefail
 
 PACKAGES=(
   "platform-tools"
