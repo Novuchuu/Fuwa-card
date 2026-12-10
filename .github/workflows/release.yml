@@ -370,7 +370,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: release-${{ needs.prepare.outputs.version }}
-          path: release
+          path: release/${{ needs.prepare.outputs.version }}
 
       - name: Publish GitHub release
         env:
