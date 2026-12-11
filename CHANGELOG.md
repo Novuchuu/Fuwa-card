@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (11 December 2026)
+
+- New card maker: a fixed portrait canvas to drag, resize, layer, align and snap parts, with typing boxes below it (#33).
+- Templates save parts and their layout for both faces plus a Both-ways default, shared across all decks. Editing a template doesn't change existing cards.
+- New part kinds: cloze and hint. Pictures from files or the camera, and audio recorded in the app.
+- The Save/Cancel bar no longer covers the fields.
+- Data format 7. Older formats still load, and cards without a layout keep the stacked look.
+
 ## 0.6.3 (9 December 2026)
 
 - Background sync works in release builds on Android. R8 no longer strips the fuwa-core helper that Rust calls over JNI.

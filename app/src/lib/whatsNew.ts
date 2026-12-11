@@ -10,6 +10,14 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.7.0',
+    items: [
+      { icon: '🎨', title: 'Lay out your cards', text: 'Drag, resize and layer parts on the card, then type in the boxes below.' },
+      { icon: '📐', title: 'Templates', text: 'Save a layout as a template and use it for new cards in any deck.' },
+      { icon: '🖼️', title: 'More part types', text: 'Add pictures from files or the camera, record audio, and use cloze and hint parts.' }
+    ]
+  },
+  {
     v: '0.6.3',
     items: [
       { icon: '🌙', title: 'Sync while away', text: 'Background sync works in release builds on Android, not only while debugging.' },
