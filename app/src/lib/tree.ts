@@ -106,7 +106,26 @@ export function addDeck(data: CardsData, folder: string, name: string, id: strin
   const trimmed = requireName(name);
   const deck = edit({ id, name: trimmed, folder, template: made.template.id, mod: 0 }, { name: trimmed, folder, template: made.template.id }, now);
   const template = edit({ ...made.template, mod: 0 }, { name: made.template.name }, now);
-  const parts = made.parts.map((part) => edit({ ...part, mod: 0 }, { template: part.template, name: part.name, kind: part.kind, side: part.side, x: part.x, y: part.y, w: part.w, h: part.h }, now));
+  const parts = made.parts.map((part) =>
+    edit(
+      { ...part, mod: 0 },
+      {
+        template: part.template,
+        card: part.card,
+        name: part.name,
+        kind: part.kind,
+        side: part.side,
+        x: part.x,
+        y: part.y,
+        w: part.w,
+        h: part.h,
+        z: part.z,
+        align: part.align,
+        scale: part.scale
+      },
+      now
+    )
+  );
   return { ...data, templates: [...data.templates, template], parts: [...data.parts, ...parts], decks: [...data.decks, deck] };
 }
 
@@ -164,15 +183,28 @@ function copyDeck(
     map.set(p.id, pid);
     return born({ ...p, id: pid, template: templateId }, now);
   });
-  const template = templateId ? born({ id: templateId, name: data.templates.find((t) => t.id === deck.template)?.name || 'Basic', mod: now }, now) : null;
+  const sourceTpl = data.templates.find((t) => t.id === deck.template);
+  const template = templateId
+    ? born({ id: templateId, name: sourceTpl?.name || 'Basic', both: sourceTpl?.both === true, mod: now }, now)
+    : null;
   return {
     deck: born({ id, name: deck.name, folder, template: templateId, mod: now }, now),
     cards: data.cards
       .filter((c) => c.deck === deck.id && !buriedRow(c))
       .map((c) => {
+        const cid = idFn();
+        const ownMap = new Map<string, string>();
+        const owned = data.parts.filter((p) => p.card === c.id && !buriedRow(p));
+        for (const part of owned) {
+          const pid = idFn();
+          ownMap.set(part.id, pid);
+          parts.push(born({ ...part, id: pid, card: cid, template: '', mod: now }, now));
+        }
         const values: Record<string, string> = {};
-        for (const [key, value] of Object.entries(c.values || {})) values[map.get(key) || key] = value;
-        return born({ ...c, id: idFn(), deck: id, template: templateId || c.template, values }, now);
+        for (const [key, value] of Object.entries(c.values || {})) {
+          values[ownMap.get(key) ?? map.get(key) ?? key] = value;
+        }
+        return born({ ...c, id: cid, deck: id, template: templateId || c.template, values }, now);
       }),
     template,
     parts
@@ -231,13 +263,18 @@ export function removeItems(data: CardsData, folderIds: string[], deckIds: strin
   const liveCards = data.cards.filter((c) => !dropCard(c) && !buriedRow(c));
   const cardIds = new Set(liveCards.map((c) => c.id));
   const liveDecks = data.decks.filter((d) => !buriedRow(d) && !goneDecks.has(d.id));
-  const used = new Set([...liveDecks.map((d) => d.template), ...liveCards.map((c) => c.template)]);
+  const liveCardIds = new Set(liveCards.map((c) => c.id));
+  const usedTemplates = new Set([...liveDecks.map((d) => d.template), ...liveCards.map((c) => c.template)]);
   return {
     ...data,
     folders: data.folders.map((f) => (goneFolders.has(f.id) && !buriedRow(f) ? gone(f) : f)),
     decks: data.decks.map((d) => (goneDecks.has(d.id) && !buriedRow(d) ? gone(d) : d)),
-    templates: data.templates.map((t) => (!used.has(t.id) && !buriedRow(t) ? gone(t) : t)),
-    parts: data.parts.map((p) => (!used.has(p.template) && !buriedRow(p) ? gone(p) : p)),
+    templates: data.templates.map((t) => (!usedTemplates.has(t.id) && !buriedRow(t) ? gone(t) : t)),
+    parts: data.parts.map((p) => {
+      if (buriedRow(p)) return p;
+      if (p.card) return liveCardIds.has(p.card) ? p : gone(p);
+      return usedTemplates.has(p.template) ? p : gone(p);
+    }),
     cards: data.cards.map((c) => (dropCard(c) ? gone(c) : c)),
     reviews: data.reviews.map((r) => (!cardIds.has(r.card) && !buriedRow(r) ? gone(r) : r))
   };
@@ -255,17 +292,45 @@ export function moveCards(data: CardsData, ids: string[], deckId: string, now: n
 export function copyCards(data: CardsData, ids: string[], deckId: string, idFn: () => string, now: number): CardsData {
   if (!data.decks.some((d) => d.id === deckId)) throw new Error('That deck is gone.');
   const chosen = new Set(ids);
+  const extraParts: CardsData['parts'] = [];
   const copies = data.cards
     .filter((c) => chosen.has(c.id) && !buriedRow(c))
-    .map((c) => born({ ...c, id: idFn(), deck: deckId }, now));
-  return { ...data, cards: [...data.cards, ...copies] };
+    .map((c) => {
+      const id = idFn();
+      const map = new Map<string, string>();
+      for (const part of data.parts.filter((p) => p.card === c.id && !buriedRow(p))) {
+        const pid = idFn();
+        map.set(part.id, pid);
+        extraParts.push(
+          born(
+            {
+              ...part,
+              id: pid,
+              card: id,
+              template: '',
+              mod: now
+            },
+            now
+          )
+        );
+      }
+      const values: Record<string, string> = {};
+      for (const [key, value] of Object.entries(c.values || {})) values[map.get(key) ?? key] = value;
+      return born({ ...c, id, deck: deckId, values }, now);
+    });
+  return { ...data, cards: [...data.cards, ...copies], parts: [...data.parts, ...extraParts] };
 }
 
 export function removeCards(data: CardsData, ids: string[]): CardsData {
   const chosen = new Set(ids);
   const cards = data.cards.map((c) => (chosen.has(c.id) && !buriedRow(c) ? gone(c) : c));
   const kept = new Set(cards.filter((c) => !buriedRow(c)).map((c) => c.id));
-  return { ...data, cards, reviews: data.reviews.map((r) => (!kept.has(r.card) && !buriedRow(r) ? gone(r) : r)) };
+  return {
+    ...data,
+    cards,
+    parts: data.parts.map((p) => (p.card && chosen.has(p.card) && !buriedRow(p) ? gone(p) : p)),
+    reviews: data.reviews.map((r) => (!kept.has(r.card) && !buriedRow(r) ? gone(r) : r))
+  };
 }
 
 export function forget(data: CardsData, ids: string[]): CardsData {

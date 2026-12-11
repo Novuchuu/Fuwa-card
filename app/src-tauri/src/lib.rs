@@ -3,10 +3,10 @@ use tauri::Manager;
 mod sync;
 
 /// The shape of the synced data (src/lib/cards.ts). Bump it when that shape changes.
-/// 6 keeps version stamps and tombstones. A device still on format 5 does not send `compat`,
-/// so that pair pauses until it updates. Saved files from formats 1–5 still open, and a row
+/// 7 adds per-card layout parts and shared template defaults. A device still on format 6 does not send `compat`,
+/// so that pair pauses until it updates. Saved files from formats 1–6 still open, and a row
 /// that only has `mod` still merges the old way.
-pub const SYNC_FORMAT: u64 = 6;
+pub const SYNC_FORMAT: u64 = 7;
 
 #[tauri::command(async)]
 fn load_state(app: tauri::AppHandle) -> Result<Option<String>, String> {

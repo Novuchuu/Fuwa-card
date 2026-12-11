@@ -112,7 +112,7 @@ If `SYNC_FORMAT` in `lib.rs` changes, bump it in `fuwa-syncd.rs` too; guard enfo
 
 **UI (from product rules):** New screens use colours and type from `@fuwa/core/look/tokens.css` (Night Bouquet mint `--accent`, periwinkle `--mark`, Shippori Mincho titles, Zen Maru Gothic body). Do not invent a second palette. CSS class names are unique per role. No unstyled text. Check layout at **412px** width and at desktop width before calling a screen done.
 
-**Code:** Svelte 5 runes in newer code (`$state`, etc.). Card JSON shape lives in `app/src/lib/cards.ts`; Rust `SYNC_FORMAT` must match breaking changes. FSRS via `ts-fsrs`. Prefer `@fuwa/core` for sync UI, storage, and look — do not fork those modules here.
+**Code:** Svelte 5 runes in newer code (`$state`, etc.). Card JSON shape lives in `app/src/lib/cards.ts` (currently format **7**: per-card layout parts and shared templates with a Both-ways default); Rust `SYNC_FORMAT` must match breaking changes. FSRS via `ts-fsrs`. Prefer `@fuwa/core` for sync UI, storage, and look — do not fork those modules here.
 
 **Commits / PRs:** Short imperative subjects, sometimes `feat(scope):` or `docs:`; merge PRs with descriptive titles (see `git log`). Keep diffs focused.
 

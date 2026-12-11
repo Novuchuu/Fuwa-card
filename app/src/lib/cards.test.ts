@@ -31,10 +31,40 @@ describe('saved cards', () => {
   it('reads a deck and a text card back', () => {
     const saved = data([deck('d1', 'Hiragana', '')], [card('c1', 'd1', 'あ')]);
     saved.decks[0].template = 'd1:basic';
-    saved.templates = [{ id: 'd1:basic', name: 'Basic', mod: 1 }];
+    saved.templates = [{ id: 'd1:basic', name: 'Basic', both: false, mod: 1 }];
     saved.parts = [
-      { id: 'd1:basic:f', template: 'd1:basic', name: 'Front', kind: 'text', side: 'f', x: 8, y: 30, w: 84, h: 40, mod: 1 },
-      { id: 'd1:basic:b', template: 'd1:basic', name: 'Back', kind: 'text', side: 'b', x: 8, y: 30, w: 84, h: 40, mod: 1 }
+      {
+        id: 'd1:basic:f',
+        template: 'd1:basic',
+        card: '',
+        name: 'Front',
+        kind: 'text',
+        side: 'f',
+        x: 8,
+        y: 30,
+        w: 84,
+        h: 40,
+        z: 0,
+        align: 'center',
+        scale: 1,
+        mod: 1
+      },
+      {
+        id: 'd1:basic:b',
+        template: 'd1:basic',
+        card: '',
+        name: 'Back',
+        kind: 'text',
+        side: 'b',
+        x: 8,
+        y: 30,
+        w: 84,
+        h: 40,
+        z: 0,
+        align: 'center',
+        scale: 1,
+        mod: 1
+      }
     ];
     saved.cards[0].template = 'd1:basic';
     saved.cards[0].values = { 'd1:basic:f': 'あ', 'd1:basic:b': 'answer' };
@@ -71,8 +101,8 @@ describe('saved cards', () => {
   });
 
   it('refuses a newer format', () => {
-    const raw = JSON.stringify({ format: 7, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
-    expect(() => parseCards(raw)).toThrow(/format 7/);
+    const raw = JSON.stringify({ format: 8, decks: [deck('d1', 'Hiragana')], cards: [], reviews: [] });
+    expect(() => parseCards(raw)).toThrow(/format 8/);
   });
 
   it('drops a review that is not Again or Good', () => {
@@ -207,6 +237,7 @@ describe('saved cards', () => {
     const part = (id: string, name: string): Part => ({
       id,
       template: 't',
+      card: '',
       name,
       kind: 'text',
       side: 'f',
@@ -214,10 +245,13 @@ describe('saved cards', () => {
       y: 0,
       w: 10,
       h: 10,
+      z: 0,
+      align: 'center',
+      scale: 1,
       mod: 1
     });
     const base = data([deck('d1', 'Hiragana')]);
-    base.templates = [{ id: 't', name: 'Basic', mod: 1 }];
+    base.templates = [{ id: 't', name: 'Basic', both: false, mod: 1 }];
     const mine = { ...base, parts: [part('a', 'Word')] };
     const theirs = { ...base, parts: [part('b', 'Meaning')] };
     expect(mergeCards(base, mine, theirs).parts.map((p) => p.name).sort()).toEqual(['Meaning', 'Word']);
@@ -225,13 +259,29 @@ describe('saved cards', () => {
 
   it('keeps text when a card changes to a template with the same part name', () => {
     const parts: Part[] = [
-      { id: 'a', template: 't1', name: 'Front', kind: 'text', side: 'f', x: 0, y: 0, w: 1, h: 1, mod: 1 },
-      { id: 'b', template: 't2', name: 'Front', kind: 'text', side: 'f', x: 0, y: 0, w: 1, h: 1, mod: 1 }
+      {
+        id: 'a',
+        template: 't1',
+        card: 'c',
+        name: 'Front',
+        kind: 'text',
+        side: 'f',
+        x: 0,
+        y: 0,
+        w: 1,
+        h: 1,
+        z: 0,
+        align: 'center',
+        scale: 1,
+        mod: 1
+      },
+      { id: 'b', template: 't2', card: '', name: 'Front', kind: 'text', side: 'f', x: 0, y: 0, w: 1, h: 1, z: 0, align: 'center', scale: 1, mod: 1 }
     ];
     const source = card('c', 'd1', 'hello');
     source.template = 't1';
     source.values = { a: 'hello' };
-    expect(retarget(source, parts, 't2', 2).values.b).toBe('hello');
+    const moved = retarget(source, parts, 't2', 2);
+    expect(moved.card.values[moved.parts[0].id]).toBe('hello');
   });
 
   it('does not recreate a deck from a tombstone', () => {

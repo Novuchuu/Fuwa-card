@@ -5,7 +5,7 @@ const INFO: fuwa_core::AppInfo = fuwa_core::AppInfo {
     scheme: "fuwacards",
     slug: "fuwa-cards",
     version: env!("CARGO_PKG_VERSION"),
-    format: 6, // SYNC_FORMAT in src/lib.rs
+    format: 7, // SYNC_FORMAT in src/lib.rs
     tcp_port: 47325,
     discovery_port: 47326,
 };

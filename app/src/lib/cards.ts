@@ -2,17 +2,21 @@ import { merge3, migrateMod, same, type FuwaMeta } from '@fuwa/core/merge';
 import { SYNC_LISTS, buriedRow } from './stamp';
 import { basicTemplate, stamp } from './template';
 
-/** 6 keeps version stamps and tombstones. Formats 1–5 still open. */
-export const FORMAT = 6;
+/** 7 adds per-card layout parts and shared templates with a Both-ways default. Formats 1–6 still open. */
+export const FORMAT = 7;
 
 export type Side = 'f' | 'b';
 export type Grade = 'again' | 'good';
-export type PartKind = 'text' | 'picture' | 'sound' | 'line';
+export type PartKind = 'text' | 'picture' | 'sound' | 'line' | 'cloze' | 'hint';
+export type PartAlign = 'left' | 'center' | 'right';
 
-/** A named box on a card. `x`, `y`, `w` and `h` are percentages of the card. */
+const KINDS = new Set<PartKind>(['text', 'picture', 'sound', 'line', 'cloze', 'hint']);
+
+/** A named box on a card. `x`, `y`, `w` and `h` are percentages of the card. Owned by `card` or by `template`. */
 export interface Part {
   id: string;
   template: string;
+  card: string;
   name: string;
   kind: PartKind;
   side: Side;
@@ -20,6 +24,9 @@ export interface Part {
   y: number;
   w: number;
   h: number;
+  z: number;
+  align: PartAlign;
+  scale: number;
   mod: number;
   _fuwa?: FuwaMeta;
 }
@@ -27,6 +34,7 @@ export interface Part {
 export interface Template {
   id: string;
   name: string;
+  both: boolean;
   mod: number;
   _fuwa?: FuwaMeta;
 }
@@ -151,31 +159,60 @@ function oneTemplate(v: unknown): Template | null {
   const o = record(v);
   if (!o || typeof o.id !== 'string' || !o.id) return null;
   const meta = metaOf(o);
-  if (buried(o)) return { id: o.id, name: text(o.name, 80) || ' ', ...meta };
+  const both = o.both === true;
+  if (buried(o)) return { id: o.id, name: text(o.name, 80) || ' ', both, ...meta };
   const name = text(o.name, 80);
   if (!name) return null;
-  return { id: o.id, name, ...meta };
+  return { id: o.id, name, both, ...meta };
 }
 
 function pct(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : fallback;
 }
 
+function oneAlign(v: unknown): PartAlign {
+  return v === 'left' || v === 'right' ? v : 'center';
+}
+
+function oneKind(v: unknown): PartKind {
+  return typeof v === 'string' && KINDS.has(v as PartKind) ? (v as PartKind) : 'text';
+}
+
+function oneScale(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return 1;
+  return Math.min(3, Math.max(0.5, Math.round(v * 100) / 100));
+}
+
+function oneZ(v: unknown): number {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(999, Math.round(v))) : 0;
+}
+
 function onePart(v: unknown): Part | null {
   const o = record(v);
   if (!o || typeof o.id !== 'string' || !o.id) return null;
   const meta = metaOf(o);
-  const kind = o.kind === 'text' || o.kind === 'picture' || o.kind === 'sound' || o.kind === 'line' ? o.kind : 'text';
+  const kind = oneKind(o.kind);
   const side = o.side === 'f' || o.side === 'b' ? o.side : 'f';
+  const card = ref(o.card);
+  const template = ref(o.template);
+  const layout = {
+    x: pct(o.x, 8),
+    y: pct(o.y, 30),
+    w: pct(o.w, 84),
+    h: pct(o.h, 40),
+    z: oneZ(o.z),
+    align: oneAlign(o.align),
+    scale: oneScale(o.scale)
+  };
   if (buried(o)) {
-    return { id: o.id, template: ref(o.template), name: text(o.name, 40) || ' ', kind, side, x: pct(o.x, 8), y: pct(o.y, 30), w: pct(o.w, 84), h: pct(o.h, 40), ...meta };
+    return { id: o.id, template, card, name: text(o.name, 40) || ' ', kind, side, ...layout, ...meta };
   }
-  if (typeof o.template !== 'string' || !o.template) return null;
+  if (!card && !template) return null;
   const name = text(o.name, 40);
   if (!name) return null;
-  if (o.kind !== 'text' && o.kind !== 'picture' && o.kind !== 'sound' && o.kind !== 'line') return null;
   if (o.side !== 'f' && o.side !== 'b') return null;
-  return { id: o.id, template: o.template, name, kind: o.kind, side: o.side, x: pct(o.x, 8), y: pct(o.y, 30), w: pct(o.w, 84), h: pct(o.h, 40), ...meta };
+  if (!KINDS.has(kind)) return null;
+  return { id: o.id, template, card, name, kind, side, ...layout, ...meta };
 }
 
 function valuesOf(v: unknown): Record<string, string> {
@@ -265,7 +302,7 @@ export function settle(data: CardsData): CardsData {
     format: FORMAT,
     folders: [...folders, ...tombFolders],
     templates: data.templates,
-    parts: data.parts.filter((p) => buriedRow(p) || templateIds.has(p.template)),
+    parts: data.parts.filter((p) => buriedRow(p) || templateIds.has(p.template) || (p.card && cardIds.has(p.card))),
     decks,
     cards,
     reviews: data.reviews.filter((r) => buriedRow(r) || cardIds.has(r.card)),
@@ -298,8 +335,17 @@ export function parseCards(textIn: string): CardsData {
   }
   const o = record(raw);
   if (!o) throw new Error("That isn't Fuwa Cards data.");
-  // 1 is decks and text. 2 adds the review log. 3 adds folders. 4 adds templates. 5 adds pictures and sounds. 6 keeps version stamps.
-  if (o.format !== 1 && o.format !== 2 && o.format !== 3 && o.format !== 4 && o.format !== 5 && o.format !== FORMAT) {
+  // 1 is decks and text. 2 adds the review log. 3 adds folders. 4 adds templates. 5 adds pictures and sounds.
+  // 6 keeps version stamps. 7 adds per-card layout and shared template defaults.
+  if (
+    o.format !== 1 &&
+    o.format !== 2 &&
+    o.format !== 3 &&
+    o.format !== 4 &&
+    o.format !== 5 &&
+    o.format !== 6 &&
+    o.format !== FORMAT
+  ) {
     const got = typeof o.format === 'number' ? String(o.format) : 'unknown';
     throw new Error(`This copy of Fuwa Cards uses format ${FORMAT}. That data is format ${got}.`);
   }
@@ -421,9 +467,37 @@ export function mergeCards(base: CardsData | null, mine: CardsData, theirs: Card
   }
   for (const card of out.cards) pullDeck(card.deck);
 
-  const cardIds = () => new Set(out.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
   const mineCardIds = new Set(mine.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
   const theirCardIds = new Set(theirs.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
+
+  const mineParts = index(mine.parts ?? []);
+  const theirParts = index(theirs.parts);
+  const pullOwnedPart = (id: string) => {
+    if (out.parts.some((p) => p.id === id)) return;
+    const from = [mineParts.get(id), theirParts.get(id)].find(live);
+    if (from) out.parts.push({ ...from });
+  };
+  for (const part of out.parts) {
+    if (part.card && !buriedRow(part)) pullCard(part.card);
+  }
+  for (const card of out.cards) {
+    for (const part of out.parts) {
+      if (part.card === card.id && !buriedRow(part)) pullOwnedPart(part.id);
+    }
+  }
+  const partCardIds = () => new Set(out.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
+  for (const [id, part] of mineParts) {
+    if (buriedRow(part) || out.parts.some((p) => p.id === id) || theirParts.has(id)) continue;
+    if (!part.card || !partCardIds().has(part.card) || theirCardIds.has(part.card)) continue;
+    out.parts.push({ ...part });
+  }
+  for (const [id, part] of theirParts) {
+    if (buriedRow(part) || out.parts.some((p) => p.id === id) || mineParts.has(id)) continue;
+    if (!part.card || !partCardIds().has(part.card) || mineCardIds.has(part.card)) continue;
+    out.parts.push({ ...part });
+  }
+
+  const cardIds = () => new Set(out.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
   for (const [id, review] of mineReviews) {
     if (buriedRow(review) || out.reviews.some((r) => r.id === id) || theirReviews.has(id)) continue;
     if (!cardIds().has(review.card) || theirCardIds.has(review.card)) continue;
