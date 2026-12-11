@@ -1,7 +1,7 @@
 process.env.TZ = 'America/New_York';
 
 import { describe, expect, it } from 'vitest';
-import type { Card, CardsData, Review } from './cards';
+import { FORMAT, type Card, type CardsData, type Review } from './cards';
 import { deckView, exportText, parts } from './browse';
 
 const now = new Date(2026, 11, 2, 15, 0, 0).getTime();
@@ -25,7 +25,7 @@ const review = (id: string, cardId: string, at: number): Review => ({
 });
 
 function saved(cards: Card[], reviews: Review[] = []): CardsData {
-  return { format: 6, folders: [], templates: [], parts: [], media: [], decks: [{ id: 'd', name: 'Cells', folder: '', template: '', mod: 1 }], cards, reviews };
+  return { format: FORMAT, folders: [], templates: [], parts: [], media: [], decks: [{ id: 'd', name: 'Cells', folder: '', template: '', mod: 1 }], cards, reviews };
 }
 
 describe('deck page', () => {

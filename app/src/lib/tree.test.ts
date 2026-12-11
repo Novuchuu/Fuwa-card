@@ -1,10 +1,10 @@
 import { alive } from '@fuwa/core/merge';
 import { describe, expect, it } from 'vitest';
-import type { CardsData } from './cards';
+import { FORMAT, type CardsData } from './cards';
 import { buriedRow } from './stamp';
 import { addDeck, addFolder, copyTo, decksUnder, moveTo, removeItems, rename } from './tree';
 
-const blank = (): CardsData => ({ format: 6, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [], media: [] });
+const blank = (): CardsData => ({ format: FORMAT, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [], media: [] });
 
 function ids() {
   let n = 0;

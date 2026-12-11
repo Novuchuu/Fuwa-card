@@ -2,7 +2,7 @@ process.env.TZ = 'America/New_York';
 
 import { dateOf, dayOf } from '@fuwa/core/dates';
 import { describe, expect, it } from 'vitest';
-import { mergeCards, type Card, type CardsData, type Grade, type Review, type Side } from './cards';
+import { FORMAT, mergeCards, type Card, type CardsData, type Grade, type Review, type Side } from './cards';
 import { dueIf, dueOf, lineup, recap, today } from './schedule';
 
 const deck = { id: 'd', name: 'Words', folder: '', template: '', mod: 1 };
@@ -17,7 +17,7 @@ const card = (id: string, both = false): Card => ({
   mod: 1
 });
 const data = (cards: Card[], reviews: Review[] = []): CardsData => ({
-  format: 6,
+  format: FORMAT,
   folders: [],
   templates: [],
   parts: [],

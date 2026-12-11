@@ -1,4 +1,5 @@
 import type { Card, Part } from './cards';
+import { partsForCard } from './layout';
 
 /** A picture or sound kept in the save and synced with the cards. `data` is base64. */
 export const MEDIA_MAX = 4_000_000;
@@ -12,7 +13,7 @@ export function allowedMime(kind: 'picture' | 'sound', mime: string): boolean {
 }
 
 export function hasBlank(card: Card, parts: Part[]): boolean {
-  const texts = parts.filter((p) => p.template === card.template && p.kind === 'text');
+  const texts = partsForCard(card, parts).filter((p) => p.kind === 'text' || p.kind === 'cloze');
   const values = texts.length ? texts.map((p) => card.values[p.id] || '') : [card.front, card.back];
   return values.some((v) => /\[\[[^\]]+\]\]/.test(v));
 }

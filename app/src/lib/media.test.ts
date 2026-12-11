@@ -18,7 +18,7 @@ describe('blanks and media', () => {
       ]
     });
     const out = parseCards(raw);
-    expect(out.format).toBe(6);
+    expect(out.format).toBe(7);
     expect(out.media.map((m) => m.id)).toEqual(['img:ok']);
     expect(hasBlank({ ...out.cards[0], front: '[[a]]' }, [])).toBe(true);
   });
