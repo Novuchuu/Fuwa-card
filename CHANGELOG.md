@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Linux (Nix): the flake-built app embeds the SvelteKit frontend via Tauri’s custom protocol instead of loading the dev server URL (#36).
+
 ## 0.7.0 (11 December 2026)
 
 - New card maker: a fixed portrait canvas to drag, resize, layer, align and snap parts, with typing boxes below it (#33).

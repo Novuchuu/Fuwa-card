@@ -110,3 +110,15 @@ jobs:
         run: |
           cargo +stable test --lib release_key::a_checksum_signed_by_a_different_key_is_refused -- --exact | tee /tmp/key-test.txt
           grep -q "1 passed" /tmp/key-test.txt
+
+  nix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v19
+
+      - name: Flake check (package + embedded frontend)
+        run: nix flake check -L --no-write-lock-file
