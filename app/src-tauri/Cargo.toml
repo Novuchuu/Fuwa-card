@@ -7,6 +7,10 @@ description = "A soft flashcard app"
 authors = ["Novuchuu"]
 edition = "2024"
 
+[features]
+# Nix / `cargo tauri build` pass `--features custom-protocol`; dev `cargo run` keeps devUrl.
+custom-protocol = ["tauri/custom-protocol"]
+
 [lib]
 # The `_lib` suffix keeps the lib name apart from the bin name (a Windows quirk).
 name = "fuwa_cards_lib"
