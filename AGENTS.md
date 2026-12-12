@@ -18,6 +18,7 @@ Fuwa-card/             # this repo
 
 | Path | Role |
 |------|------|
+| `nix/package.nix` | Linux/NixOS package (`cargo-tauri.hook`, embedded SvelteKit build) |
 | `app/` | All shipped code: SvelteKit UI + Tauri shell |
 | `app/src/routes/` | Single-page shell (`+page.svelte` routes views in-app) |
 | `app/src/lib/` | Cards data model (`cards.ts`), FSRS (`schedule.ts`), screens (`Library`, `Study`, `Make`, …), `whatsNew.ts` |
@@ -74,7 +75,7 @@ Run from `app/` unless noted. Install fuwa-core beside this repo first (see `.cu
 | `build-all.bat` (repo root, Windows + fuwa-dev) | Desktop + Android release pipeline |
 | `build-apk.bat` (repo root) | Android APK via fuwa-dev; requires SDK and a keystore **outside git** |
 
-**CI** (`.github/workflows/ci.yml`, Ubuntu): checks out `Novuchuu/fuwa-core` with secret `FUWA_CORE_TOKEN`, moves it to `../fuwa-core`, then runs **`npm run verify`**, **`npm run build:syncd`**, **`cargo check`** in `app/src-tauri`, and one Rust test that wrong minisign keys are rejected. CI does not build installers or APKs.
+**CI** (`.github/workflows/ci.yml`, Ubuntu): the **`check`** job checks out `Novuchuu/fuwa-core` with secret `FUWA_CORE_TOKEN`, moves it to `../fuwa-core`, then runs **`npm run verify`**, **`npm run build:syncd`**, **`cargo check`** in `app/src-tauri`, and one Rust test that wrong minisign keys are rejected. The **`nix`** job runs **`nix flake check`** (Linux package via `cargo-tauri.hook`, embedded-frontend check, xvfb smoke). CI does not build installers or APKs.
 
 Optional smoke test after UI/save changes: `.cursor/skills/verify-fuwa-cards/` (`verify.mjs launch` / `drive`).
 
@@ -127,6 +128,7 @@ Root `flake.nix` builds a Tauri desktop package on `x86_64-linux` (NixOS and oth
 | Flake output | Attribute | Purpose |
 |--------------|-----------|---------|
 | Package | `packages.x86_64-linux.fuwa-cards` (`default`) | Wrapped Tauri app + `fuwa-syncd-x86_64-unknown-linux-gnu` sidecar, `.desktop` entry, icons |
+| Checks | `checks.x86_64-linux.embedded-frontend`, `.smoke` | Embedded static frontend (no dev URL); headless xvfb launch |
 | App | `apps.x86_64-linux.default` | `nix run` launcher |
 | Dev shell | `devShells.x86_64-linux.default` | Rust, Node 22, fuwa-core Tauri Linux deps |
 | Overlay | `overlays.default` | Adds `pkgs.fuwa-cards` |

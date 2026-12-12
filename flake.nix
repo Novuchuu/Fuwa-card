@@ -14,137 +14,28 @@
           inherit system;
           config.allowUnfree = false;
         };
-        lib = pkgs.lib;
-        rustPlatform = pkgs.rustPlatform;
-        stdenv = pkgs.stdenv;
 
         fuwaLib = fuwa-core.lib.${system};
         tauriDeps = fuwaLib.tauriLinuxDeps pkgs;
 
-        version =
-          (builtins.fromJSON (builtins.readFile ./app/package.json)).version;
-
-        rustcHost = stdenv.hostPlatform.rust.rustcTarget;
-
-        # Repo tree without build outputs (fuwa-core is supplied separately as a sibling).
-        appTreeFilter = path: type:
-          let
-            p = toString path;
-            base = baseNameOf p;
-          in
-            base != "node_modules"
-            && base != "build"
-            && base != ".git"
-            && base != "result"
-            && base != "target"
-            && !lib.hasSuffix ".nix~" p;
-
-        appSrc = lib.cleanSourceWith {
-          src = ./.;
-          filter = appTreeFilter;
-        };
-
-        npmSrc = lib.cleanSourceWith {
-          src = ./app;
-          filter = appTreeFilter;
-        };
-
-        npmDeps = pkgs.fetchNpmDeps {
-          src = npmSrc;
-          npmRoot = ".";
-          hash = "sha256-/RIhZhTcUud2nS+GjntKF4Mh2Qv0VSxhxuetceXz9dI=";
-        };
-
-        layoutSrc = pkgs.runCommand "fuwa-cards-layout-src" { } ''
-          mkdir -p "$out/Fuwa-card" "$out/fuwa-core"
-          cp -r ${appSrc}/* "$out/Fuwa-card/"
-          cp -r ${fuwaLib.flakeSource}/* "$out/fuwa-core/"
-        '';
-
-        fuwa-syncd = fuwa-core.packages.${system}.fuwa-syncd;
-
-        fuwa-cards = rustPlatform.buildRustPackage {
-          pname = "fuwa-cards";
-          inherit version;
-          src = layoutSrc;
-
-          cargoRoot = "Fuwa-card/app/src-tauri";
-          cargoLock.lockFile = ./app/src-tauri/Cargo.lock;
-
-          nativeBuildInputs = with pkgs; [
-            nodejs_22
-            npmHooks.npmConfigHook
-            pkg-config
-            installShellFiles
-            makeWrapper
-          ] ++ tauriDeps;
-
-          buildInputs = with pkgs; [
-            openssl
-          ] ++ tauriDeps;
-
-          inherit npmDeps;
-
-          npmRoot = "Fuwa-card/app";
-          npmPrefix = "Fuwa-card/app";
-
-          cargoBuildFlags = [ "-p" "fuwa-cards" "--bin" "fuwa-cards" ];
-          cargoInstallFlags = [ "--bin" "fuwa-cards" ];
-
-          preBuild = ''
-            cd Fuwa-card/app
-            export npm_config_cache="$TMPDIR/.npm"
-            npm run build
-            cd src-tauri
-            mkdir -p binaries
-            install -Dm755 ${fuwa-syncd}/bin/fuwa-syncd "binaries/fuwa-syncd-${rustcHost}"
-          '';
-
-          # buildRustPackage runs cargo in cargoRoot after preBuild.
-          doCheck = false;
-          postInstall = ''
-            mv $out/bin/fuwa-cards $out/bin/.fuwa-cards-unwrapped
-
-            rm -f $out/bin/fuwa-syncd
-            install -Dm755 ${fuwa-syncd}/bin/fuwa-syncd \
-              $out/bin/fuwa-syncd-${rustcHost}
-
-            # Launcher env for Wayland + NVIDIA WebKit (Tauri uses WebKitGTK).
-            makeWrapper $out/bin/.fuwa-cards-unwrapped $out/bin/fuwa-cards \
-              --set WEBKIT_DISABLE_DMABUF_RENDERER 1 \
-              --prefix PATH : "$out/bin" \
-              --prefix GSETTINGS_SCHEMA_DIR : "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas" \
-              --suffix XDG_DATA_DIRS : "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:${pkgs.adwaita-icon-theme}/share:${pkgs.gtk3}/share"
-
-            install -Dm644 ${./app/src-tauri/icons/128x128.png} \
-              $out/share/icons/hicolor/128x128/apps/fuwa-cards.png
-            install -Dm644 ${./app/src-tauri/icons/32x32.png} \
-              $out/share/icons/hicolor/32x32/apps/fuwa-cards.png
-
-            install -Dm644 /dev/stdin $out/share/applications/fuwa-cards.desktop <<EOF
-            [Desktop Entry]
-            Type=Application
-            Name=Fuwa Cards
-            Comment=A soft flashcard app
-            Exec=fuwa-cards
-            Icon=fuwa-cards
-            Categories=Education;
-            StartupWMClass=Fuwa Cards
-            EOF
-          '';
-
-          meta = with lib; {
-            description = "Local-first anime-styled flashcard app";
-            homepage = "https://github.com/Novuchuu/Fuwa-card";
-            license = licenses.mit;
-            platforms = [ "x86_64-linux" ];
-            mainProgram = "fuwa-cards";
-          };
+        fuwa-cards = pkgs.callPackage ./nix/package.nix {
+          fuwaCoreLib = fuwaLib;
+          fuwa-syncd = fuwa-core.packages.${system}.fuwa-syncd;
         };
       in {
         packages = {
           inherit fuwa-cards;
           default = fuwa-cards;
+        };
+
+        checks = {
+          default = fuwa-cards;
+          embedded-frontend = import ./nix/check-embedded-frontend.nix {
+            inherit pkgs fuwa-cards;
+          };
+          smoke = import ./nix/smoke.nix {
+            inherit pkgs fuwa-cards;
+          };
         };
 
         apps.default = {
@@ -159,6 +50,7 @@
             rustfmt
             clippy
             nodejs_22
+            cargo-tauri
             xvfb-run
           ] ++ tauriDeps;
 
@@ -172,7 +64,14 @@
       })
     // {
       overlays.default = final: prev: {
-        fuwa-cards = self.packages.x86_64-linux.fuwa-cards;
+        fuwa-cards =
+          let
+            system = final.stdenv.hostPlatform.system;
+          in
+          final.callPackage ./nix/package.nix {
+            fuwaCoreLib = fuwa-core.lib.${system};
+            fuwa-syncd = fuwa-core.packages.${system}.fuwa-syncd;
+          };
       };
 
       nixosModules.default = { config, lib, pkgs, ... }: let
