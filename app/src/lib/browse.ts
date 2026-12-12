@@ -1,4 +1,5 @@
 import type { Card, CardsData } from './cards';
+import { serializeCards } from './textImport';
 import { dueOf, today } from './schedule';
 import { dayOf, daysBetween } from '@fuwa/core/dates';
 
@@ -116,6 +117,7 @@ export function dueTag(due: number, now: number): string {
   return new Date(due).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-export function exportText(cards: Card[]): string {
-  return cards.map((c) => `${c.front}\n${c.back}`).join('\n\n');
+export function exportText(cards: Card[], parts: CardsData['parts'] = []): string {
+  if (!cards.length) return '';
+  return serializeCards(cards, parts);
 }

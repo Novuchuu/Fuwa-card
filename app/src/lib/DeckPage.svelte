@@ -6,6 +6,7 @@
   import { C, changeDirection, deleteCards, duplicateCards, relocateCards, startOver, useTemplate } from './store.svelte';
   import { deckPlaces } from './tree';
   import SelectDock from './SelectDock.svelte';
+  import DeckImport from './DeckImport.svelte';
 
   let {
     deckId,
@@ -15,7 +16,8 @@
     onback,
     onnew,
     oncram,
-    onstudy
+    onstudy,
+    onnotice
   }: {
     deckId: string;
     now: number;
@@ -25,6 +27,7 @@
     onnew: () => void;
     oncram: (ids: string[]) => void;
     onstudy: () => void;
+    onnotice?: (text: string) => void;
   } = $props();
 
   let query = $state('');
@@ -37,6 +40,7 @@
   let templating = $state(false);
   let err = $state('');
   let seen = $state('');
+  let importing = $state(false);
 
   const deck = $derived(C.decks.find((d) => d.id === deckId));
   const view = $derived(deckView(C, deckId, now, chip, query));
@@ -109,7 +113,7 @@
       const card = C.cards.find((c) => c.id === id);
       return card ? [card] : [];
     });
-    const blob = new Blob([exportText(cards)], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([exportText(cards, C.parts)], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const safe = (deck?.name ?? 'cards').replace(/[^\w\- ]+/g, '').trim() || 'cards';
@@ -160,6 +164,7 @@
       <button type="button" class="nav" aria-label="Back" onclick={onback}>‹</button>
       <h2 class="grow">{deck?.name}</h2>
       <button type="button" class="btn quiet" onclick={onsync}>Sync</button>
+      <button type="button" class="btn quiet" onclick={() => (importing = true)}>Import</button>
       <button type="button" class="icon" aria-label="New card" onclick={onnew}>+</button>
     </div>
   {/if}
@@ -269,6 +274,13 @@
     </button>
   {/each}
 </Sheet>
+
+<DeckImport
+  bind:open={importing}
+  {deckId}
+  deckName={deck?.name ?? ''}
+  ondone={(n) => onnotice?.(n === 1 ? '1 card added' : `${n} cards added`)}
+/>
 
 {#if asking}
   <div class="dim" role="presentation" onclick={() => (asking = false)}></div>

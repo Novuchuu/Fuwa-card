@@ -58,6 +58,6 @@ describe('deck page', () => {
 
   it('writes the selected cards as plain text', () => {
     const data = saved([card('a', 'cat', 'a small animal', 1)]);
-    expect(exportText(data.cards)).toBe('cat\na small animal');
+    expect(exportText(data.cards)).toBe('Q: cat\nA: a small animal');
   });
 });
