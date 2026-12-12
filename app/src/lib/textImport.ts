@@ -164,7 +164,12 @@ export function isDuplicateFront(front: string, existing: Card[]): boolean {
 }
 
 function hasCloze(text: string): boolean {
-  return /\{\{c\d+::/.test(text);
+  return /\{\{c\d+::/.test(text) || /\[\[[^\]]+\]\]/.test(text);
+}
+
+/** Map Anki-style cloze to Fuwa [[blank]] syntax used at study time. */
+export function normalizeClozeText(text: string): string {
+  return text.replace(/\{\{c\d+::([^}]+)\}\}/gi, '[[$1]]');
 }
 
 function partKind(text: string, fallback: 'text' | 'hint'): Part['kind'] {
@@ -183,7 +188,7 @@ export function materializeImport(
   const add = (side: Side, name: string, kind: Part['kind'], text: string, indexOnSide: number) => {
     const part = defaultPart({ card: cardId }, name, kind, side, now, indexOnSide);
     parts.push(part);
-    values[part.id] = text.trim().slice(0, 4000);
+    values[part.id] = normalizeClozeText(text).trim().slice(0, 4000);
   };
   let fi = 0;
   let bi = 0;

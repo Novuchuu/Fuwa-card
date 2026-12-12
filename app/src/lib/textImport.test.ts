@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from './cards';
-import { aiImportPrompt, normalizeFront, parseImportText, serializeCard } from './textImport';
+import { aiImportPrompt, materializeImport, normalizeClozeText, normalizeFront, parseImportText, serializeCard } from './textImport';
 
 const card = (front: string): Card => ({
   id: '1',
@@ -81,6 +81,21 @@ describe('serializeCard', () => {
     const r = parseImportText(block);
     expect(r.cards[0].front).toBe('x');
     expect(r.cards[0].back).toBe('y');
+  });
+});
+
+describe('normalizeClozeText', () => {
+  it('maps Anki cloze to bracket blanks', () => {
+    expect(normalizeClozeText('{{c1::Tokyo}}')).toBe('[[Tokyo]]');
+  });
+});
+
+describe('materializeImport', () => {
+  it('stores cloze as bracket blanks', () => {
+    const { parts, values } = materializeImport('id', { front: '{{c1::cat}}', back: '', extras: [] }, 1);
+    const front = parts.find((p) => p.name === 'Front');
+    expect(values[front!.id]).toBe('[[cat]]');
+    expect(front!.kind).toBe('cloze');
   });
 });
 
