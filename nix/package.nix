@@ -118,6 +118,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   tauriBundleType = "deb";
+  cargoBuildFeatures = [ "custom-protocol" ];
 
   preFixup = ''
     gappsWrapperArgs+=(--set-default WEBKIT_DISABLE_DMABUF_RENDERER 1)
