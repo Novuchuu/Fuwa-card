@@ -81,7 +81,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoLock.lockFile = "${repo}/app/src-tauri/Cargo.lock";
   inherit npmDeps;
-  npmRoot = "fuwa-card/app";
+  # sourceRoot is fuwa-card/app; npmConfigHook pushd's npmRoot from that directory.
+  npmRoot = ".";
 
   cargoRoot = "src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
