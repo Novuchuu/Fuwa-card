@@ -6,6 +6,7 @@ import { today as todayDay } from '@fuwa/core/dates';
 import { emptyCards, mergeCards, newId, parseCards, type Card, type CardsData, type Deck, type Grade, type Review, type Side } from './cards';
 import { buriedRow, edit, seenDoc } from './stamp';
 import { retarget, stamp } from './template';
+import { materializeImport, type ParsedCard } from './textImport';
 import {
   addDeck as putDeck,
   addFolder as putFolder,
@@ -158,6 +159,44 @@ export async function saveCard(
     media: [...data.media, ...media.filter((m) => !known.has(m.id))]
   });
   return card;
+}
+
+export async function importCards(deckId: string, drafts: ParsedCard[]): Promise<number> {
+  const now = Date.now();
+  const deck = C.decks.find((d) => d.id === deckId);
+  if (!deck) throw new Error('That deck is gone.');
+  const templateId = deck.template;
+  let data = snapshot();
+  let added = 0;
+  for (const draft of drafts) {
+    const cardId = newId();
+    const { parts, values, both } = materializeImport(cardId, draft, now);
+    const owned = parts.map((p) => ({ ...p, card: cardId, template: '' }));
+    const drafted = stamp(
+      { id: cardId, deck: deckId, template: templateId, values, front: '', back: '', both, mod: 0 },
+      owned
+    );
+    if (!drafted.front && !drafted.back) continue;
+    const card = edit(
+      drafted,
+      { deck: deckId, template: templateId, values: drafted.values, front: drafted.front, back: drafted.back, both },
+      now
+    );
+    data = {
+      ...data,
+      parts: [
+        ...data.parts.filter((p) => p.card !== cardId),
+        ...owned.map((p) => {
+          const prev = data.parts.find((old) => old.id === p.id) ?? { ...p, mod: 0 };
+          return edit({ ...prev, ...p }, partPatch(p), now);
+        })
+      ],
+      cards: [...data.cards, card]
+    };
+    added++;
+  }
+  if (added) await commit(data);
+  return added;
 }
 
 export async function saveTemplate(

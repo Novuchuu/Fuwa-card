@@ -10,6 +10,16 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: 'Unreleased',
+    items: [
+      {
+        icon: '🤖',
+        title: 'Import from AI text',
+        text: 'Copy a prompt into any chat, paste the reply on a deck, and add cards in one step.'
+      }
+    ]
+  },
+  {
     v: '0.7.0',
     items: [
       { icon: '🎨', title: 'Lay out your cards', text: 'Drag, resize and layer parts on the card, then type in the boxes below.' },
@@ -104,8 +114,8 @@ export const NEWS: { v: string; items: NewsItem[] }[] = [
   }
 ];
 
-/** The newest version that has notes. */
-export const NEWS_VERSION = NEWS[0].v;
+/** The newest shipped version that has notes (skip `Unreleased` until a release bump). */
+export const NEWS_VERSION = NEWS.find((n) => n.v !== 'Unreleased')?.v ?? NEWS[0].v;
 
 /** This device's own key. Not written into the synced save. */
 export const NEWS_KEY = 'fuwa-cards-news';

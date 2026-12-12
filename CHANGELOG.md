@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Import cards from plain text on a deck: paste AI output or open a `.txt` file, preview, skip duplicates, and export the same format (#34).
+
 ## 0.7.0 (11 December 2026)
 
 - New card maker: a fixed portrait canvas to drag, resize, layer, align and snap parts, with typing boxes below it (#33).
