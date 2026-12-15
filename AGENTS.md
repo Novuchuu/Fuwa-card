@@ -35,7 +35,7 @@ Fuwa-card/             # this repo
 **fuwa-core dependency** (path, not vendored):
 
 - TypeScript alias `@fuwa/core` → `../../fuwa-core/src` (`app/svelte.config.js`, `vite.config.js`).
-- Rust crate `fuwa-core` → `../../../fuwa-core/rust` (`app/src-tauri/Cargo.toml`, pin matches README, e.g. `0.11.1`).
+- Rust crate `fuwa-core` → `../../../fuwa-core/rust` (`app/src-tauri/Cargo.toml`, pin matches README, e.g. `0.11.2`).
 - Shared UI (Sync page, skins, tokens), `state.json` I/O, backups, release checksum verification, sync engine.
 - Do not copy `p2p.rs`, `state.rs`, `mine.rs`, or `backup.rs` into this repo; `npm run guard` fails if those files appear under `src-tauri/src/`.
 

@@ -20,6 +20,10 @@ import {
   rename,
   toggleBoth
 } from './tree';
+import { inferOnboarded, mayPersistState } from './onboarding';
+
+/** First-run finished: allow saving. Not part of the synced decks. */
+export const onboard = $state({ done: false, mayPersist: false });
 
 export const C: CardsData = $state(emptyCards());
 export const ui = $state({ loaded: false, loadError: '' });
@@ -46,10 +50,14 @@ function show(next: CardsData) {
 
 const snapshot = (): CardsData => plain(saved);
 
-export const saver = createSaver({ key: 'fuwa-cards', serialize: () => JSON.stringify(snapshot()) });
+export const saver = createSaver({
+  key: 'fuwa-cards',
+  serialize: () => JSON.stringify({ ...snapshot(), onboarded: onboard.done })
+});
 
 /** Write now, and tell sync that something changed. */
 async function persist(): Promise<void> {
+  if (!onboard.mayPersist) return;
   saver.save();
   pushBackup(() => ({ day: todayDay(), data: JSON.stringify(snapshot()) }));
   if (!(await saver.saveNow())) throw new Error("Couldn't save.");
@@ -68,11 +76,33 @@ async function commit(next: CardsData): Promise<void> {
 export async function load(): Promise<void> {
   try {
     const text = await saver.load();
-    if (text) apply(parseCards(text));
+    if (text) {
+      let raw: unknown = null;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        raw = null;
+      }
+      onboard.done = inferOnboarded(raw);
+      onboard.mayPersist = mayPersistState(onboard.done);
+      apply(parseCards(text));
+    }
   } catch (e) {
     ui.loadError = (e as Error).message || 'The saved data could not be read.';
   }
   ui.loaded = true;
+}
+
+/** First-run finished: allow saving. */
+export async function completeOnboarding(): Promise<void> {
+  onboard.done = true;
+  onboard.mayPersist = true;
+  await persist();
+}
+
+/** Onboarding restore: load a backup into the live library (before onboarding is marked done). */
+export async function applyRestore(data: CardsData): Promise<void> {
+  apply(data);
 }
 
 export async function addFolder(parent: string, name: string): Promise<string> {
@@ -286,7 +316,7 @@ export const S = createSync<CardsData>({
   clean: parseCards,
   merge: mergeCards,
   apply,
-  saveNow: () => saver.saveNow(),
+  saveNow: () => (onboard.mayPersist ? saver.saveNow() : Promise.resolve(true)),
   onChange: (f) => saver.onChange(f),
   describe: (before, after) => {
     const had = new Set(before.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
