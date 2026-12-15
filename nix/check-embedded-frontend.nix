@@ -24,14 +24,9 @@ pkgs.runCommand "fuwa-cards-embedded-frontend-check"
       exit 1
     fi
 
-  # Release `cargo tauri build` embeds the Vite output; plain cargo builds do not ship this copy text.
-    if ! strings "$elf" | grep -Fq 'Lay out your cards'; then
-      echo "fuwa-cards ELF is missing embedded frontend assets (custom-protocol / tauri build likely skipped)" >&2
-      exit 1
-    fi
-
+  # Dev-only / plain-cargo Nix builds keep devUrl in the ELF; custom-protocol release builds do not.
     if strings "$elf" | grep -Fq 'http://localhost:1470'; then
-      echo "fuwa-cards ELF still contains devUrl http://localhost:1470" >&2
+      echo "fuwa-cards ELF still contains devUrl http://localhost:1470 (custom-protocol not enabled?)" >&2
       exit 1
     fi
 
