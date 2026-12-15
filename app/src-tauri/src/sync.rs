@@ -311,7 +311,58 @@ pub fn sync_send(merged: String) -> Result<(), String> {
 #[tauri::command(async)]
 pub fn sync_finish(app: AppHandle, merged: String, wanted: Vec<String>) -> Result<usize, String> {
     let s = session().lock().unwrap().take().ok_or("The sync was interrupted. Try again.")?;
-    p2p::finish(&sync_dir(&app)?, &media_dir(&app)?, s, &merged, &wanted)
+    let keys = media_keys(&merged, &wanted);
+    p2p::finish(&sync_dir(&app)?, &media_dir(&app)?, s, &merged, &keys)
+}
+
+fn card_media_key(s: &str) -> bool {
+    s.starts_with("img:") || s.starts_with("snd:")
+}
+
+fn push_key(keys: &mut Vec<String>, k: &str) {
+    if card_media_key(k) && !keys.iter().any(|e| e == k) {
+        keys.push(k.to_string());
+    }
+}
+
+/// Picture and sound ids in the merged library, plus any the page listed.
+fn media_keys(merged: &str, wanted: &[String]) -> Vec<String> {
+    let mut keys: Vec<String> = wanted.iter().filter(|k| card_media_key(k)).cloned().collect();
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(merged) else {
+        return keys;
+    };
+    if let Some(media) = v.get("media").and_then(|m| m.as_array()) {
+        for row in media {
+            if row.get("gone").and_then(|g| g.as_bool()) == Some(true) {
+                continue;
+            }
+            if let Some(id) = row.get("id").and_then(|x| x.as_str()) {
+                push_key(&mut keys, id);
+            }
+        }
+    }
+    if let Some(cards) = v.get("cards").and_then(|c| c.as_array()) {
+        for card in cards {
+            if card.get("gone").and_then(|g| g.as_bool()) == Some(true) {
+                continue;
+            }
+            if let Some(vals) = card.get("values").and_then(|x| x.as_object()) {
+                for val in vals.values() {
+                    if let Some(s) = val.as_str() {
+                        push_key(&mut keys, s);
+                    }
+                }
+            }
+            for field in ["front", "back"] {
+                if let Some(s) = card.get(field).and_then(|x| x.as_str()) {
+                    if card_media_key(s) {
+                        push_key(&mut keys, s);
+                    }
+                }
+            }
+        }
+    }
+    keys
 }
 
 #[tauri::command]

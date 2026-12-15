@@ -81,13 +81,14 @@ export interface Review {
   _fuwa?: FuwaMeta;
 }
 
-/** A picture or sound. `data` is base64, capped so a save stays movable between devices. */
+/** A picture or sound. Bytes live in mine/; `data` is only used while importing legacy inline saves or during sync from an older peer. */
 export interface MediaFile {
   id: string;
   mime: string;
   name: string;
   data: string;
   mod: number;
+  gone?: boolean;
   _fuwa?: FuwaMeta;
 }
 
@@ -306,7 +307,11 @@ export function settle(data: CardsData): CardsData {
     decks,
     cards,
     reviews: data.reviews.filter((r) => buriedRow(r) || cardIds.has(r.card)),
-    media: data.media.filter((m) => buriedRow(m) || (m.data.length > 0 && m.data.length <= 5_500_000))
+    media: data.media.filter(
+      (m) =>
+        buriedRow(m) ||
+        ((m.id.startsWith('img:') || m.id.startsWith('snd:')) && (!m.data || m.data.length <= 5_500_000))
+    )
   };
 }
 
@@ -398,9 +403,22 @@ function oneMedia(v: unknown): MediaFile | null {
   if (!o.id.startsWith('img:') && !o.id.startsWith('snd:')) return null;
   const meta = metaOf(o);
   if (buried(o)) return { id: o.id, mime: typeof o.mime === 'string' ? o.mime.split(';')[0].trim().toLowerCase() : '', name: text(o.name, 80) || 'file', data: '', ...meta };
-  if (typeof o.mime !== 'string' || typeof o.data !== 'string' || o.data.length > 5_500_000) return null;
+  const mime = typeof o.mime === 'string' ? o.mime.split(';')[0].trim().toLowerCase() : '';
   const name = text(o.name, 80) || 'file';
-  return { id: o.id, mime: o.mime.split(';')[0].trim().toLowerCase(), name, data: o.data, ...meta };
+  const data = typeof o.data === 'string' ? o.data : '';
+  if (data.length > 5_500_000) return null;
+  if (!mime) return null;
+  return { id: o.id, mime, name, data, ...meta };
+}
+
+/** Split legacy inline media into metadata plus raw bytes (for tests and migration). */
+export function inlineMediaBytes(m: MediaFile): Uint8Array | null {
+  if (!m.data) return null;
+  try {
+    return Uint8Array.from(atob(m.data), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
 }
 
 function index<T extends { id: string }>(list: T[] | undefined): Map<string, T> {

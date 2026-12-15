@@ -6,6 +6,7 @@
   import { applyTemplatePick, defaultPart, sortLayers } from './layout';
   import { C, saveCard, saveTemplate } from './store.svelte';
   import SoundSheet from './SoundSheet.svelte';
+  import { ensureMediaUrl, mediaSrc, putMediaBase64, putMediaFile } from './mine.svelte';
 
   let { deckId, ondone, oncancel }: { deckId: string; ondone: () => void; oncancel: () => void } = $props();
 
@@ -111,22 +112,18 @@
       err = 'That file is too big.';
       return;
     }
-    const data = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-      reader.onerror = () => reject(new Error('Could not read that file.'));
-      reader.readAsDataURL(file);
-    });
     const id = `${prefix}:${newId()}`;
     const mime = (file.type || (prefix === 'img' ? 'image/jpeg' : 'audio/mpeg')).split(';')[0];
-    files = [...files, { id, mime, name: file.name || 'file', data, mod: Date.now() }];
+    await putMediaFile(id, mime, file);
+    files = [...files, { id, mime, name: file.name || 'file', data: '', mod: Date.now() }];
     values = { ...values, [partId]: id };
     err = '';
   }
 
-  function useSound(file: { mime: string; name: string; data: string }) {
+  async function useSound(file: { mime: string; name: string; data: string }) {
     const id = `snd:${newId()}`;
-    files = [...files, { id, mime: file.mime, name: file.name, data: file.data, mod: Date.now() }];
+    await putMediaBase64(id, file.mime, file.data);
+    files = [...files, { id, mime: file.mime, name: file.name, data: '', mod: Date.now() }];
     values = { ...values, [soundFor]: id };
     soundFor = '';
   }
@@ -139,7 +136,9 @@
   function picUrl(partId: string): string {
     const id = values[partId];
     const file = files.find((f) => f.id === id);
-    return file && file.mime.startsWith('image/') ? `data:${file.mime};base64,${file.data}` : '';
+    if (!file || !file.mime.startsWith('image/')) return '';
+    ensureMediaUrl(file);
+    return mediaSrc(file);
   }
 
   async function save(e: SubmitEvent) {
