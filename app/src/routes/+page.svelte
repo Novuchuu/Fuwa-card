@@ -98,9 +98,15 @@
     (window as unknown as { __fuwaDue?: () => void }).__fuwaDue = () => {
       void onResume();
     };
-    void load().then(() => {
+    void load().then(async () => {
       requestAnimationFrame(() => appDrawn());
       stops.push(startCardsHub());
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        if (await invoke<boolean>('take_fuwa_study_launch')) startStudy(null);
+      } catch {
+        /* browser dev */
+      }
     });
     const checkLink = () => {
       const l = takePairLink('fuwacards');
