@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Import cards from plain text on a deck: paste AI output or open a `.txt` file, preview, skip duplicates, and export the same format (#34).
+- Linux (Nix): the flake-built app embeds the SvelteKit frontend via Tauri’s custom protocol instead of loading the dev server URL (#36).
 
 ## 0.7.0 (11 December 2026)
 
