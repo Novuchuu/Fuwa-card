@@ -1,6 +1,11 @@
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use tauri::Manager;
 
 mod sync;
+
+static STUDY_AT_LAUNCH: AtomicBool = AtomicBool::new(false);
+const STUDY_FLAG: &str = "--fuwa-study";
 
 /// The shape of the synced data (src/lib/cards.ts). Bump it when that shape changes.
 /// 7 adds per-card layout parts and shared template defaults. A device still on format 6 does not send `compat`,
@@ -243,8 +248,16 @@ pub fn run_background() -> i32 {
     })
 }
 
+#[tauri::command]
+fn take_fuwa_study_launch() -> bool {
+    STUDY_AT_LAUNCH.swap(false, Ordering::SeqCst)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if std::env::args().any(|a| a == STUDY_FLAG) {
+        STUDY_AT_LAUNCH.store(true, Ordering::SeqCst);
+    }
     fuwa_core::release::set_pubkey(include_str!("../release.pub"))
         .expect("release.pub must be the minisign public key");
     fuwa_core::configure(info());
@@ -323,7 +336,8 @@ pub fn run() {
             hub_commands_enabled,
             hub_set_commands_enabled,
             hub_seen_ids,
-            hub_seen_add
+            hub_seen_add,
+            take_fuwa_study_launch
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
