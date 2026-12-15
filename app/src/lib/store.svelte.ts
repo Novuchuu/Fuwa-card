@@ -21,6 +21,7 @@ import {
   toggleBoth
 } from './tree';
 import { inferOnboarded, mayPersistState } from './onboarding';
+import { absorbInlineMedia, migrateInlineMedia, retryMissingMedia, stripMediaBytes } from './mine.svelte';
 
 /** First-run finished: allow saving. Not part of the synced decks. */
 export const onboard = $state({ done: false, mayPersist: false });
@@ -52,7 +53,7 @@ const snapshot = (): CardsData => plain(saved);
 
 export const saver = createSaver({
   key: 'fuwa-cards',
-  serialize: () => JSON.stringify({ ...snapshot(), onboarded: onboard.done })
+  serialize: () => JSON.stringify({ ...stripMediaBytes(snapshot()), onboarded: onboard.done })
 });
 
 /** Write now, and tell sync that something changed. */
@@ -63,13 +64,18 @@ async function persist(): Promise<void> {
   if (!(await saver.saveNow())) throw new Error("Couldn't save.");
 }
 
-function apply(next: CardsData) {
+function applyLocal(next: CardsData) {
   seenDoc(next);
   show(next);
 }
 
+async function applyFull(next: CardsData) {
+  await absorbInlineMedia(next);
+  applyLocal(next);
+}
+
 async function commit(next: CardsData): Promise<void> {
-  apply(next);
+  await applyFull(next);
   await persist();
 }
 
@@ -85,7 +91,9 @@ export async function load(): Promise<void> {
       }
       onboard.done = inferOnboarded(raw);
       onboard.mayPersist = mayPersistState(onboard.done);
-      apply(parseCards(text));
+      const parsed = parseCards(text);
+      await applyFull(parsed);
+      if (onboard.mayPersist && (await migrateInlineMedia(saved))) await persist();
     }
   } catch (e) {
     ui.loadError = (e as Error).message || 'The saved data could not be read.';
@@ -102,7 +110,7 @@ export async function completeOnboarding(): Promise<void> {
 
 /** Onboarding restore: load a backup into the live library (before onboarding is marked done). */
 export async function applyRestore(data: CardsData): Promise<void> {
-  apply(data);
+  await applyFull(data);
 }
 
 export async function addFolder(parent: string, name: string): Promise<string> {
@@ -309,13 +317,15 @@ export async function answer(cardId: string, side: Side, rating: Grade, at = Dat
   await commit({ ...data, reviews: [...data.reviews, review] });
 }
 
-export const S = createSync<CardsData>({
+const engine = createSync<CardsData>({
   appName: 'Fuwa Cards',
   appSlug: 'fuwa-cards',
   synced: snapshot,
   clean: parseCards,
   merge: mergeCards,
-  apply,
+  apply: (d) => {
+    void applyFull(d);
+  },
   saveNow: () => (onboard.mayPersist ? saver.saveNow() : Promise.resolve(true)),
   onChange: (f) => saver.onChange(f),
   describe: (before, after) => {
@@ -329,6 +339,15 @@ export const S = createSync<CardsData>({
     return '';
   }
 });
+
+const syncWithInner = engine.syncWith;
+engine.syncWith = async (id) => {
+  const result = await syncWithInner(id);
+  if (result === 'done') retryMissingMedia();
+  return result;
+};
+
+export const S = engine;
 
 /** Sync with every paired device. Used when the app opens because of a wake, or when Android says a tick is due. */
 export async function syncQuietly(): Promise<void> {

@@ -1,10 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { parseCards } from './cards';
+import { inlineMediaBytes, parseCards, type MediaFile } from './cards';
 import { hasBlank, splitBlanks } from './media';
+import { stripMediaBytes } from './mine.svelte';
 
 describe('blanks and media', () => {
   it('splits a blank out of a line', () => {
     expect(splitBlanks('a [[cat]] sits')).toEqual([{ text: 'a ' }, { blank: 'cat' }, { text: ' sits' }]);
+  });
+
+  it('strips inline bytes from saved media metadata', () => {
+    const inline: MediaFile = { id: 'img:a', mime: 'image/png', name: 'a.png', data: 'aGk=', mod: 1 };
+    expect(inlineMediaBytes(inline)?.length).toBe(2);
+    const doc = stripMediaBytes({
+      format: 7,
+      folders: [],
+      templates: [],
+      parts: [],
+      decks: [],
+      cards: [],
+      reviews: [],
+      media: [inline]
+    });
+    expect(doc.media[0].data).toBe('');
+    expect(doc.media[0].id).toBe('img:a');
   });
 
   it('reads a picture from a format 4 save and drops a bad file', () => {

@@ -120,6 +120,59 @@ fn cards_data_dir() -> Option<std::path::PathBuf> {
     fuwa_core::syncd::app_data_dir("app.fuwacards")
 }
 
+fn mine_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    Ok(app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join(fuwa_core::mine::FOLDER))
+}
+
+#[tauri::command(async)]
+fn mine_list(app: tauri::AppHandle) -> Result<Vec<fuwa_core::mine::Entry>, String> {
+    fuwa_core::mine::list(&mine_dir(&app)?)
+}
+
+#[tauri::command(async)]
+fn mine_get(app: tauri::AppHandle, key: String) -> Result<tauri::ipc::Response, String> {
+    fuwa_core::mine::get(&mine_dir(&app)?, &key).map(tauri::ipc::Response::new)
+}
+
+#[tauri::command]
+async fn mine_put(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<Option<u64>, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("expected the file's bytes".into());
+    };
+    let header = |name: &str| {
+        request
+            .headers()
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("")
+            .to_string()
+    };
+    let (key, kind, bytes) = (header("x-key"), header("x-kind"), bytes.clone());
+    let dir = mine_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || -> Result<Option<u64>, String> {
+        let parent = dir.parent().unwrap_or(&dir).to_path_buf();
+        fuwa_core::mine::put(
+            &dir,
+            &key,
+            &kind,
+            &bytes,
+            fuwa_core::state::free_space(&parent),
+        )?;
+        Ok(fuwa_core::state::free_space(&parent))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command(async)]
+fn mine_del(app: tauri::AppHandle, key: String) -> Result<(), String> {
+    fuwa_core::mine::del(&mine_dir(&app)?, &key)
+}
+
 /// One quiet sync, then exit. Used for `--fuwa-background` before any window.
 pub fn run_background() -> i32 {
     fuwa_core::configure(info());
@@ -196,7 +249,11 @@ pub fn run() {
             save_state,
             save_backup,
             open_backups,
-            write_widget
+            write_widget,
+            mine_list,
+            mine_get,
+            mine_put,
+            mine_del
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

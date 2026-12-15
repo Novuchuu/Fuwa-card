@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Card, MediaFile, Part, Side } from './cards';
-  import { dataUrl, splitBlanks } from './media';
+  import { splitBlanks } from './media';
+  import { ensureMediaUrl, mediaSrc } from './mine.svelte';
   import { partsForCard, snapPct } from './layout';
 
   let {
@@ -46,6 +47,15 @@
       texts[0]?.kind === 'text'
   );
   const fileOf = (id: string) => media.find((m) => m.id === id);
+
+  $effect(() => {
+    for (const part of shown) {
+      if (part.kind !== 'picture' && part.kind !== 'sound') continue;
+      const id = card.values[part.id];
+      const file = id ? fileOf(id) : undefined;
+      if (file) ensureMediaUrl(file);
+    }
+  });
 
   function guides(except: string): number[] {
     const out = [0, 25, 50, 75, 100];
@@ -148,9 +158,9 @@
           {:else if part.kind === 'hint'}
             <span class="hinttxt">{value || (editing ? part.name : '')}</span>
           {:else if part.kind === 'picture' && file}
-            <img alt="" src={dataUrl(file.mime, file.data)} />
+            <img alt="" src={mediaSrc(file)} />
           {:else if part.kind === 'sound' && file}
-            <audio src={dataUrl(file.mime, file.data)} autoplay={play} controls></audio>
+            <audio src={mediaSrc(file)} autoplay={play} controls></audio>
           {:else if editing}
             {part.name}
           {/if}
