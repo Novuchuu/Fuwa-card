@@ -42,7 +42,7 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797326906,
+        "lastModified": 1797368557,
         "narHash": "sha256-b8fOcgyWlZIE9EVOpRupsZf+mRTbDhZq8Lc9W/K/NEc=",
         "owner": "Novuchuu",
         "repo": "fuwa-core",
