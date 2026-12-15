@@ -18,6 +18,7 @@ import {
   removeCards,
   removeItems,
   rename,
+  restoreCards,
   toggleBoth
 } from './tree';
 import { inferOnboarded, mayPersistState } from './onboarding';
@@ -62,6 +63,22 @@ async function persist(): Promise<void> {
   saver.save();
   pushBackup(() => ({ day: todayDay(), data: JSON.stringify(snapshot()) }));
   if (!(await saver.saveNow())) throw new Error("Couldn't save.");
+}
+
+/** Write now after Hub commands or other batch edits. */
+export async function saveNow(): Promise<void> {
+  if (!onboard.mayPersist) return;
+  saver.save();
+  await saver.saveNow();
+}
+
+export function onChange(fn: () => void): () => void {
+  return saver.onChange(fn);
+}
+
+/** Full document, tombstones included (Hub handlers and tests). */
+export function hubSnapshot(): CardsData {
+  return snapshot();
 }
 
 function applyLocal(next: CardsData) {
@@ -193,7 +210,7 @@ export async function saveCard(
         return edit({ ...prev, ...p }, partPatch(p), now);
       })
     ],
-    cards: [...data.cards, card],
+    cards: [...data.cards.filter((c) => c.id !== cardId), card],
     media: [...data.media, ...media.filter((m) => !known.has(m.id))]
   });
   return card;
@@ -298,6 +315,14 @@ export async function duplicateCards(ids: string[], deckId: string): Promise<voi
 
 export async function deleteCards(ids: string[]): Promise<void> {
   await commit(removeCards(snapshot(), ids));
+}
+
+export async function restoreDeletedCards(ids: string[]): Promise<void> {
+  await commit(restoreCards(snapshot(), ids, Date.now()));
+}
+
+export async function hubCommit(next: CardsData): Promise<void> {
+  await commit(next);
 }
 
 export async function startOver(ids: string[]): Promise<void> {

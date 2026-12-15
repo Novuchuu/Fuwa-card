@@ -2,7 +2,7 @@ import { alive } from '@fuwa/core/merge';
 import { describe, expect, it } from 'vitest';
 import { FORMAT, type CardsData } from './cards';
 import { buriedRow } from './stamp';
-import { addDeck, addFolder, copyTo, decksUnder, moveTo, removeItems, rename } from './tree';
+import { addDeck, addFolder, copyTo, decksUnder, moveTo, removeCards, removeItems, rename, restoreCards } from './tree';
 
 const blank = (): CardsData => ({ format: FORMAT, folders: [], templates: [], parts: [], decks: [], cards: [], reviews: [], media: [] });
 
@@ -98,5 +98,19 @@ describe('folder tree', () => {
     const data = addFolder(blank(), '', 'School', 'school', 1);
     const next = rename(data, 'school', 'Campus', 9);
     expect(next.folders[0]).toMatchObject({ name: 'Campus', parent: '', mod: 9 });
+  });
+
+  it('restores a soft-deleted card', () => {
+    let data = addDeck(blank(), '', 'Kanji', 'deck', 1);
+    data = {
+      ...data,
+      cards: [{ id: 'c1', deck: 'deck', template: data.decks[0].template, values: {}, front: 'a', back: 'b', both: false, mod: 2 }]
+    };
+    data = removeCards(data, ['c1']);
+    expect(alive(data.cards)).toHaveLength(0);
+    data = restoreCards(data, ['c1'], 8);
+    const row = data.cards.find((c) => c.id === 'c1');
+    expect(buriedRow(row!)).toBe(false);
+    expect(alive(data.cards).find((c) => c.id === 'c1')?.front).toBe('a');
   });
 });

@@ -321,15 +321,47 @@ export function copyCards(data: CardsData, ids: string[], deckId: string, idFn: 
   return { ...data, cards: [...data.cards, ...copies], parts: [...data.parts, ...extraParts] };
 }
 
+function buryCardKeepBody(c: Card, now: number): Card {
+  const tomb = gone(c, now);
+  return { ...tomb, deck: c.deck, template: c.template, values: c.values, front: c.front, back: c.back, both: c.both };
+}
+
+function buryPartKeepBody(p: CardsData['parts'][number], now: number): CardsData['parts'][number] {
+  const tomb = gone(p, now);
+  return { ...tomb, template: p.template, card: p.card, name: p.name, kind: p.kind, side: p.side, x: p.x, y: p.y, w: p.w, h: p.h, z: p.z, align: p.align, scale: p.scale };
+}
+
 export function removeCards(data: CardsData, ids: string[]): CardsData {
   const chosen = new Set(ids);
-  const cards = data.cards.map((c) => (chosen.has(c.id) && !buriedRow(c) ? gone(c) : c));
+  const now = Date.now();
+  const cards = data.cards.map((c) => (chosen.has(c.id) && !buriedRow(c) ? buryCardKeepBody(c, now) : c));
   const kept = new Set(cards.filter((c) => !buriedRow(c)).map((c) => c.id));
   return {
     ...data,
     cards,
-    parts: data.parts.map((p) => (p.card && chosen.has(p.card) && !buriedRow(p) ? gone(p) : p)),
-    reviews: data.reviews.map((r) => (!kept.has(r.card) && !buriedRow(r) ? gone(r) : r))
+    parts: data.parts.map((p) => (p.card && chosen.has(p.card) && !buriedRow(p) ? buryPartKeepBody(p, now) : p)),
+    reviews: data.reviews.map((r) => (!kept.has(r.card) && !buriedRow(r) ? gone(r, now) : r))
+  };
+}
+
+/** Undo a soft delete from the tombstone list. The restore syncs as a new edit. */
+export function restoreCards(data: CardsData, ids: string[], now: number): CardsData {
+  const chosen = new Set(ids);
+  const cards = data.cards.map((c) => {
+    if (!chosen.has(c.id) || !buriedRow(c)) return c;
+    return born(c, now);
+  });
+  return {
+    ...data,
+    cards,
+    parts: data.parts.map((p) => {
+      if (!p.card || !chosen.has(p.card) || !buriedRow(p)) return p;
+      return born(p, now);
+    }),
+    reviews: data.reviews.map((r) => {
+      if (!chosen.has(r.card) || !buriedRow(r)) return r;
+      return born(r, now);
+    }),
   };
 }
 
