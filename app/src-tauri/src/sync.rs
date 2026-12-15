@@ -159,13 +159,27 @@ fn pull_bundle_if_new(app: &AppHandle) {
 fn after_pair(app: &AppHandle) {
     register_bundle(app);
     pull_bundle_if_new(app);
+    if let Some(root) = fuwa_core::shared_folder() {
+        let _ = fuwa_core::share::ensure_background_default(&root);
+        #[cfg(target_os = "android")]
+        if fuwa_core::share::background_enabled(&root) {
+            android_background(true);
+        }
+        #[cfg(windows)]
+        refresh_windows_startup(&root);
+    }
 }
 
 pub fn start(app: &AppHandle) {
     let _ = prepare_keys(app);
     pull_bundle_if_new(app);
-    #[cfg(windows)]
     if let Some(root) = fuwa_core::shared_folder() {
+        let _ = fuwa_core::share::ensure_background_default(&root);
+        #[cfg(target_os = "android")]
+        if fuwa_core::share::background_enabled(&root) {
+            android_background(true);
+        }
+        #[cfg(windows)]
         refresh_windows_startup(&root);
     }
     let Ok(dir) = sync_dir(app) else { return };
