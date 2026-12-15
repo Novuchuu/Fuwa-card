@@ -21,6 +21,7 @@
   import Settings from '$lib/Settings.svelte';
   import { today } from '$lib/schedule';
   import { publishWidget } from '$lib/widget';
+  import { startCardsHub } from '$lib/hubRun';
 
   if (typeof matchMedia !== 'undefined') {
     const applySkin = () => {
@@ -97,7 +98,10 @@
     (window as unknown as { __fuwaDue?: () => void }).__fuwaDue = () => {
       void onResume();
     };
-    void load().then(() => requestAnimationFrame(() => appDrawn()));
+    void load().then(() => {
+      requestAnimationFrame(() => appDrawn());
+      stops.push(startCardsHub());
+    });
     const checkLink = () => {
       const l = takePairLink('fuwacards');
       if (l) pairLink = l;

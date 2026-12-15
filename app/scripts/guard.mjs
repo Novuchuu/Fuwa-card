@@ -45,7 +45,7 @@ const need = [
   [bin, 'discovery_port: 47326', 'syncd discovery port'],
   [bin, 'app_data_dir("app.fuwacards")', 'syncd identifier'],
   [bin, 'fuwa_core::syncd::run', 'syncd run'],
-  [cargo, 'version = "0.11.3"', 'fuwa-core 0.11.3'],
+  [cargo, 'version = "0.12.1"', 'fuwa-core 0.12.1'],
   [cargo, 'name = "fuwa-syncd"', 'syncd bin'],
   [conf, '"externalBin": ["binaries/fuwa-syncd"]', 'syncd sidecar'],
   [conf, 'npm run build:syncd', 'stage helper before the installer build'],
