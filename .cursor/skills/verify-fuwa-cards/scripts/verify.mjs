@@ -132,10 +132,7 @@ async function drive() {
     await page.setViewport({ width: 420, height: 844 });
     await page.goto(run.url, { waitUntil: 'networkidle0' });
     await waitText(page, 'Fuwa Cards');
-    await page.evaluate(() => {
-      const skip = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Skip');
-      if (skip) skip.click();
-    });
+    await click(page, 'Start fresh');
     await click(page, 'Add');
     await click(page, 'Deck');
     await waitText(page, 'Deck name');

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- First-run onboarding: **Start fresh**, **Restore a backup**, or **Sync from my other device** before the library opens. Sync pairs on your Wi‑Fi (the same flow as Settings) and only offers other **Fuwa Cards** devices. Nothing is written to disk until you finish, so an empty library is not duplicated on sync (#32).
 - Import cards from plain text on a deck: paste AI output or open a `.txt` file, preview, skip duplicates, and export the same format (#34).
 - Linux (Nix): the flake-built app embeds the SvelteKit frontend via Tauri’s custom protocol instead of loading the dev server URL (#36).
 

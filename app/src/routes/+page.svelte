@@ -6,7 +6,9 @@
   import PairAsk from '@fuwa/core/ui/PairAsk.svelte';
   import SyncToast from '@fuwa/core/ui/SyncToast.svelte';
   import { appDrawn, takePairLink } from '@fuwa/core/native';
-  import { C, S, load, saver, syncQuietly, ui } from '$lib/store.svelte';
+  import { C, S, load, onboard, saver, syncQuietly, ui } from '$lib/store.svelte';
+  import Onboarding from '$lib/Onboarding.svelte';
+  import { needsOnboarding } from '$lib/onboarding';
   import Make from '$lib/Make.svelte';
   import WhatsNew from '$lib/WhatsNew.svelte';
   import { NEWS_KEY, NEWS_VERSION } from '$lib/whatsNew';
@@ -51,10 +53,37 @@
     if ((view === 'deck' || view === 'new-card') && !deck) view = 'home';
   });
 
+  let cardServices = $state(false);
+  $effect(() => {
+    if (!ui.loaded || !onboard.done || cardServices) return;
+    cardServices = true;
+    let stops: (() => void)[] = [];
+    void (async () => {
+      stops.push(await S.startSyncHost());
+      stops.push(S.startAutoSync());
+      const { invoke } = await import('@tauri-apps/api/core');
+      const due = await invoke<boolean>('sync_android_due').catch(() => false);
+      if (due) {
+        try {
+          await syncQuietly();
+          await invoke('sync_android_clear_due');
+        } catch {
+          /* next resume */
+        }
+      }
+    })();
+    return () => {
+      cardServices = false;
+      stops.forEach((f) => f());
+      stops = [];
+    };
+  });
+
   onMount(() => {
     const stops: (() => void)[] = [];
     const clock = setInterval(() => (tick = Date.now()), 1000);
     const onResume = async () => {
+      if (!onboard.done) return;
       const { invoke } = await import('@tauri-apps/api/core');
       const due = await invoke<boolean>('sync_android_due').catch(() => false);
       if (!due) return;
@@ -68,13 +97,7 @@
     (window as unknown as { __fuwaDue?: () => void }).__fuwaDue = () => {
       void onResume();
     };
-    (async () => {
-      await load();
-      requestAnimationFrame(() => appDrawn());
-      stops.push(await S.startSyncHost());
-      stops.push(S.startAutoSync());
-      await onResume();
-    })();
+    void load().then(() => requestAnimationFrame(() => appDrawn()));
     const checkLink = () => {
       const l = takePairLink('fuwacards');
       if (l) pairLink = l;
@@ -144,7 +167,7 @@
   }
 
   $effect(() => {
-    if (!ui.loaded) return;
+    if (!ui.loaded || !onboard.done) return;
     const day = today(C, Date.now());
     publishWidget(`${day.now.length}\n${day.review} review · ${day.fresh} new`);
   });
@@ -159,6 +182,8 @@
     {/if}
   {:else if !ui.loaded}
     <p>Loading</p>
+  {:else if needsOnboarding(onboard.done)}
+    <Onboarding />
   {:else if ui.loadError}
     <p class="err" role="alert">{ui.loadError}</p>
   {:else if view === 'home'}
@@ -189,6 +214,6 @@
 </Sheet>
 <PairAsk s={S} bind:link={pairLink} />
 <SyncToast s={S} />
-{#if ui.loaded && !newsClosed}
+{#if ui.loaded && onboard.done && !newsClosed}
   <WhatsNew onclose={() => (newsClosed = true)} />
 {/if}
