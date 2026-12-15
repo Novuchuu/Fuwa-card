@@ -75,7 +75,7 @@ Run from `app/` unless noted. Install fuwa-core beside this repo first (see `.cu
 | `build-all.bat` (repo root, Windows + fuwa-dev) | Desktop + Android release pipeline |
 | `build-apk.bat` (repo root) | Android APK via fuwa-dev; requires SDK and a keystore **outside git** |
 
-**CI** (`.github/workflows/ci.yml`, Ubuntu): the **`check`** job checks out `Novuchuu/fuwa-core` with secret `FUWA_CORE_TOKEN`, moves it to `../fuwa-core`, then runs **`npm run verify`**, **`npm run build:syncd`**, **`cargo check`** in `app/src-tauri`, and one Rust test that wrong minisign keys are rejected. The **`nix`** job runs **`nix flake check`** (Linux package via `cargo-tauri.hook`, embedded-frontend check, xvfb smoke). CI does not build installers or APKs.
+**CI** (`.github/workflows/ci.yml`, Ubuntu): the **`check`** job checks out `Novuchuu/fuwa-core` with secret `FUWA_CORE_TOKEN`, moves it to `../fuwa-core`, then runs **`npm run verify`**, **`npm run build:syncd`**, **`cargo check`** in `app/src-tauri`, and one Rust test that wrong minisign keys are rejected. The **`nix`** job runs **`nix flake check`** (Linux package via `cargo-tauri.hook`, embedded-frontend check, package layout smoke). CI does not build installers or APKs.
 
 Optional smoke test after UI/save changes: `.cursor/skills/verify-fuwa-cards/` (`verify.mjs launch` / `drive`).
 
