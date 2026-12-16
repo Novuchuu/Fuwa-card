@@ -10,6 +10,12 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.7.4',
+    items: [
+      { icon: '🛠️', title: 'Away folder crash fixed', text: 'On Android, a problem with the away folder could close the app shortly after opening. It stays open now.' },
+    ]
+  },
+  {
     v: '0.7.3',
     items: [
       { icon: '☁️', title: 'Away folder syncs', text: 'The away folder now writes after every save and every few minutes. Pick your Drive Fuwa folder once and each app uses its own subfolder. Both devices need the same key code.' },

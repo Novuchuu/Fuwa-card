@@ -65,7 +65,7 @@ let
   npmDeps = fetchNpmDeps {
     src = npmSrc;
     npmRoot = ".";
-    hash = "sha256-BINC+f1eQaWKITy8myJYKvpudKuKwTBYrYiV5cbbxjw=";
+    hash = "sha256-tptj9Dhb8DPCG6DnK/9r1CY6w1M7MX7yltURy16MveQ=";
   };
 
   hostTriple = stdenv.hostPlatform.rust.rustcTarget;
