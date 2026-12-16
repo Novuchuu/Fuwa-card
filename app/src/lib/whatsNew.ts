@@ -10,8 +10,9 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
-    v: 'Unreleased',
+    v: '0.7.1',
     items: [
+      { icon: '🏠', title: 'Fuwa Hub', text: 'Fuwa Hub on your PC can add cards and start a review. It stays on your devices.' },
       {
         icon: '🤖',
         title: 'Import from AI text',
