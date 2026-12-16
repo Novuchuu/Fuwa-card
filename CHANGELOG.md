@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.7.1 (15 December 2026)
+
+- **Fuwa Hub.** Fuwa Hub on your PC can add cards, show what's due, and open a review (R key) through a local command inbox (fuwa-core 0.12.1). Nothing leaves your devices, and you can turn it off in Settings.
+- **Android (sideload APK only, no Play Store).** Permissions reviewed for sideloading: notifications are asked for on Android 13+, and background sync declares network-state access.
+- Background sync is on by default when you already have paired devices.
 - Card pictures and sounds live in content-addressed **mine/** files (not base64 in the library JSON). Legacy inline media migrates on load; sync with an older peer still accepts inline bytes and stores them locally. Resumable media uses fuwa-core `p2p::finish` keys.
 - First-run onboarding: **Start fresh**, **Restore a backup**, or **Sync from my other device** before the library opens. Sync pairs on your Wi‑Fi (the same flow as Settings) and only offers other **Fuwa Cards** devices. Nothing is written to disk until you finish, so an empty library is not duplicated on sync (#32).
 - Import cards from plain text on a deck: paste AI output or open a `.txt` file, preview, skip duplicates, and export the same format (#34).
