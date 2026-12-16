@@ -313,6 +313,7 @@ pub fn run() {
             sync::sync_away_key_export,
             sync::sync_away_key_import,
             sync::sync_away_snapshots,
+            sync::sync_away_foreign,
             sync::sync_android_due,
             sync::sync_android_clear_due,
             sync::sync_get_pc_update,
