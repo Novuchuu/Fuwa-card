@@ -276,6 +276,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             sync::start(app.handle());
             #[cfg(desktop)]
@@ -308,6 +309,10 @@ pub fn run() {
             sync::sync_set_away,
             sync::sync_away_collect,
             sync::sync_away_publish,
+            sync::sync_pick_away_folder,
+            sync::sync_away_key_export,
+            sync::sync_away_key_import,
+            sync::sync_away_snapshots,
             sync::sync_android_due,
             sync::sync_android_clear_due,
             sync::sync_get_pc_update,

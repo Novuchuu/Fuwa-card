@@ -26,6 +26,7 @@ serde_json = "1"
 tauri-plugin-notification = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "2"
 fuwa-core = { path = "../../../fuwa-core/rust", version = "0.12.1" }
 
 [profile.release]

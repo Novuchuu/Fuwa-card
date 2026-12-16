@@ -5,8 +5,11 @@ import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.annotation.SuppressLint
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import app.fuwa.core.AwayPicker
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import app.fuwa.core.BackgroundSync
@@ -15,6 +18,7 @@ class MainActivity : TauriActivity() {
   // Sync: many phones drop broadcasts on the Wi-Fi unless an app asks for them. While the app is open it does,
   // so other devices can find this phone (phone-to-phone sync); let go as soon as it's in the background.
   private var wifiLock: WifiManager.MulticastLock? = null
+  private var awayPicker: AwayPicker? = null
 
   override fun onResume() {
     super.onResume()
@@ -43,6 +47,7 @@ class MainActivity : TauriActivity() {
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    awayPicker = AwayPicker(this as AppCompatActivity)
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     // targetSdk 37 cannot leave edge-to-edge, and env(safe-area-inset-*) stays 0 on WebView before 144.
@@ -60,5 +65,11 @@ class MainActivity : TauriActivity() {
   override fun onPause() {
     super.onPause()
     try { wifiLock?.release() } catch (_: Exception) {}
+  }
+
+  @SuppressLint("JavascriptInterface")
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    awayPicker?.let { webView.addJavascriptInterface(it.js, "FuwaAway") }
   }
 }
