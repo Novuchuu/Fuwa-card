@@ -1,6 +1,6 @@
 {
   "name": "fuwa-cards",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "A soft flashcard app. Study text cards with Again and Good.",
   "type": "module",
   "scripts": {
