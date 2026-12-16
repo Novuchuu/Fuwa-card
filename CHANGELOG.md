@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.7.2 (15 December 2026)
+
+- **Away folder, optional and off by default.** Pick a folder, for example one in Google Drive, and your devices can sync through it when they are not on the same Wi‑Fi. Everything is encrypted on your device before it is written to the folder, so the folder only ever holds encrypted files. To add a new device, export the key code on a device that already uses the folder and enter it on the new one (core 0.12.1, fuwa-core#58).
+
 ## 0.7.1 (15 December 2026)
 
 - **Fuwa Hub.** Fuwa Hub on your PC can add cards, show what's due, and open a review (R key) through a local command inbox (fuwa-core 0.12.1). Nothing leaves your devices, and you can turn it off in Settings.
