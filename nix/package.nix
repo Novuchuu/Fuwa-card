@@ -65,7 +65,7 @@ let
   npmDeps = fetchNpmDeps {
     src = npmSrc;
     npmRoot = ".";
-    hash = "sha256-MqN93K7kSB2yJPKb7We98tsLZmOv8WQfYyemD6gFye0=";
+    hash = "sha256-ca6V4s8OkizLErxCUhJJMKXLDxDi1/FGzEeKsuOq0CY=";
   };
 
   hostTriple = stdenv.hostPlatform.rust.rustcTarget;
@@ -115,6 +115,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     host="${hostTriple}"
     mkdir -p src-tauri/binaries
     install -m755 ${fuwa-syncd}/bin/fuwa-syncd "src-tauri/binaries/fuwa-syncd-$host"
+    chmod u+w ../../fuwa-core
+    ln -sfn "$(pwd)/node_modules" ../../fuwa-core/node_modules
   '';
 
   tauriBundleType = "deb";
