@@ -493,7 +493,8 @@ pub fn sync_pick_away_folder(app: AppHandle) -> Result<Option<String>, String> {
             .file()
             .set_title("Away folder")
             .blocking_pick_folder()
-            .map(|p| p.to_string_lossy().into_owned()))
+            .and_then(|p| p.into_path().ok())
+            .map(|pb| pb.to_string_lossy().into_owned()))
     }
 }
 
