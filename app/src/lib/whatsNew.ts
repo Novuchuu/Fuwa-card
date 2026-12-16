@@ -10,6 +10,12 @@ export interface NewsItem {
 
 export const NEWS: { v: string; items: NewsItem[] }[] = [
   {
+    v: '0.7.2',
+    items: [
+      { icon: '☁️', title: 'Away folder', text: 'Optional: sync through a folder you pick, like Google Drive. Everything is encrypted before it leaves your device. Use the key code to add a new device.' },
+    ]
+  },
+  {
     v: '0.7.1',
     items: [
       { icon: '🏠', title: 'Fuwa Hub', text: 'Fuwa Hub on your PC can add cards and start a review. It stays on your devices.' },
