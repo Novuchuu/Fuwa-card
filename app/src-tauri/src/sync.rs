@@ -479,17 +479,20 @@ pub fn sync_away_publish(app: AppHandle, data: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn sync_pick_away_folder(_app: AppHandle) -> Result<Option<String>, String> {
+pub fn sync_pick_away_folder(app: AppHandle) -> Result<Option<String>, String> {
     #[cfg(any(target_os = "android", target_os = "ios"))]
     {
-        let _ = _app;
+        let _ = app;
         Err("Pick the folder from the Sync page.".into())
     }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
-        Ok(rfd::FileDialog::new()
+        use tauri_plugin_dialog::DialogExt;
+        Ok(app
+            .dialog()
+            .file()
             .set_title("Away folder")
-            .pick_folder()
+            .blocking_pick_folder()
             .map(|p| p.to_string_lossy().into_owned()))
     }
 }
