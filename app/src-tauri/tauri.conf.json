@@ -30,9 +30,7 @@
     "publisher": "Fuwa Cards",
     "shortDescription": "A soft flashcard app",
     "category": "Education",
-    "externalBin": [
-      "binaries/fuwa-syncd"
-    ],
+    "externalBin": ["binaries/fuwa-syncd"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
