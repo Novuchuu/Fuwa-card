@@ -10,7 +10,7 @@ export default defineConfig(() => ({
   plugins: [sveltekit()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
-    dedupe: ["svelte", "@tauri-apps/api", "@tauri-apps/plugin-notification", "@tauri-apps/plugin-haptics", "@tauri-apps/plugin-clipboard-manager"],
+    dedupe: ["svelte", "@tauri-apps/api", "@tauri-apps/plugin-notification", "@tauri-apps/plugin-haptics", "@tauri-apps/plugin-clipboard-manager", "@tauri-apps/plugin-dialog"],
   },
   test: {
     environment: "jsdom",
