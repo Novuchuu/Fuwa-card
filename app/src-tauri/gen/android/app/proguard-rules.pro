@@ -30,3 +30,5 @@
     <init>();
     public void onReceive(android.content.Context, android.content.Intent);
 }
+# fuwa-core away folder: Rust calls AwayFolder static methods over JNI by name; R8 must not strip or rename them.
+-keep class app.fuwa.core.AwayFolder { *; }
