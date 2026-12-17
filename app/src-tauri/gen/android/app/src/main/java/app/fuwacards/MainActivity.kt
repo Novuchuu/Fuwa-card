@@ -1,6 +1,7 @@
 package app.fuwacards
 
 import android.content.Context
+import android.content.Intent
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.view.View
@@ -10,11 +11,14 @@ import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import app.fuwa.core.AwayPicker
+import app.fuwa.core.LocalNetworkPermission
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import app.fuwa.core.BackgroundSync
 
 class MainActivity : TauriActivity() {
+  private val localNetwork = LocalNetworkPermission(this)
+
   // Sync: many phones drop broadcasts on the Wi-Fi unless an app asks for them. While the app is open it does,
   // so other devices can find this phone (phone-to-phone sync); let go as soon as it's in the background.
   private var wifiLock: WifiManager.MulticastLock? = null
@@ -50,6 +54,7 @@ class MainActivity : TauriActivity() {
     awayPicker = AwayPicker(this as AppCompatActivity)
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    PairLinks.take(intent)
     // targetSdk 37 cannot leave edge-to-edge, and env(safe-area-inset-*) stays 0 on WebView before 144.
     // Pad the page by the status bar, the gesture bar and the keyboard, so those bars do not cover it.
     val content = findViewById<View>(android.R.id.content) ?: return
@@ -62,6 +67,12 @@ class MainActivity : TauriActivity() {
     ViewCompat.requestApplyInsets(content)
   }
 
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    PairLinks.take(intent)
+  }
+
   override fun onPause() {
     super.onPause()
     try { wifiLock?.release() } catch (_: Exception) {}
@@ -70,6 +81,8 @@ class MainActivity : TauriActivity() {
   @SuppressLint("JavascriptInterface")
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    localNetwork.attach(webView)
+    webView.addJavascriptInterface(PairLinks.Bridge(this), "FuwaPair")
     awayPicker?.let { webView.addJavascriptInterface(it.js, "FuwaAway") }
   }
 }

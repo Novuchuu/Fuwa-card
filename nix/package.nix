@@ -8,8 +8,7 @@
   fuwaCoreLib,
   fuwa-syncd,
   nodejs,
-  fetchNpmDeps,
-  npmHooks,
+  importNpmLock,
   pkg-config,
   wrapGAppsHook4,
   glib-networking,
@@ -47,27 +46,6 @@ let
     tar -C "$root" -czf $out .
   '';
 
-  npmSrc = lib.cleanSourceWith {
-    src = ../app;
-    filter =
-      path: type:
-      let
-        p = toString path;
-        base = baseNameOf p;
-      in
-        base != "node_modules"
-        && base != "build"
-        && base != ".svelte-kit"
-        && base != "target"
-        && !lib.hasSuffix ".nix~" p;
-  };
-
-  npmDeps = fetchNpmDeps {
-    src = npmSrc;
-    npmRoot = ".";
-    hash = "sha256-XaLXqH2/nnIMCOad08IcGr7jRo0pSU47DV6OX3KnlxQ=";
-  };
-
   hostTriple = stdenv.hostPlatform.rust.rustcTarget;
   linuxDeps = fuwaCoreLib.tauriLinuxDeps pkgs;
 
@@ -80,9 +58,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   sourceRoot = "fuwa-card/app";
 
   cargoLock.lockFile = "${repo}/app/src-tauri/Cargo.lock";
-  inherit npmDeps;
-  # sourceRoot is fuwa-card/app; npmConfigHook pushd's npmRoot from that directory.
-  npmRoot = ".";
+  npmDeps = importNpmLock {
+    npmRoot = "${repo}/app";
+  };
 
   cargoRoot = "src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
@@ -90,7 +68,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   nativeBuildInputs = [
     cargo-tauri.hook
     nodejs
-    npmHooks.npmConfigHook
+    importNpmLock.npmConfigHook
     pkg-config
     wrapGAppsHook4
   ];
