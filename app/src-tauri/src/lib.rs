@@ -2,6 +2,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::Manager;
 
+mod files;
 mod sync;
 
 static STUDY_AT_LAUNCH: AtomicBool = AtomicBool::new(false);
@@ -36,28 +37,12 @@ fn save_backup(app: tauri::AppHandle, day: String, data: String) -> Result<(), S
 
 #[tauri::command]
 fn save_file(app: tauri::AppHandle, name: String, data: String) -> Result<String, String> {
-    let leaf = std::path::Path::new(&name)
-        .file_name()
-        .and_then(|s| s.to_str())
-        .filter(|s| !s.is_empty())
-        .unwrap_or("export.txt");
-    let safe: String = leaf
-        .chars()
-        .filter(|c| *c != '/' && *c != '\\' && *c != '\0')
-        .take(200)
-        .collect();
     let dir = app
         .path()
         .download_dir()
-        .or_else(|_| {
-            app.path()
-                .home_dir()
-                .map(|h| h.join("Downloads"))
-        })
+        .or_else(|_| app.path().home_dir().map(|h| h.join("Downloads")))
         .map_err(|e| e.to_string())?;
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let path = dir.join(&safe);
-    std::fs::write(&path, data).map_err(|e| e.to_string())?;
+    let path = files::save(&dir, &name, &data)?;
     Ok(path.to_string_lossy().into_owned())
 }
 

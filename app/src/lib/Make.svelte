@@ -3,7 +3,7 @@
   import CardFace from './CardFace.svelte';
   import type { MediaFile, Part, Side, Template } from './cards';
   import { newId } from './cards';
-  import { applyTemplatePick, defaultPart, draftFromDeckTemplate, sortLayers } from './layout';
+  import { applyTemplatePick, defaultPart, sortLayers } from './layout';
   import { C, saveCard, saveTemplate } from './store.svelte';
   import SoundSheet from './SoundSheet.svelte';
   import { ensureMediaUrl, mediaSrc, putMediaBase64, putMediaFile } from './mine.svelte';
@@ -36,16 +36,18 @@
 
   $effect(() => {
     if (ready) return;
-    const tplId = deck?.template ?? '';
-    const seeded = tplId ? draftFromDeckTemplate(draftId, tplId, C.templates, C.parts, Date.now()) : null;
-    if (seeded) {
+    const tpl = deck?.template ? C.templates.find((t) => t.id === deck.template) : undefined;
+    if (tpl) {
+      const seeded = applyTemplatePick(draftId, tpl, C.parts, Date.now());
       parts = seeded.parts;
       values = seeded.values;
       templateId = seeded.templateId;
+      both = seeded.both;
       picked = parts[0]?.id ?? '';
       side = 'f';
+    } else {
+      both = lastBoth;
     }
-    both = lastBoth;
     ready = true;
   });
 
