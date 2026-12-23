@@ -15,7 +15,7 @@
   const lastBoth = $derived(C.cards.length ? C.cards[C.cards.length - 1].both : false);
 
   let both = $state(false);
-  let ready = $state(false);
+  let ready = false;
   let side = $state<Side>('f');
   let parts = $state<Part[]>([]);
   let values = $state<Record<string, string>>({});
@@ -36,7 +36,18 @@
 
   $effect(() => {
     if (ready) return;
-    both = lastBoth;
+    const tpl = deck?.template ? C.templates.find((t) => t.id === deck.template) : undefined;
+    if (tpl) {
+      const seeded = applyTemplatePick(draftId, tpl, C.parts, Date.now());
+      parts = seeded.parts;
+      values = seeded.values;
+      templateId = seeded.templateId;
+      both = tpl.both === true ? seeded.both : lastBoth;
+      picked = parts[0]?.id ?? '';
+      side = 'f';
+    } else {
+      both = lastBoth;
+    }
     ready = true;
   });
 

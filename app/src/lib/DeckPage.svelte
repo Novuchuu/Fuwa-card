@@ -1,7 +1,9 @@
 <script lang="ts">
   import Sheet from '@fuwa/core/ui/Sheet.svelte';
+  import { saveFile } from '@fuwa/core/native';
   import type { Chip, Part } from './browse';
   import { deckView, exportText } from './browse';
+  import { deckExportTxtName } from './exportName';
   import { consumeHoldClick, hold } from './hold';
   import { C, changeDirection, deleteCards, duplicateCards, relocateCards, startOver, useTemplate } from './store.svelte';
   import { deckPlaces } from './tree';
@@ -108,22 +110,17 @@
     else await run(() => duplicateCards(picked, id));
   }
 
-  function download() {
+  async function download() {
     const cards = picked.flatMap((id) => {
       const card = C.cards.find((c) => c.id === id);
       return card ? [card] : [];
     });
-    const blob = new Blob([exportText(cards, C.parts)], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const safe = (deck?.name ?? 'cards').replace(/[^\w\- ]+/g, '').trim() || 'cards';
-    a.href = url;
-    a.download = `${safe}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    const where = await saveFile(deckExportTxtName(deck?.name ?? 'cards', 'cards'), exportText(cards, C.parts));
     menu = false;
+    if (where) {
+      err = '';
+      onnotice?.(`Saved to ${where}`);
+    } else err = 'Could not save the file.';
   }
 
   function tag(row: { tag: string; later: string }): string {

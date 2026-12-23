@@ -1,8 +1,10 @@
 <script lang="ts">
   import Sheet from '@fuwa/core/ui/Sheet.svelte';
+  import { saveFile } from '@fuwa/core/native';
   import { C, cardsIn, importCards } from './store.svelte';
   import { aiImportPrompt, isDuplicateFront, normalizeFront, parseImportText } from './textImport';
   import { exportText } from './browse';
+  import { deckExportTxtName } from './exportName';
 
   let {
     open = $bindable(false),
@@ -22,6 +24,7 @@
   let err = $state('');
   let busy = $state(false);
   let copied = $state(false);
+  let exportMsg = $state('');
 
   const existing = $derived(cardsIn(deckId));
   const parsed = $derived(parseImportText(raw));
@@ -42,6 +45,7 @@
       countWanted = '';
       err = '';
       copied = false;
+      exportMsg = '';
       skipDupes = true;
     }
   });
@@ -90,17 +94,12 @@
     }
   }
 
-  function exportDeck() {
-    const blob = new Blob([exportText(existing, C.parts)], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const safe = (deckName || 'deck').replace(/[^\w\- ]+/g, '').trim() || 'deck';
-    a.href = url;
-    a.download = `${safe}-import.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+  async function exportDeck() {
+    exportMsg = '';
+    err = '';
+    const where = await saveFile(deckExportTxtName(deckName || 'deck', 'import'), exportText(existing, C.parts));
+    if (where) exportMsg = `Saved to ${where}`;
+    else err = 'Could not save the file.';
   }
 </script>
 
@@ -152,6 +151,7 @@
     <p class="empty">No cards yet — check the format (Q: / A:).</p>
   {/if}
 
+  {#if exportMsg}<p class="soft line" role="status">{exportMsg}</p>{/if}
   {#if err}<p class="err" role="alert">{err}</p>{/if}
 
   <button type="button" class="btn wide" disabled={!toAdd.length || busy} onclick={add}>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FORMAT, mergeCards, parseCards, type Card, type CardsData, type Deck, type Part, type Template } from './cards';
 import { applyTemplatePick, clonePartsForCard, hasOwnLayout, partsForCard, snapPct, templateParts } from './layout';
+import { basicTemplate } from './template';
 import { stamp } from './template';
 
 const part = (patch: Partial<Part> & Pick<Part, 'id'>): Part => ({
@@ -45,6 +46,15 @@ describe('layout data', () => {
     ];
     expect(partsForCard(c, parts).map((p) => p.id)).toEqual(['b']);
     expect(hasOwnLayout('c1', parts)).toBe(true);
+  });
+
+  it('seeds a new card from the deck basic template', () => {
+    const deckId = 'd1';
+    const made = basicTemplate(deckId, 1);
+    const out = applyTemplatePick('draft', made.template, made.parts, 2);
+    expect(out.parts.map((p) => p.name)).toEqual(['Front', 'Back']);
+    expect(out.parts.every((p) => p.card === 'draft')).toBe(true);
+    expect(out.both).toBe(false);
   });
 
   it('copies a template onto a blank card draft', () => {

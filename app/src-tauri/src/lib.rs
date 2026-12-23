@@ -2,6 +2,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::Manager;
 
+mod files;
 mod sync;
 
 static STUDY_AT_LAUNCH: AtomicBool = AtomicBool::new(false);
@@ -32,6 +33,17 @@ fn save_state(app: tauri::AppHandle, data: String) -> Result<Option<u64>, String
 fn save_backup(app: tauri::AppHandle, day: String, data: String) -> Result<(), String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("backups");
     fuwa_core::backup::write(&dir, &day, &data)
+}
+
+#[tauri::command]
+fn save_file(app: tauri::AppHandle, name: String, data: String) -> Result<String, String> {
+    let dir = app
+        .path()
+        .download_dir()
+        .or_else(|_| app.path().home_dir().map(|h| h.join("Downloads")))
+        .map_err(|e| e.to_string())?;
+    let path = files::save(&dir, &name, &data)?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -332,6 +344,7 @@ pub fn run() {
             load_state,
             save_state,
             save_backup,
+            save_file,
             open_backups,
             write_widget,
             mine_list,
