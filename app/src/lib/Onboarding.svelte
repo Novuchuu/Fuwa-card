@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { completeOnboarding, resetLibraryForFreshStart, S } from './store.svelte';
+  import { completeOnboarding, prepareFreshStart, S } from './store.svelte';
   import { canSync, takePairLink } from '@fuwa/core/native';
   import { cardsAppPeers } from './onboarding';
   import SyncPage from '@fuwa/core/ui/SyncPage.svelte';
@@ -23,8 +23,8 @@
 
   async function startFresh() {
     welcomeMsg = '';
-    resetLibraryForFreshStart();
     try {
+      await prepareFreshStart();
       await completeOnboarding();
     } catch {
       welcomeMsg = "Couldn't save on this device. Free up some space and try again.";

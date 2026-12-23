@@ -52,9 +52,18 @@ function show(next: CardsData) {
 
 const snapshot = (): CardsData => plain(saved);
 
+let persistOnboarded = false;
+
+function persistJson(): string {
+  return JSON.stringify({
+    ...stripMediaBytes(snapshot()),
+    onboarded: persistOnboarded || onboard.done
+  });
+}
+
 export const saver = createSaver({
   key: 'fuwa-cards',
-  serialize: () => JSON.stringify({ ...stripMediaBytes(snapshot()), onboarded: onboard.done })
+  serialize: persistJson
 });
 
 /** Write now, and tell sync that something changed. */
@@ -118,7 +127,9 @@ export async function load(): Promise<void> {
   ui.loaded = true;
 }
 
-export function resetLibraryForFreshStart(): void {
+export async function prepareFreshStart(): Promise<void> {
+  await drainSyncApply();
+  supersedeSyncApply();
   applyLocal(emptyCards());
 }
 
@@ -127,14 +138,19 @@ export async function completeOnboarding(): Promise<void> {
   if (onboard.done) return;
   if (finishingOnboarding) return finishingOnboarding;
   finishingOnboarding = (async () => {
-    await waitSyncApply();
+    await drainSyncApply();
+    if (syncApplyBlocksSave()) throw new Error("Synced data couldn't be applied on this device.");
     onboard.mayPersist = true;
+    persistOnboarded = true;
     try {
       await persist();
       onboard.done = true;
     } catch (e) {
+      persistOnboarded = false;
       onboard.mayPersist = false;
       throw e;
+    } finally {
+      if (!onboard.done) persistOnboarded = false;
     }
   })();
   try {
@@ -362,24 +378,35 @@ export async function answer(cardId: string, side: Side, rating: Grade, at = Dat
   await commit({ ...data, reviews: [...data.reviews, review] });
 }
 
-type SyncApplyResult = { ok: boolean };
-let syncApply: Promise<SyncApplyResult> = Promise.resolve({ ok: true });
+let syncApply: Promise<void> = Promise.resolve();
+let syncApplyToken = 0;
+let syncApplyFailedToken = -1;
 let finishingOnboarding: Promise<void> | null = null;
 
-function queueSyncApply(next: CardsData): void {
-  syncApply = syncApply.then(async (): Promise<SyncApplyResult> => {
-    try {
-      await applyFull(next);
-      return { ok: true };
-    } catch {
-      return { ok: false };
-    }
-  });
+function supersedeSyncApply(): void {
+  syncApplyToken++;
+  syncApplyFailedToken = -1;
 }
 
-async function waitSyncApply(): Promise<void> {
-  const result = await syncApply;
-  if (!result.ok) throw new Error("Synced data couldn't be applied on this device.");
+function syncApplyBlocksSave(): boolean {
+  return syncApplyFailedToken === syncApplyToken;
+}
+
+async function drainSyncApply(): Promise<void> {
+  await syncApply;
+}
+
+function queueSyncApply(next: CardsData): void {
+  const token = syncApplyToken;
+  syncApply = syncApply.then(async () => {
+    if (token !== syncApplyToken) return;
+    try {
+      await applyFull(next);
+      if (token === syncApplyToken) syncApplyFailedToken = -1;
+    } catch {
+      if (token === syncApplyToken) syncApplyFailedToken = token;
+    }
+  });
 }
 
 const engine = createSync<CardsData>({
@@ -392,8 +419,8 @@ const engine = createSync<CardsData>({
     queueSyncApply(d);
   },
   saveNow: async () => {
-    const result = await syncApply;
-    if (!result.ok) return false;
+    await syncApply;
+    if (syncApplyBlocksSave()) return false;
     if (!onboard.mayPersist) return true;
     return saver.saveNow();
   },
