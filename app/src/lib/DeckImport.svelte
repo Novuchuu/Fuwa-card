@@ -4,6 +4,7 @@
   import { C, cardsIn, importCards } from './store.svelte';
   import { aiImportPrompt, isDuplicateFront, normalizeFront, parseImportText } from './textImport';
   import { exportText } from './browse';
+  import { deckExportTxtName } from './exportName';
 
   let {
     open = $bindable(false),
@@ -96,8 +97,7 @@
   async function exportDeck() {
     exportMsg = '';
     err = '';
-    const safe = (deckName || 'deck').replace(/[^\w\- ]+/g, '').trim() || 'deck';
-    const where = await saveFile(`${safe}-import.txt`, exportText(existing, C.parts));
+    const where = await saveFile(deckExportTxtName(deckName || 'deck', 'import'), exportText(existing, C.parts));
     if (where) exportMsg = `Saved to ${where}`;
     else err = 'Could not save the file.';
   }

@@ -3,6 +3,7 @@
   import { saveFile } from '@fuwa/core/native';
   import type { Chip, Part } from './browse';
   import { deckView, exportText } from './browse';
+  import { deckExportTxtName } from './exportName';
   import { consumeHoldClick, hold } from './hold';
   import { C, changeDirection, deleteCards, duplicateCards, relocateCards, startOver, useTemplate } from './store.svelte';
   import { deckPlaces } from './tree';
@@ -114,8 +115,7 @@
       const card = C.cards.find((c) => c.id === id);
       return card ? [card] : [];
     });
-    const safe = (deck?.name ?? 'cards').replace(/[^\w\- ]+/g, '').trim() || 'cards';
-    const where = await saveFile(`${safe}.txt`, exportText(cards, C.parts));
+    const where = await saveFile(deckExportTxtName(deck?.name ?? 'cards', 'cards'), exportText(cards, C.parts));
     menu = false;
     if (where) onnotice?.(`Saved to ${where}`);
     else err = 'Could not save the file.';
