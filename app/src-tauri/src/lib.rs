@@ -56,7 +56,10 @@ fn write_widget(app: tauri::AppHandle, text: String) -> Result<(), String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let text: String = text.chars().filter(|c| *c == '\n' || !c.is_control()).take(200).collect();
-    std::fs::write(dir.join("widget.txt"), text).map_err(|e| e.to_string())
+    std::fs::write(dir.join("widget.txt"), text).map_err(|e| e.to_string())?;
+    #[cfg(target_os = "android")]
+    sync::refresh_android_widget();
+    Ok(())
 }
 
 #[tauri::command]

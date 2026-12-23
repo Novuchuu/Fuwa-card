@@ -32,3 +32,10 @@
 }
 # fuwa-core away folder: Rust calls AwayFolder static methods over JNI by name; R8 must not strip or rename them.
 -keep class app.fuwa.core.AwayFolder { *; }
+-keep class app.fuwacards.CardsWidget {
+    public static void refresh(android.content.Context);
+}
+-keepattributes JavascriptInterface
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
