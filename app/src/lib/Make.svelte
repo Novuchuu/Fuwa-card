@@ -42,7 +42,7 @@
       parts = seeded.parts;
       values = seeded.values;
       templateId = seeded.templateId;
-      both = seeded.both;
+      both = tpl.both === true ? seeded.both : lastBoth;
       picked = parts[0]?.id ?? '';
       side = 'f';
     } else {

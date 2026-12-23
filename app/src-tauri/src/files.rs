@@ -30,8 +30,8 @@ fn free_path(dir: &Path, name: &str) -> PathBuf {
 
 pub fn save(dir: &Path, name: &str, data: &str) -> Result<PathBuf, String> {
     let name = safe_name(name).ok_or_else(|| "not a file name this app writes".to_string())?;
-    if data.is_empty() || data.len() > MAX_BYTES {
-        return Err("file is empty or too large".into());
+    if data.len() > MAX_BYTES {
+        return Err("file is too large".into());
     }
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let path = free_path(dir, name);
@@ -73,7 +73,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&a).unwrap(), "one");
         assert!(b.ends_with("deck (2).txt"));
         assert!(save(&dir, "../x.txt", "x").is_err());
-        assert!(save(&dir, "empty.txt", "").is_err());
+        assert_eq!(std::fs::read_to_string(save(&dir, "empty.txt", "").unwrap()).unwrap(), "");
         let _ = std::fs::remove_dir_all(dir);
     }
 }

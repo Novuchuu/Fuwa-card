@@ -117,8 +117,10 @@
     });
     const where = await saveFile(deckExportTxtName(deck?.name ?? 'cards', 'cards'), exportText(cards, C.parts));
     menu = false;
-    if (where) onnotice?.(`Saved to ${where}`);
-    else err = 'Could not save the file.';
+    if (where) {
+      err = '';
+      onnotice?.(`Saved to ${where}`);
+    } else err = 'Could not save the file.';
   }
 
   function tag(row: { tag: string; later: string }): string {
