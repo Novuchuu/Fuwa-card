@@ -10,8 +10,8 @@
   <h1 class="grow">Settings</h1>
 </div>
 <ul class="rows">
-  <li><button type="button" class="rowcard stack" onclick={onsync}><span class="front">Sync</span><span class="subline">Pair another device on this Wi-Fi</span></button></li>
-  <li class="rowcard stack"><span class="front">Study</span><span class="subline">10 new cards a day. Again and Good. Nothing to change.</span></li>
+  <li><button type="button" class="rowcard stack" onclick={onsync}><span class="front">Sync</span><span class="subline">Pair another device on the same Wi‑Fi</span></button></li>
+  <li class="rowcard stack"><span class="front">Study</span><span class="subline">Ten new cards a day, with Again and Good</span></li>
 </ul>
 <HubCommandsSettings />
 <McpSettings />

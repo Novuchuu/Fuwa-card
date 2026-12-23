@@ -145,11 +145,11 @@
     {#if mode === 'welcome'}
       <header class="hero">
         <span class="mark" aria-hidden="true">✿</span>
-      <h1>Fuwa Cards</h1>
-      <p class="sub">Soft flashcards on your devices</p>
+        <h1>Fuwa Cards</h1>
+        <p class="sub">Soft flashcards on your devices</p>
       </header>
       {#if welcomeMsg}<p class="msg" role="alert">{welcomeMsg}</p>{/if}
-      <p class="lead">Decks stay on your devices. Nothing is uploaded, and there is no account.</p>
+      <p class="lead">Your decks stay on your devices. No account and no upload.</p>
       <div class="cta">
         <button type="button" class="btn big" onclick={startFresh}>Start fresh</button>
         <button type="button" class="btn big quiet" onclick={() => (mode = 'restore')}>Restore a backup</button>
@@ -158,7 +158,7 @@
     {:else if mode === 'restore'}
       <button type="button" class="lnk back" onclick={() => (mode = 'welcome')}>‹ Back</button>
       <h1>Restore a backup</h1>
-      <p class="sub">Choose a Fuwa Cards backup file. Folders, decks, cards and reviews come back onto this device.</p>
+      <p class="sub">Pick a Fuwa Cards backup file to restore folders, decks, cards, and reviews.</p>
       {#if found}
         <div class="card">
           <p class="sub">
@@ -177,9 +177,9 @@
     {:else}
       <button type="button" class="lnk back" onclick={() => (mode = 'welcome')}>‹ Back</button>
       <h1>Sync from my other device</h1>
-      <p class="sub">Pair with a device that already has your decks, on the same Wi‑Fi. Fuwa Cards must be open there too.</p>
+      <p class="sub">Sync from a device that already has your decks on the same Wi‑Fi. Keep Fuwa Cards open there.</p>
       {#if !can}
-        <p class="sub">Wi‑Fi sync works in the installed app on your phone and PC, not in the browser preview.</p>
+        <p class="sub">Wi‑Fi sync needs the installed app, not this browser preview.</p>
       {:else}
         {#if pulling}<p class="msg" role="status">Getting your decks…</p>{/if}
         {#if peers.length}
@@ -195,7 +195,7 @@
           </div>
         {:else if showEmpty}
           <div class="card empty">
-            <p>No Fuwa Cards device found yet. Both devices need the same Wi‑Fi, with Fuwa Cards open on the other one.</p>
+            <p>No device found yet. Use the same Wi‑Fi and open Fuwa Cards on the other device.</p>
             <div class="row obrow">
               <button type="button" class="btn quiet" onclick={retryFind}>Retry</button>
               <button type="button" class="btn quiet" onclick={() => (mode = 'welcome')}>Back</button>

@@ -234,7 +234,7 @@ export function aiImportPrompt(opts: { deckName?: string; count?: number }): str
     '- One card per block. Separate cards with a line containing only --- or a blank line between blocks.',
     '- Each card uses Q: and A: (you may use Front: / Back: instead). Answers may span multiple lines until the next label.',
     '- Optional Hint: on its own line. Optional Both: yes when the card should study both directions.',
-    '- Optional extra fields as Name: value (e.g. Reading: ねこ) — they appear on the back.',
+    '- Optional extra fields as Name: value (e.g. Reading: ねこ). They appear on the back.',
     '- Cloze deletions: {{c1::hidden text}} inside Q: or A:',
     '- Do not add pictures, audio, or commentary after the cards.',
     '',

@@ -28,8 +28,8 @@
 <div class="screen">
   {#if practice}
     <div class="ring"><span class="num">✓</span></div>
-    <h1>Practice only</h1>
-    <p class="soft">Nothing was saved to the schedule.</p>
+    <h1>Cram finished</h1>
+    <p class="soft">Your schedule did not change.</p>
     <button type="button" class="btn study" onclick={ondone}>Done</button>
   {:else}
   <div class="ring">
