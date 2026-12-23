@@ -357,7 +357,10 @@ const engine = createSync<CardsData>({
   clean: parseCards,
   merge: mergeCards,
   apply: (d) => {
-    syncApply = syncApply.then(() => applyFull(d));
+    syncApply = syncApply
+      .catch(() => {})
+      .then(() => applyFull(d))
+      .catch(() => {});
   },
   saveNow: async () => {
     if (!onboard.mayPersist) return true;
@@ -397,15 +400,4 @@ export async function syncQuietly(): Promise<void> {
     }
   }
   await S.awayFolderTick();
-}
-
-/** Desktop keeps the away folder fresh while the app is open; phones use startAutoSync in core. */
-export function startDesktopAwaySync(): () => void {
-  const stopSave = onChange(() => S.scheduleAwayPublish());
-  void S.awayFolderTick();
-  const every = setInterval(() => void S.awayFolderTick(), 3 * 60_000);
-  return () => {
-    stopSave();
-    clearInterval(every);
-  };
 }
