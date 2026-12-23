@@ -149,7 +149,7 @@
         <p class="sub">Soft flashcards on your devices</p>
       </header>
       {#if welcomeMsg}<p class="msg" role="alert">{welcomeMsg}</p>{/if}
-      <p class="lead">Your decks stay on your devices. No account and no upload.</p>
+      <p class="lead">Your decks stay on your devices. Nothing is uploaded, and there is no account.</p>
       <div class="cta">
         <button type="button" class="btn big" onclick={startFresh}>Start fresh</button>
         <button type="button" class="btn big quiet" onclick={() => (mode = 'restore')}>Restore a backup</button>

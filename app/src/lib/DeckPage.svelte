@@ -227,6 +227,9 @@
     </ul>
   {/if}
 
+  {#if chip}
+    <p class="soft line">Tap the chip again to show all cards.</p>
+  {/if}
 </div>
 
 {#if selecting}
