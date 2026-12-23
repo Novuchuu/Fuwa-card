@@ -116,14 +116,7 @@
 
       homeManagerModules.default = { config, lib, pkgs, ... }: let
         cfg = config.programs.fuwa-cards;
-        autostartDesktop =
-          pkgs.makeDesktopItem {
-            name = "fuwa-cards";
-            desktopName = "Fuwa Cards";
-            exec = lib.getExe cfg.package;
-            terminal = false;
-            comment = "Local-first flashcard app";
-          };
+        packageDesktop = "${cfg.package}/share/applications/Fuwa Cards.desktop";
       in {
         options.programs.fuwa-cards = {
           enable = lib.mkEnableOption "Fuwa Cards local-first flashcard app";
@@ -136,11 +129,9 @@
           autostart = lib.mkEnableOption "Fuwa Cards when the graphical session starts";
         };
         config = lib.mkIf cfg.enable {
-          home.packages = [ cfg.package ] ++ lib.optionals cfg.autostart [ autostartDesktop ];
-          xdg.autostart.enable = cfg.autostart;
-          xdg.autostart.entries = lib.optionals cfg.autostart [
-            "${autostartDesktop}/share/applications/fuwa-cards.desktop"
-          ];
+          home.packages = [ cfg.package ];
+          xdg.autostart.enable = lib.mkIf cfg.autostart true;
+          xdg.autostart.entries = lib.mkIf cfg.autostart [ packageDesktop ];
         };
       };
     };
