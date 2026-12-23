@@ -52,9 +52,18 @@ function show(next: CardsData) {
 
 const snapshot = (): CardsData => plain(saved);
 
+let persistOnboarded = false;
+
+function persistJson(): string {
+  return JSON.stringify({
+    ...stripMediaBytes(snapshot()),
+    onboarded: persistOnboarded || onboard.done
+  });
+}
+
 export const saver = createSaver({
   key: 'fuwa-cards',
-  serialize: () => JSON.stringify({ ...stripMediaBytes(snapshot()), onboarded: onboard.done })
+  serialize: persistJson
 });
 
 /** Write now, and tell sync that something changed. */
@@ -118,11 +127,58 @@ export async function load(): Promise<void> {
   ui.loaded = true;
 }
 
+export async function prepareFreshStart(): Promise<void> {
+  if (onboard.done) {
+    blockSyncApplyLocal = false;
+    return;
+  }
+  blockSyncApplyLocal = true;
+  try {
+    supersedeSyncApply();
+    await drainSyncApply();
+    applyLocal(emptyCards());
+  } catch (e) {
+    blockSyncApplyLocal = false;
+    throw e;
+  }
+}
+
 /** First-run finished: allow saving. */
 export async function completeOnboarding(): Promise<void> {
-  onboard.done = true;
-  onboard.mayPersist = true;
-  await persist();
+  if (onboard.done) {
+    blockSyncApplyLocal = false;
+    return;
+  }
+  if (finishingOnboarding) return finishingOnboarding;
+  finishingOnboarding = (async () => {
+    if (!blockSyncApplyLocal) blockSyncApplyLocal = true;
+    try {
+      await drainSyncApply();
+      if (syncApplyBlocksSave()) throw new Error("Synced data couldn't be applied on this device.");
+      onboard.mayPersist = true;
+      persistOnboarded = true;
+      try {
+        await persist();
+        onboard.done = true;
+      } catch (e) {
+        persistOnboarded = false;
+        onboard.mayPersist = false;
+        throw e;
+      } finally {
+        if (!onboard.done) persistOnboarded = false;
+      }
+    } finally {
+      blockSyncApplyLocal = false;
+      supersedeSyncApply();
+    }
+  })();
+  try {
+    await finishingOnboarding;
+    finishingOnboarding = null;
+  } catch (e) {
+    finishingOnboarding = null;
+    throw e;
+  }
 }
 
 /** Onboarding restore: load a backup into the live library (before onboarding is marked done). */
@@ -342,6 +398,43 @@ export async function answer(cardId: string, side: Side, rating: Grade, at = Dat
   await commit({ ...data, reviews: [...data.reviews, review] });
 }
 
+let syncApply: Promise<void> = Promise.resolve();
+let syncApplyToken = 0;
+let syncApplyFailedToken = -1;
+let blockSyncApplyLocal = false;
+let finishingOnboarding: Promise<void> | null = null;
+
+function supersedeSyncApply(): void {
+  syncApplyToken++;
+  syncApplyFailedToken = -1;
+}
+
+function syncApplyBlocksSave(): boolean {
+  return syncApplyFailedToken === syncApplyToken;
+}
+
+async function drainSyncApply(): Promise<void> {
+  await syncApply;
+}
+
+function queueSyncApply(next: CardsData): void {
+  const token = syncApplyToken;
+  const blocked = blockSyncApplyLocal;
+  syncApply = syncApply.then(async () => {
+    if (token !== syncApplyToken) return;
+    try {
+      await absorbInlineMedia(next);
+      if (token !== syncApplyToken) return;
+      if (blocked) return;
+      applyLocal(next);
+      if (token === syncApplyToken) syncApplyFailedToken = -1;
+    } catch {
+      if (blocked) return;
+      if (token === syncApplyToken) syncApplyFailedToken = token;
+    }
+  });
+}
+
 const engine = createSync<CardsData>({
   appName: 'Fuwa Cards',
   appSlug: 'fuwa-cards',
@@ -349,9 +442,14 @@ const engine = createSync<CardsData>({
   clean: parseCards,
   merge: mergeCards,
   apply: (d) => {
-    void applyFull(d);
+    queueSyncApply(d);
   },
-  saveNow: () => (onboard.mayPersist ? saver.saveNow() : Promise.resolve(true)),
+  saveNow: async () => {
+    await syncApply;
+    if (syncApplyBlocksSave()) return false;
+    if (!onboard.mayPersist) return true;
+    return saver.saveNow();
+  },
   onChange: (f) => saver.onChange(f),
   describe: (before, after) => {
     const had = new Set(before.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
@@ -384,4 +482,5 @@ export async function syncQuietly(): Promise<void> {
       /* the next device, or the next time this one opens */
     }
   }
+  await S.awayFolderTick();
 }

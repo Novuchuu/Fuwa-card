@@ -54,29 +54,33 @@
     if ((view === 'deck' || view === 'new-card') && !deck) view = 'home';
   });
 
-  let cardServices = $state(false);
   $effect(() => {
-    if (!ui.loaded || !onboard.done || cardServices) return;
-    cardServices = true;
-    let stops: (() => void)[] = [];
+    if (!ui.loaded || !onboard.done) return;
+    let live = true;
+    const stops: (() => void)[] = [];
     void (async () => {
-      stops.push(await S.startSyncHost());
+      const stopHost = await S.startSyncHost();
+      if (!live) {
+        stopHost();
+        return;
+      }
+      stops.push(stopHost);
       stops.push(S.startAutoSync());
       const { invoke } = await import('@tauri-apps/api/core');
       const due = await invoke<boolean>('sync_android_due').catch(() => false);
+      if (!live) return;
       if (due) {
         try {
           await syncQuietly();
-          await invoke('sync_android_clear_due');
+          if (live) await invoke('sync_android_clear_due');
         } catch {
           /* next resume */
         }
       }
     })();
     return () => {
-      cardServices = false;
+      live = false;
       stops.forEach((f) => f());
-      stops = [];
     };
   });
 
@@ -192,10 +196,10 @@
     {/if}
   {:else if !ui.loaded}
     <p>Loading</p>
-  {:else if needsOnboarding(onboard.done)}
-    <Onboarding />
   {:else if ui.loadError}
     <p class="err" role="alert">{ui.loadError}</p>
+  {:else if needsOnboarding(onboard.done)}
+    <Onboarding />
   {:else if view === 'home'}
     <Library bind:folderId now={tick} onsync={() => (syncOpen = true)} onstudy={startStudy} onopen={openDeck} oncram={startCram} onstats={() => (view = 'stats')} onsettings={() => (view = 'settings')} />
   {:else if view === 'stats'}
