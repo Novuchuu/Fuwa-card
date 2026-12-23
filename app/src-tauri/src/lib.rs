@@ -35,6 +35,33 @@ fn save_backup(app: tauri::AppHandle, day: String, data: String) -> Result<(), S
 }
 
 #[tauri::command]
+fn save_file(app: tauri::AppHandle, name: String, data: String) -> Result<String, String> {
+    let leaf = std::path::Path::new(&name)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .filter(|s| !s.is_empty())
+        .unwrap_or("export.txt");
+    let safe: String = leaf
+        .chars()
+        .filter(|c| *c != '/' && *c != '\\' && *c != '\0')
+        .take(200)
+        .collect();
+    let dir = app
+        .path()
+        .download_dir()
+        .or_else(|_| {
+            app.path()
+                .home_dir()
+                .map(|h| h.join("Downloads"))
+        })
+        .map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join(&safe);
+    std::fs::write(&path, data).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
 fn open_backups(app: tauri::AppHandle) -> bool {
     let Ok(base) = app.path().app_data_dir() else { return false };
     let dir = base.join("backups");
@@ -332,6 +359,7 @@ pub fn run() {
             load_state,
             save_state,
             save_backup,
+            save_file,
             open_backups,
             write_widget,
             mine_list,

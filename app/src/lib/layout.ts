@@ -100,6 +100,18 @@ export function remapValues(values: Record<string, string>, map: Map<string, str
   return out;
 }
 
+export function draftFromDeckTemplate(
+  cardId: string,
+  deckTemplateId: string,
+  templates: Template[],
+  parts: Part[],
+  now: number
+): { parts: Part[]; both: boolean; templateId: string; values: Record<string, string> } | null {
+  const template = templates.find((t) => t.id === deckTemplateId);
+  if (!template) return null;
+  return applyTemplatePick(cardId, template, parts, now);
+}
+
 export function applyTemplatePick(
   cardId: string,
   template: Template,
