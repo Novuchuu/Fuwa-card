@@ -444,6 +444,23 @@ textarea {
 
 .studybar .study {
   flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+}
+
+.studybar-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studybar-lead,
+.studybar-due {
+  flex: none;
 }
 
 .search {

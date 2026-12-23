@@ -19,7 +19,7 @@
   <button type="button" class="nav" onclick={onback}>‹</button>
   <h1 class="grow">Stats</h1>
 </div>
-<p class="soft">Coming days, by deck.</p>
+<p class="soft">Due and new, by deck.</p>
 {#if C.decks.length === 0}
   <p class="empty">No decks yet</p>
 {:else}

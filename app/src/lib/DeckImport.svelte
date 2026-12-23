@@ -105,7 +105,7 @@
 
 <Sheet {open} onclose={() => (open = false)} label="Import from text">
   <p class="kicker">Paste AI output</p>
-  <p class="soft line">Copy a prompt into any chat, paste the reply here, and preview before adding cards.</p>
+  <p class="soft line">Copy the AI prompt, paste the reply, then check the preview.</p>
 
   <div class="import-tools">
     <label class="count-field">
@@ -126,7 +126,7 @@
       <p class="soft line">{parsed.issues.length} line{parsed.issues.length === 1 ? '' : 's'} could not be parsed:</p>
       <ul>
         {#each parsed.issues.slice(0, 5) as issue (issue.line + issue.text)}
-          <li><span class="lab">Line {issue.line}</span> {issue.reason} — “{issue.text}”</li>
+          <li><span class="lab">Line {issue.line}</span> {issue.reason}: “{issue.text}”</li>
         {/each}
       </ul>
     </div>
@@ -136,19 +136,19 @@
     <p class="soft line">{rows.length} card{rows.length === 1 ? '' : 's'} found{#if dupeCount}, {dupeCount} duplicate{dupeCount === 1 ? '' : 's'}{/if}.</p>
     <label class="dupe-toggle">
       <input type="checkbox" bind:checked={skipDupes} />
-      Skip duplicates (same front as a card already in this deck)
+      Skip duplicates (same front text)
     </label>
     <ul class="import-preview">
       {#each rows as row (row.index)}
         <li class:dupe={row.dupe}>
-          <span class="front">{row.card.front || '—'}</span>
+          <span class="front">{row.card.front || '(empty)'}</span>
           {#if row.card.back}<span class="subline">{row.card.back}</span>{/if}
           {#if row.dupe}<span class="tag unlearned">Duplicate</span>{/if}
         </li>
       {/each}
     </ul>
   {:else if raw.trim()}
-    <p class="empty">No cards yet — check the format (Q: / A:).</p>
+    <p class="empty">No cards found. Use Q: and A: on each card.</p>
   {/if}
 
   {#if exportMsg}<p class="soft line" role="status">{exportMsg}</p>{/if}

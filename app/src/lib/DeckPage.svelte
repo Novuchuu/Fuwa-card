@@ -135,8 +135,8 @@
     const n = view.rows.length;
     if (chip && q) return `${chip[0].toUpperCase()}${chip.slice(1)} cards with “${q}”`;
     if (q) return n === 1 ? `1 card with “${q}”` : `${n} cards with “${q}”`;
-    const noun = view.total === 1 ? '1 card' : `All ${view.total} cards`;
-    return `${noun} · newest first`;
+    const noun = view.total === 1 ? '1 card' : `${view.total} cards`;
+    return `${noun}, newest first`;
   });
 </script>
 
@@ -228,17 +228,14 @@
   {/if}
 
   {#if chip}
-    <p class="soft line">Tap a chip again to show all {view.total} cards.</p>
-  {/if}
-  {#if selecting && query.trim()}
-    <p class="soft line">Picked cards stay picked when you change the search.</p>
+    <p class="soft line">Tap the chip again to show all cards.</p>
   {/if}
 </div>
 
 {#if selecting}
   {#if menu}
     <div class="menu" role="menu">
-      <button type="button" role="menuitem" onclick={() => run(() => startOver(picked))}>Start over (forget progress)</button>
+      <button type="button" role="menuitem" onclick={() => run(() => startOver(picked))}>Forget progress</button>
       <button type="button" role="menuitem" onclick={() => run(() => changeDirection(picked))}>Change direction</button>
       <button type="button" role="menuitem" onclick={() => { menu = false; templating = true; }}>Change template</button>
       <button type="button" role="menuitem" onclick={download}>Export</button>

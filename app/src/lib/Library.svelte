@@ -256,7 +256,7 @@
       {:else}
         <p class="soft">{countLine}</p>
         <div class="chips">
-          {#if day.review > 0}<span class="chip review">{day.review} review</span>{/if}
+          {#if day.review > 0}<span class="chip review">{day.review} {day.review === 1 ? 'review' : 'reviews'}</span>{/if}
           {#if day.fresh > 0}<span class="chip fresh">{day.fresh} new</span>{/if}
         </div>
         <button type="button" class="btn study" onclick={() => onstudy(null)}>Study</button>
@@ -346,8 +346,16 @@
   />
 {:else if folder}
   <div class="studybar">
-    <button type="button" class="btn study" disabled={dueHere === 0} onclick={() => onstudy(here)}>
-      Study {folder.name} · {dueHere}
+    <button
+      type="button"
+      class="btn study"
+      disabled={dueHere === 0}
+      aria-label="Study {folder.name}, {dueHere} due"
+      onclick={() => onstudy(here)}
+    >
+      <span class="studybar-lead">Study</span>
+      <span class="studybar-name">{folder.name}</span>
+      <span class="studybar-due">· {dueHere}</span>
     </button>
     <button type="button" class="btn quiet" onclick={() => oncram(C.cards.filter((c) => here.includes(c.deck)).map((c) => c.id))}>Cram</button>
   </div>
@@ -358,11 +366,11 @@
     <p class="kicker">Add to {folder ? folder.name : 'Home'}</p>
     <button type="button" class="choice" aria-label="Deck" onclick={() => (step = 'deck')}>
       <strong>Deck</strong>
-      <span>a set of cards you study together</span>
+      <span>Cards you study together</span>
     </button>
     <button type="button" class="choice" aria-label="Folder" onclick={() => (step = 'folder')}>
       <strong>Folder</strong>
-      <span>holds decks and other folders</span>
+      <span>Nests decks and other folders</span>
     </button>
   {:else}
     <form onsubmit={saveNew}>

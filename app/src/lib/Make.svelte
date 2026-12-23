@@ -224,8 +224,8 @@
           <input type="range" min="0.7" max="2" step="0.1" value={pickedPart.scale} oninput={(e) => patchPart(picked, { scale: Number((e.currentTarget as HTMLInputElement).value) })} />
         </label>
         <div class="row tight">
-          <button type="button" class="btn mini quiet" onclick={() => bring(-1)}>Back</button>
-          <button type="button" class="btn mini quiet" onclick={() => bring(1)}>Front</button>
+          <button type="button" class="btn mini quiet" onclick={() => bring(-1)}>Lower</button>
+          <button type="button" class="btn mini quiet" onclick={() => bring(1)}>Raise</button>
         </div>
       </div>
     {/if}
@@ -307,7 +307,7 @@
     </button>
   {/each}
   {#if !sharedTemplates.length}
-    <p class="soft">No templates yet. Lay out parts, then choose Save as template.</p>
+    <p class="soft">No templates yet. Lay out parts, then save one as a template.</p>
   {/if}
 </Sheet>
 
@@ -317,7 +317,7 @@
       Name
       <input bind:value={tplName} autocomplete="off" />
     </label>
-    <p class="soft">Templates are shared across decks. Cards keep their own copy.</p>
+    <p class="soft">Templates work in every deck. Each card keeps its own layout.</p>
     <button type="submit" class="btn" disabled={!tplName.trim()}>Save template</button>
   </form>
 </Sheet>
