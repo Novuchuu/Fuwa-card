@@ -82,15 +82,30 @@
           package = lib.mkOption {
             type = lib.types.package;
             default = pkgs.fuwa-cards;
+            defaultText = lib.literalExpression "pkgs.fuwa-cards";
             description = "Fuwa Cards package (import the flake overlay or pass this flake's package).";
+          };
+          openFirewall = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = ''
+              Open TCP port 47325 (sync) and UDP port 47326 (device discovery) so paired
+              devices can sync over Wi-Fi. The app refuses connections from outside the
+              local network either way.
+            '';
           };
           autostart = lib.mkEnableOption "Fuwa Cards at graphical session start";
         };
         config = lib.mkIf cfg.enable {
           environment.systemPackages = [ cfg.package ];
+          networking.firewall = lib.mkIf cfg.openFirewall {
+            allowedTCPPorts = [ 47325 ];
+            allowedUDPPorts = [ 47326 ];
+          };
           systemd.user.services.fuwa-cards-autostart = lib.mkIf cfg.autostart {
             description = "Fuwa Cards";
             wantedBy = [ "graphical-session.target" ];
+            partOf = [ "graphical-session.target" ];
             serviceConfig = {
               ExecStart = lib.getExe cfg.package;
               Restart = "on-failure";
@@ -101,25 +116,31 @@
 
       homeManagerModules.default = { config, lib, pkgs, ... }: let
         cfg = config.programs.fuwa-cards;
+        autostartDesktop =
+          pkgs.makeDesktopItem {
+            name = "fuwa-cards";
+            desktopName = "Fuwa Cards";
+            exec = lib.getExe cfg.package;
+            terminal = false;
+            comment = "Local-first flashcard app";
+          };
       in {
         options.programs.fuwa-cards = {
           enable = lib.mkEnableOption "Fuwa Cards local-first flashcard app";
           package = lib.mkOption {
             type = lib.types.package;
             default = pkgs.fuwa-cards;
+            defaultText = lib.literalExpression "pkgs.fuwa-cards";
             description = "Fuwa Cards package (import the flake overlay or pass this flake's package).";
           };
           autostart = lib.mkEnableOption "Fuwa Cards when the graphical session starts";
         };
         config = lib.mkIf cfg.enable {
-          home.packages = [ cfg.package ];
-          xdg.autostart.entries = lib.mkIf cfg.autostart {
-            fuwa-cards = {
-              name = "Fuwa Cards";
-              command = lib.getExe cfg.package;
-              comment = "Local-first flashcard app";
-            };
-          };
+          home.packages = [ cfg.package ] ++ lib.optionals cfg.autostart [ autostartDesktop ];
+          xdg.autostart.enable = cfg.autostart;
+          xdg.autostart.entries = lib.optionals cfg.autostart [
+            "${autostartDesktop}/share/applications/fuwa-cards.desktop"
+          ];
         };
       };
     };
