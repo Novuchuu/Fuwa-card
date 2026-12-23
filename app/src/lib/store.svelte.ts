@@ -118,15 +118,29 @@ export async function load(): Promise<void> {
   ui.loaded = true;
 }
 
+export function resetLibraryForFreshStart(): void {
+  applyLocal(emptyCards());
+}
+
 /** First-run finished: allow saving. */
 export async function completeOnboarding(): Promise<void> {
-  onboard.done = true;
-  onboard.mayPersist = true;
+  if (onboard.done) return;
+  if (finishingOnboarding) return finishingOnboarding;
+  finishingOnboarding = (async () => {
+    await waitSyncApply();
+    onboard.mayPersist = true;
+    try {
+      await persist();
+      onboard.done = true;
+    } catch (e) {
+      onboard.mayPersist = false;
+      throw e;
+    }
+  })();
   try {
-    await persist();
+    await finishingOnboarding;
   } catch (e) {
-    onboard.done = false;
-    onboard.mayPersist = false;
+    finishingOnboarding = null;
     throw e;
   }
 }
@@ -348,7 +362,25 @@ export async function answer(cardId: string, side: Side, rating: Grade, at = Dat
   await commit({ ...data, reviews: [...data.reviews, review] });
 }
 
-let syncApply = Promise.resolve();
+type SyncApplyResult = { ok: boolean };
+let syncApply: Promise<SyncApplyResult> = Promise.resolve({ ok: true });
+let finishingOnboarding: Promise<void> | null = null;
+
+function queueSyncApply(next: CardsData): void {
+  syncApply = syncApply.then(async (): Promise<SyncApplyResult> => {
+    try {
+      await applyFull(next);
+      return { ok: true };
+    } catch {
+      return { ok: false };
+    }
+  });
+}
+
+async function waitSyncApply(): Promise<void> {
+  const result = await syncApply;
+  if (!result.ok) throw new Error("Synced data couldn't be applied on this device.");
+}
 
 const engine = createSync<CardsData>({
   appName: 'Fuwa Cards',
@@ -357,14 +389,12 @@ const engine = createSync<CardsData>({
   clean: parseCards,
   merge: mergeCards,
   apply: (d) => {
-    syncApply = syncApply
-      .catch(() => {})
-      .then(() => applyFull(d))
-      .catch(() => {});
+    queueSyncApply(d);
   },
   saveNow: async () => {
+    const result = await syncApply;
+    if (!result.ok) return false;
     if (!onboard.mayPersist) return true;
-    await syncApply;
     return saver.saveNow();
   },
   onChange: (f) => saver.onChange(f),
