@@ -128,9 +128,15 @@ export async function load(): Promise<void> {
 }
 
 export async function prepareFreshStart(): Promise<void> {
-  supersedeSyncApply();
-  await drainSyncApply();
-  applyLocal(emptyCards());
+  blockSyncApplyLocal = true;
+  try {
+    supersedeSyncApply();
+    await drainSyncApply();
+    applyLocal(emptyCards());
+  } catch (e) {
+    blockSyncApplyLocal = false;
+    throw e;
+  }
 }
 
 /** First-run finished: allow saving. */
@@ -138,23 +144,29 @@ export async function completeOnboarding(): Promise<void> {
   if (onboard.done) return;
   if (finishingOnboarding) return finishingOnboarding;
   finishingOnboarding = (async () => {
-    await drainSyncApply();
-    if (syncApplyBlocksSave()) throw new Error("Synced data couldn't be applied on this device.");
-    onboard.mayPersist = true;
-    persistOnboarded = true;
+    if (!blockSyncApplyLocal) blockSyncApplyLocal = true;
     try {
-      await persist();
-      onboard.done = true;
-    } catch (e) {
-      persistOnboarded = false;
-      onboard.mayPersist = false;
-      throw e;
+      await drainSyncApply();
+      if (syncApplyBlocksSave()) throw new Error("Synced data couldn't be applied on this device.");
+      onboard.mayPersist = true;
+      persistOnboarded = true;
+      try {
+        await persist();
+        onboard.done = true;
+      } catch (e) {
+        persistOnboarded = false;
+        onboard.mayPersist = false;
+        throw e;
+      } finally {
+        if (!onboard.done) persistOnboarded = false;
+      }
     } finally {
-      if (!onboard.done) persistOnboarded = false;
+      blockSyncApplyLocal = false;
     }
   })();
   try {
     await finishingOnboarding;
+    finishingOnboarding = null;
   } catch (e) {
     finishingOnboarding = null;
     throw e;
@@ -381,6 +393,7 @@ export async function answer(cardId: string, side: Side, rating: Grade, at = Dat
 let syncApply: Promise<void> = Promise.resolve();
 let syncApplyToken = 0;
 let syncApplyFailedToken = -1;
+let blockSyncApplyLocal = false;
 let finishingOnboarding: Promise<void> | null = null;
 
 function supersedeSyncApply(): void {
@@ -403,12 +416,17 @@ function queueSyncApply(next: CardsData): void {
     try {
       await absorbInlineMedia(next);
       if (token !== syncApplyToken) return;
+      if (blockSyncApplyLocal) return;
       applyLocal(next);
       if (token === syncApplyToken) syncApplyFailedToken = -1;
     } catch {
       if (token === syncApplyToken) syncApplyFailedToken = token;
     }
   });
+}
+
+export function enqueueSyncApply(next: CardsData): void {
+  queueSyncApply(next);
 }
 
 const engine = createSync<CardsData>({
