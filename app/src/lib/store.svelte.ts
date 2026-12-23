@@ -128,8 +128,8 @@ export async function load(): Promise<void> {
 }
 
 export async function prepareFreshStart(): Promise<void> {
-  await drainSyncApply();
   supersedeSyncApply();
+  await drainSyncApply();
   applyLocal(emptyCards());
 }
 
@@ -401,7 +401,9 @@ function queueSyncApply(next: CardsData): void {
   syncApply = syncApply.then(async () => {
     if (token !== syncApplyToken) return;
     try {
-      await applyFull(next);
+      await absorbInlineMedia(next);
+      if (token !== syncApplyToken) return;
+      applyLocal(next);
       if (token === syncApplyToken) syncApplyFailedToken = -1;
     } catch {
       if (token === syncApplyToken) syncApplyFailedToken = token;
