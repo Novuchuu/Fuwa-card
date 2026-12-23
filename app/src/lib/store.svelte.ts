@@ -128,6 +128,10 @@ export async function load(): Promise<void> {
 }
 
 export async function prepareFreshStart(): Promise<void> {
+  if (onboard.done) {
+    blockSyncApplyLocal = false;
+    return;
+  }
   blockSyncApplyLocal = true;
   try {
     supersedeSyncApply();
@@ -141,7 +145,10 @@ export async function prepareFreshStart(): Promise<void> {
 
 /** First-run finished: allow saving. */
 export async function completeOnboarding(): Promise<void> {
-  if (onboard.done) return;
+  if (onboard.done) {
+    blockSyncApplyLocal = false;
+    return;
+  }
   if (finishingOnboarding) return finishingOnboarding;
   finishingOnboarding = (async () => {
     if (!blockSyncApplyLocal) blockSyncApplyLocal = true;
@@ -162,6 +169,7 @@ export async function completeOnboarding(): Promise<void> {
       }
     } finally {
       blockSyncApplyLocal = false;
+      supersedeSyncApply();
     }
   })();
   try {
@@ -411,22 +419,20 @@ async function drainSyncApply(): Promise<void> {
 
 function queueSyncApply(next: CardsData): void {
   const token = syncApplyToken;
+  const blocked = blockSyncApplyLocal;
   syncApply = syncApply.then(async () => {
     if (token !== syncApplyToken) return;
     try {
       await absorbInlineMedia(next);
       if (token !== syncApplyToken) return;
-      if (blockSyncApplyLocal) return;
+      if (blocked) return;
       applyLocal(next);
       if (token === syncApplyToken) syncApplyFailedToken = -1;
     } catch {
+      if (blocked) return;
       if (token === syncApplyToken) syncApplyFailedToken = token;
     }
   });
-}
-
-export function enqueueSyncApply(next: CardsData): void {
-  queueSyncApply(next);
 }
 
 const engine = createSync<CardsData>({
