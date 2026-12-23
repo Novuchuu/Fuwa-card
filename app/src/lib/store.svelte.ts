@@ -122,7 +122,13 @@ export async function load(): Promise<void> {
 export async function completeOnboarding(): Promise<void> {
   onboard.done = true;
   onboard.mayPersist = true;
-  await persist();
+  try {
+    await persist();
+  } catch (e) {
+    onboard.done = false;
+    onboard.mayPersist = false;
+    throw e;
+  }
 }
 
 /** Onboarding restore: load a backup into the live library (before onboarding is marked done). */
@@ -342,6 +348,8 @@ export async function answer(cardId: string, side: Side, rating: Grade, at = Dat
   await commit({ ...data, reviews: [...data.reviews, review] });
 }
 
+let syncApply = Promise.resolve();
+
 const engine = createSync<CardsData>({
   appName: 'Fuwa Cards',
   appSlug: 'fuwa-cards',
@@ -349,9 +357,13 @@ const engine = createSync<CardsData>({
   clean: parseCards,
   merge: mergeCards,
   apply: (d) => {
-    void applyFull(d);
+    syncApply = syncApply.then(() => applyFull(d));
   },
-  saveNow: () => (onboard.mayPersist ? saver.saveNow() : Promise.resolve(true)),
+  saveNow: async () => {
+    if (!onboard.mayPersist) return true;
+    await syncApply;
+    return saver.saveNow();
+  },
   onChange: (f) => saver.onChange(f),
   describe: (before, after) => {
     const had = new Set(before.cards.filter((c) => !buriedRow(c)).map((c) => c.id));
@@ -384,4 +396,16 @@ export async function syncQuietly(): Promise<void> {
       /* the next device, or the next time this one opens */
     }
   }
+  await S.awayFolderTick();
+}
+
+/** Desktop keeps the away folder fresh while the app is open; phones use startAutoSync in core. */
+export function startDesktopAwaySync(): () => void {
+  const stopSave = onChange(() => S.scheduleAwayPublish());
+  void S.awayFolderTick();
+  const every = setInterval(() => void S.awayFolderTick(), 3 * 60_000);
+  return () => {
+    stopSave();
+    clearInterval(every);
+  };
 }

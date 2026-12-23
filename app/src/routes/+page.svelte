@@ -5,8 +5,8 @@
   import SyncPage from '@fuwa/core/ui/SyncPage.svelte';
   import PairAsk from '@fuwa/core/ui/PairAsk.svelte';
   import SyncToast from '@fuwa/core/ui/SyncToast.svelte';
-  import { appDrawn, takePairLink } from '@fuwa/core/native';
-  import { C, S, load, onboard, saver, syncQuietly, ui } from '$lib/store.svelte';
+  import { appDrawn, onDesktopApp, takePairLink } from '@fuwa/core/native';
+  import { C, S, load, onboard, saver, startDesktopAwaySync, syncQuietly, ui } from '$lib/store.svelte';
   import Onboarding from '$lib/Onboarding.svelte';
   import { needsOnboarding } from '$lib/onboarding';
   import Make from '$lib/Make.svelte';
@@ -62,6 +62,7 @@
     void (async () => {
       stops.push(await S.startSyncHost());
       stops.push(S.startAutoSync());
+      if (onDesktopApp()) stops.push(startDesktopAwaySync());
       const { invoke } = await import('@tauri-apps/api/core');
       const due = await invoke<boolean>('sync_android_due').catch(() => false);
       if (due) {
@@ -192,10 +193,10 @@
     {/if}
   {:else if !ui.loaded}
     <p>Loading</p>
-  {:else if needsOnboarding(onboard.done)}
-    <Onboarding />
   {:else if ui.loadError}
     <p class="err" role="alert">{ui.loadError}</p>
+  {:else if needsOnboarding(onboard.done)}
+    <Onboarding />
   {:else if view === 'home'}
     <Library bind:folderId now={tick} onsync={() => (syncOpen = true)} onstudy={startStudy} onopen={openDeck} oncram={startCram} onstats={() => (view = 'stats')} onsettings={() => (view = 'settings')} />
   {:else if view === 'stats'}

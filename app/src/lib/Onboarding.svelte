@@ -21,12 +21,18 @@
   const peers = $derived(cardsAppPeers(sync.peers, sync.me));
   const can = canSync();
 
-  function startFresh() {
-    completeOnboarding();
+  async function startFresh() {
+    welcomeMsg = '';
+    try {
+      await completeOnboarding();
+    } catch {
+      welcomeMsg = "Couldn't save on this device. Free up some space and try again.";
+    }
   }
 
   let found = $state<(Found & { name: string }) | null>(null);
   let restoreMsg = $state('');
+  let welcomeMsg = $state('');
   let restoreBusy = $state(false);
   let fileIn = $state<HTMLInputElement>();
 
@@ -48,7 +54,9 @@
     restoreBusy = true;
     try {
       await restoreBackup(f);
-      completeOnboarding();
+      await completeOnboarding();
+    } catch (e) {
+      restoreMsg = (e as Error).message || "That backup couldn't be restored.";
     } finally {
       restoreBusy = false;
     }
@@ -61,7 +69,13 @@
     showEmpty = false;
     try {
       const r = await S.syncWith(id);
-      if (r === 'done') completeOnboarding();
+      if (r === 'done') {
+        try {
+          await completeOnboarding();
+        } catch {
+          syncMsg = "Synced, but this device couldn't save. Free up some space and try again.";
+        }
+      }
       else syncMsg = 'Could not sync yet. Try again.';
     } catch (e) {
       syncMsg = (e as Error).message;
@@ -130,9 +144,10 @@
     {#if mode === 'welcome'}
       <header class="hero">
         <span class="mark" aria-hidden="true">✿</span>
-        <h1>Fuwa Cards</h1>
-        <p class="sub">Soft flashcards on your devices</p>
+      <h1>Fuwa Cards</h1>
+      <p class="sub">Soft flashcards on your devices</p>
       </header>
+      {#if welcomeMsg}<p class="msg" role="alert">{welcomeMsg}</p>{/if}
       <p class="lead">Decks stay on your devices. Nothing is uploaded, and there is no account.</p>
       <div class="cta">
         <button type="button" class="btn big" onclick={startFresh}>Start fresh</button>

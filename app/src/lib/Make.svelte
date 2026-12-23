@@ -114,7 +114,12 @@
     }
     const id = `${prefix}:${newId()}`;
     const mime = (file.type || (prefix === 'img' ? 'image/jpeg' : 'audio/mpeg')).split(';')[0];
-    await putMediaFile(id, mime, file);
+    try {
+      await putMediaFile(id, mime, file);
+    } catch (e) {
+      err = (e as Error).message || "That file couldn't be added.";
+      return;
+    }
     files = [...files, { id, mime, name: file.name || 'file', data: '', mod: Date.now() }];
     values = { ...values, [partId]: id };
     err = '';
@@ -122,7 +127,13 @@
 
   async function useSound(file: { mime: string; name: string; data: string }) {
     const id = `snd:${newId()}`;
-    await putMediaBase64(id, file.mime, file.data);
+    try {
+      await putMediaBase64(id, file.mime, file.data);
+    } catch (e) {
+      err = (e as Error).message || "That sound couldn't be added.";
+      soundFor = '';
+      return;
+    }
     files = [...files, { id, mime: file.mime, name: file.name, data: '', mod: Date.now() }];
     values = { ...values, [soundFor]: id };
     soundFor = '';
