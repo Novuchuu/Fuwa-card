@@ -654,3 +654,17 @@ fn android_clear_due() {
         Ok(())
     });
 }
+
+#[cfg(target_os = "android")]
+pub fn refresh_android_widget() {
+    let _ = android_call(|env, context| {
+        env.call_static_method(
+            "app/fuwacards/CardsWidget",
+            "refresh",
+            "(Landroid/content/Context;)V",
+            &[jni::objects::JValue::Object(context)],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    });
+}
